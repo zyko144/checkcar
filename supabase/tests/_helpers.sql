@@ -20,8 +20,8 @@ exception when others then
   raise notice 'ok — %', label;
 end $$;
 
-create function tests.login(uid uuid) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+create function tests.login(uid uuid, aal text default 'aal2') returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', aal)::text, true);
 $$;
 grant execute on all functions in schema tests to anon, authenticated, service_role;
 create table tests.vars (k text primary key, v text);

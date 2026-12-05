@@ -123,3 +123,14 @@ test('page de partage invalide : erreur propre, aucune donnée', async ({ page }
   expect(res?.status()).toBeLessThan(500);
   await expect(page.locator('body')).not.toContainText('undefined');
 });
+
+test('CSP : aucune violation sur les pages publiques', async ({ page }) => {
+  const violations: string[] = [];
+  page.on(
+    'console',
+    (m) => /Content Security Policy|Refused to/i.test(m.text()) && violations.push(m.text()),
+  );
+  for (const path of ['/', '/login', '/signup', '/pricing', '/legal/cgu'])
+    await page.goto(path, { waitUntil: 'networkidle' });
+  expect(violations).toEqual([]);
+});

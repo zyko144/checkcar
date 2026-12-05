@@ -58,6 +58,17 @@ export default async function SettingsPage() {
             Changer
           </Link>
         </Card>
+        <Card className="flex items-center justify-between gap-4">
+          <div>
+            <p className="font-medium">Double authentification</p>
+            <p className="text-sm text-muted">
+              Code temporaire depuis une application d’authentification.
+            </p>
+          </div>
+          <Link href="/mfa?next=/settings" className="text-sm text-primary-light hover:underline">
+            Configurer
+          </Link>
+        </Card>
       </section>
 
       <section aria-labelledby="emails" className="mt-10 space-y-3">

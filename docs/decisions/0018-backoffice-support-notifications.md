@@ -15,5 +15,5 @@ Statut : accepté — 2026-12-05 (phase 11)
 
 ## Suite
 
-- MFA (TOTP) obligatoire pour `admin`/`support` avant ouverture publique.
+- ~~MFA (TOTP) obligatoire pour `admin`/`support`~~ : fait (phase 12) — `has_platform_role('admin'|'support')` exige `aal2`.
 - Bannissement Auth (révocation des sessions) en complément de la suspension.
