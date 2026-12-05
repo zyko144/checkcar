@@ -7,7 +7,7 @@ Référence visuelle : maquette mobile fournie par le porteur (accueil, résulta
 - Fond noir bleuté, cartes `#121B28`, bordures `#263244`, bleu électrique `#2F80FF` pour accents, focus et onglet actif.
 - Accueil mobile : logo (silhouette + wordmark), cloche, titre XXL avec segment bleu, visuel de voiture phares LED, barre de recherche arrondie, 4 tuiles (Analyser une annonce, Checklist de visite, Comparer des véhicules, Nos conseils), bannière Premium dorée, onglets Accueil / Mes voitures / Favoris / Profil.
 - Profil mobile : avatar, bannière abonnement, liste de menus avec chevrons.
-- Logo et voiture : **SVG générés** (`packages/design-tokens/src/art.ts`), partagés web/mobile. Aucune marque automobile réelle n'est représentée.
+- Fondation phase 2 — logo et voiture : **SVG générés** (`packages/design-tokens/src/art.ts`), partagés web/mobile. Aucune marque automobile réelle n'est représentée.
 - Icônes : Material Community Icons / Ionicons (mobile), Lucide (web).
 - Boutons primaires sur `#1F6FEB` (texte blanc, contraste 4,6:1) : le `#2F80FF` avec texte blanc n'atteint que 3,7:1.
 
@@ -22,3 +22,10 @@ Référence visuelle : maquette mobile fournie par le porteur (accueil, résulta
 | Photos de vraies voitures (marques visibles)               | Photos ajoutées par l'utilisateur dans ses dossiers ; illustration générique sinon            | Droits sur les images et marques                                         |
 
 Les écrans fiche véhicule, checklist, comparateur et rapports reprendront la mise en page de la maquette lors de leurs phases (4, 6, 7, 8).
+
+## Visuels accueil — ChatGPT, 2026-12-05
+
+- Web : `CarArt` affiche désormais `/brand/checkcar-hero.webp`, image photoréaliste générée par IA (1536 × 1024, environ 118 Kio), avec `next/image`, chargement prioritaire et masque radial pour fondre les bords dans le fond. Visuel décoratif, aucune donnée véhicule réelle.
+- Logo : silhouette automobile et coche en vectoriel, chemins partagés dans `logoArt` pour web/mobile. Export autonome `apps/web/public/brand/checkcar-logo.svg` ; le wordmark reste du texte accessible dans le composant web.
+- La voiture SVG générique reste disponible pour le mobile. Le visuel généré ne doit pas servir de photo d'annonce ou de preuve d'état mécanique.
+- Validation locale : formatage des fichiers modifiés effectué. Installation réussie via Corepack et pnpm 10.28.0 (version du projet). Formatage, lint, typecheck, tests et build réussis après synchronisation avec main (phase 3).

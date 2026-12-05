@@ -22,7 +22,7 @@ Ce projet est développé par **plusieurs agents IA en parallèle**. Ce fichier 
 
 ```bash
 pnpm install
-pnpm format && pnpm ci   # lint + typecheck + test + build — tout doit être vert
+pnpm format && pnpm run ci   # lint + typecheck + test + build — tout doit être vert
 ```
 
 Puis mets à jour `docs/COORDINATION.md` (déplace ta tâche dans « Terminé », résume en 1–3 lignes) et la doc concernée.

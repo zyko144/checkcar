@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACCOUNT_TYPES, PROVENANCE } from '@checkcar/domain';
+import { ACCOUNT_TYPES, ORG_ROLES, PROVENANCE } from '@checkcar/domain';
 
 /** Schémas Zod partagés web/mobile/serveur. Messages en français. */
 
@@ -32,6 +32,32 @@ export const signupSchema = z
     message: 'Les mots de passe ne correspondent pas',
   });
 export type SignupInput = z.infer<typeof signupSchema>;
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export const resetPasswordSchema = z
+  .object({ password: passwordSchema, confirmPassword: z.string() })
+  .refine((d) => d.password === d.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Les mots de passe ne correspondent pas',
+  });
+
+export const profileSchema = z.object({
+  displayName: z.string().trim().min(2, '2 caractères minimum').max(60, '60 caractères maximum'),
+  locale: z.enum(['fr', 'en']),
+  accountType: z.enum(ACCOUNT_TYPES),
+});
+export type ProfileInput = z.infer<typeof profileSchema>;
+
+export const organizationSchema = z.object({
+  name: z.string().trim().min(2, '2 caractères minimum').max(80, '80 caractères maximum'),
+});
+
+/** Rôle `owner` exclu : la propriété se transfère, elle ne s'invite pas. */
+export const invitationSchema = z.object({
+  email: emailSchema,
+  role: z.enum(ORG_ROLES).exclude(['owner']),
+});
 
 export const provenanceSchema = z.enum(PROVENANCE);
 

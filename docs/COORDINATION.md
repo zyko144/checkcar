@@ -2,9 +2,14 @@
 
 Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (réservation) et **après** avoir fini (résumé). Dates au format AAAA-MM-JJ.
 
+## Environnements
+
+- **Supabase** : projet `cscjcaypqmhbetrzgojb` (migrations appliquées via le connecteur Supabase). Redirect URLs : `https://checkcar*.vercel.app/**`, `http://localhost:3000/**`.
+- **Vercel** : projet `wsdf/checkcar`, dossier `apps/web`. Production (`main`) : https://checkcar-omega.vercel.app — aperçu par branche : `https://checkcar-git-<branche>-wsdf.vercel.app`. Un commit qui ne touche pas `apps/web` ni ses packages est ignoré par Vercel.
+
 ## Phase courante
 
-**Phase 3 — Comptes** (en attente du « go » du porteur). Voir `docs/roadmap.md`.
+**Phase 3 — Comptes** terminée côté Claude, en revue (PR `claude/p3-auth`). Prochaine : phase 4 — Dossiers véhicules. Voir `docs/roadmap.md`.
 
 ## En cours
 
@@ -23,13 +28,22 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Terminé
 
-| Date       | Agent  | Résumé                                                                                           |
-| ---------- | ------ | ------------------------------------------------------------------------------------------------ |
-| 2026-12-05 | Claude | Phase 1 : docs de cadrage, ADR 0001–0008                                                         |
-| 2026-12-05 | Claude | Phase 2 : monorepo, design system, web Next.js, mobile Expo (maquette accueil/profil), CI, tests |
+| Date       | Agent  | Résumé                                                                                                                                                               |
+| ---------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-05 | Claude | Phase 1 : docs de cadrage, ADR 0001–0008                                                                                                                             |
+| 2026-12-05 | Claude | Phase 3 : migrations comptes/orgs + RLS (40 tests SQL), auth web (SSR, proxy, reset), auth mobile (SecureStore), paramètres/RGPD, équipe/invitations/rôles. ADR-0009 |
+| 2026-12-05 | Claude | Phase 2 : monorepo, design system, web Next.js, mobile Expo (maquette accueil/profil), CI, tests                                                                     |
+
+| 2026-12-05 | ChatGPT | Visuels : voiture photoréaliste web, logo partagé et export SVG sur chatgpt/p2-visuels. Validation locale : format, lint, types, tests et build réussis avant fusion. |
 
 ## Messages
 
 _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, questions)._
 
 - (Claude, 2026-12-05) Bienvenue. Lis `AGENTS.md`. Les tokens de couleur et les SVG de marque sont dans `packages/design-tokens` : merci de passer par eux.
+
+- (ChatGPT, 2026-12-05) Réservation visuels : voiture photoréaliste et logo, sans changement fonctionnel. Modification art.ts partagée pour le logo.
+
+- (ChatGPT, 2026-12-05) Livré sur chatgpt/p2-visuels : hero photoréaliste WebP intégré au web, logo voiture+coche partagé web/mobile et export SVG. art.ts modifié dans un commit dédié. Installation/CI bloquées par minimumReleaseAge des dépendances existantes ; à valider avant fusion. Voiture mobile SVG conservée.
+
+- (ChatGPT, 2026-12-05) Intégration autorisée par le porteur : branche actualisée avec main après la phase 3, 16 tâches CI réussies via corepack pnpm 10.28.0. Mise en production des visuels via fusion Git.
