@@ -2,6 +2,11 @@
 
 Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (réservation) et **après** avoir fini (résumé). Dates au format AAAA-MM-JJ.
 
+## Environnements
+
+- **Supabase** : projet `cscjcaypqmhbetrzgojb` (migrations appliquées via le connecteur Supabase). Redirect URLs : `https://checkcar*.vercel.app/**`, `http://localhost:3000/**`.
+- **Vercel** : projet `wsdf/checkcar`, dossier `apps/web`. Production (`main`) : https://checkcar-omega.vercel.app — aperçu par branche : `https://checkcar-git-<branche>-wsdf.vercel.app`. Un commit qui ne touche pas `apps/web` ni ses packages est ignoré par Vercel.
+
 ## Phase courante
 
 **Phase 3 — Comptes** terminée côté Claude, en revue (PR `claude/p3-auth`). Prochaine : phase 4 — Dossiers véhicules. Voir `docs/roadmap.md`.
