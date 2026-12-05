@@ -56,3 +56,15 @@ Jamais depuis l'application. Dans le SQL Editor (droits propriétaire) :
 ```sql
 insert into public.platform_roles (user_id, role) values ('<uuid>', 'admin');
 ```
+
+## Lecture automatique des captures d'annonce (facultatif)
+
+Sans clé, le bouton « Ajouter des captures » joint les images au dossier mais n'en lit pas le contenu (message clair à l'utilisateur).
+
+Pour l'activer (ADR-0010) : dans Vercel → projet `checkcar` → Settings → Environment Variables, ajouter **en type Secret** :
+
+- `OPENAI_API_KEY` = votre clé OpenAI (jamais dans Git ni dans l'app mobile)
+- `AI_PROVIDER` = `openai`
+- `OPENAI_MODEL` (facultatif) = modèle vision à utiliser, défaut `gpt-4.1-mini`
+
+puis redéployer. Le mobile appelle la même route via `EXPO_PUBLIC_API_URL`.

@@ -1,143 +1,214 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
-import { getCase, listListingAdapters, saveCase } from '@checkcar/api-client';
+import {
+  extractListingFromScreenshots,
+  getCase,
+  saveCase,
+  uploadCasePhoto,
+  type SaveCaseInput,
+} from '@checkcar/api-client';
 import {
   caseCompleteness,
+  CASE_FIELD_LABEL,
   errorMessage,
   FUEL_LABEL,
   FUEL_TYPES,
   GEARBOX_LABEL,
   GEARBOX_TYPES,
-  normalizeListingUrl,
-  parseListingText,
-  pickListingAdapter,
   SELLER_LABEL,
   SELLER_TYPES,
+  smartPaste,
+  type CaseField,
   type FuelType,
   type GearboxType,
   type SellerType,
 } from '@checkcar/domain';
-import { caseActiveSchema, caseDraftSchema, fieldErrors } from '@checkcar/schemas';
+import { caseDraftSchema, fieldErrors } from '@checkcar/schemas';
 import { useAuth } from '@/auth';
 import { Chips, CompletenessBar } from '@/cases';
-import { supabase } from '@/supabase';
+import { pickCleanImages, readFile, type CleanImage } from '@/images';
+import { supabase, WEB_URL } from '@/supabase';
 import { Button, EmptyState, Field, Muted, Screen } from '@/ui';
 
 type V = Record<string, string>;
-const STEPS = ['Source', 'Identification', 'Annonce'] as const;
+const MAX_SHOTS = 4;
 
-/** Assistant en 3 étapes (création) ; avec ?id=… il édite un dossier et n'enregistre que les champs modifiés. */
+/**
+ * Un seul écran : lien ou texte (le lien copié est repris automatiquement), captures lues par l'IA, un bouton.
+ * Avec ?id=… : modification d'un dossier, seuls les champs modifiés sont envoyés.
+ */
 export default function Analyze() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const {
+    id,
+    url: sharedUrl,
+    text: sharedText,
+  } = useLocalSearchParams<{ id?: string; url?: string; text?: string }>();
   const { session } = useAuth();
-  const [step, setStep] = useState(id ? 1 : 0);
+  const [paste, setPaste] = useState('');
+  const [site, setSite] = useState<string | null>(null);
   const [v, setV] = useState<V>({});
   const [initial, setInitial] = useState<V>({});
-  const [mode, setMode] = useState<'url' | 'manual' | 'text'>('url');
-  const [url, setUrl] = useState('');
-  const [text, setText] = useState('');
-  const [info, setInfo] = useState<string | null>(null);
-  const [adapter, setAdapter] = useState('manual-entry');
+  const [fromShot, setFromShot] = useState<Set<string>>(new Set());
+  const [shots, setShots] = useState<CleanImage[]>([]);
+  const [reading, setReading] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!id || !supabase) return;
-    getCase(supabase, id).then((d) => {
-      if (!d) return setFormError('Dossier introuvable.');
-      const vals = Object.fromEntries(
-        Object.entries(d.case).map(([k, x]) => [k, x == null ? '' : String(x)]),
-      );
-      setV(vals);
-      setInitial(vals);
-    });
-  }, [id]);
-
-  const set = (k: string) => (t: string) => setV((s) => ({ ...s, [k]: t }));
-
-  async function applySource() {
-    setInfo(null);
-    if (mode === 'url') {
-      const n = normalizeListingUrl(url);
-      if (!n) return setErrors({ url: 'Lien invalide' });
-      const adapters = supabase ? await listListingAdapters(supabase).catch(() => []) : [];
-      const a = pickListingAdapter(n.domain, adapters);
-      setAdapter(a.key);
-      setV((s) => ({ ...s, source_url: n.url }));
-      setInfo(
-        `Source ${n.domain} : non intégrée. Le lien est conservé, recopiez les informations.`,
-      );
-    } else if (mode === 'text') {
-      const found = parseListingText(text);
-      setAdapter('user-supplied-data');
-      setV((s) => ({
-        ...s,
-        ...Object.fromEntries(Object.entries(found).map(([k, x]) => [k, String(x)])),
-      }));
-      setInfo(
-        Object.keys(found).length
-          ? `${Object.keys(found).length} information(s) détectée(s) : vérifiez-les.`
-          : 'Aucune information détectée.',
-      );
+  function onPaste(text: string) {
+    setPaste(text);
+    const r = smartPaste(text);
+    if (r.url) {
+      setSite(r.site);
+      setV((s) => ({ ...s, source_url: r.url! }));
     }
-    setErrors({});
-    setStep(1);
+    setV((s) => ({
+      ...s,
+      ...Object.fromEntries(Object.entries(r.values).map(([k, x]) => [k, String(x)])),
+    }));
   }
 
-  async function save(status: 'draft' | 'active') {
-    setFormError(null);
-    const parsed = (status === 'active' ? caseActiveSchema : caseDraftSchema).safeParse(v);
-    if (!parsed.success) {
-      const e = fieldErrors(parsed.error);
-      setErrors(e);
-      setStep(['make', 'model', 'year', 'engine', 'power_hp'].some((k) => e[k]) ? 1 : 2);
+  useEffect(() => {
+    if (id && supabase) {
+      getCase(supabase, id).then((d) => {
+        if (!d) return setMsg('Dossier introuvable.');
+        const vals = Object.fromEntries(
+          Object.entries(d.case).map(([k, x]) => [k, x == null ? '' : String(x)]),
+        );
+        setV(vals);
+        setInitial(vals);
+      });
       return;
     }
-    if (!supabase) return setFormError(errorMessage({ code: 'not_configured' }));
+    const shared = [sharedText, sharedUrl].filter(Boolean).join(' ');
+    if (shared) return onPaste(shared);
+    // Lien d'annonce copié juste avant ? On le reprend directement.
+    Clipboard.getStringAsync()
+      .then((c) => {
+        if (c && /https?:\/\/\S+/.test(c) && c.length < 3000) onPaste(c);
+      })
+      .catch(() => {});
+  }, [id]);
+
+  async function addShots() {
+    try {
+      const picked = await pickCleanImages(MAX_SHOTS - shots.length);
+      if (!picked.length) return;
+      const all = [...shots, ...picked];
+      setShots(all);
+      setReading(true);
+      setMsg(null);
+      const form = new FormData();
+      all.forEach((s, i) =>
+        form.append('images', {
+          uri: s.uri,
+          name: `capture-${i + 1}.jpg`,
+          type: s.mime,
+        } as unknown as Blob),
+      );
+      const r = await extractListingFromScreenshots(
+        `${WEB_URL}/api/v1/listing-extract`,
+        form,
+        session?.access_token,
+      );
+      const entries = Object.entries(r.suggestions).filter(([, x]) => x != null);
+      setV((s) => ({ ...s, ...Object.fromEntries(entries.map(([k, x]) => [k, String(x)])) }));
+      setFromShot((f) => new Set([...f, ...entries.map(([k]) => k)]));
+      setMsg(
+        entries.length
+          ? `${entries.length} information(s) lue(s) sur vos captures : vérifiez-les.`
+          : 'Aucune information lisible : complétez à la main.',
+      );
+    } catch (e) {
+      setMsg(errorMessage(e));
+    } finally {
+      setReading(false);
+    }
+  }
+
+  const set = (k: string) => (t: string) => {
+    setV((s) => ({ ...s, [k]: t }));
+    setFromShot((f) => {
+      const n = new Set(f);
+      n.delete(k);
+      return n;
+    });
+  };
+
+  async function submit() {
+    setMsg(null);
+    const parsed = caseDraftSchema.safeParse(v);
+    if (!parsed.success) return setErrors(fieldErrors(parsed.error));
+    setErrors({});
+    if (!supabase) return setMsg(errorMessage({ code: 'not_configured' }));
     const data = parsed.data as Record<string, unknown>;
-    // en édition : uniquement les champs modifiés, pour ne pas écraser leur provenance
-    const values = id
-      ? Object.fromEntries(
-          Object.keys(data)
-            .filter((k) => (v[k] ?? '') !== (initial[k] ?? ''))
-            .map((k) => [k, data[k] ?? null]),
-        )
-      : {
-          ...Object.fromEntries(Object.entries(data).filter(([, x]) => x != null)),
-          listing_adapter: adapter,
-        };
+    const comp = caseCompleteness(parsed.data);
     setSaving(true);
     try {
-      const cid = await saveCase(supabase, {
-        id: id ?? null,
-        values: { ...values, ...(status === 'active' || !id ? { status } : {}) },
-        sources:
-          !id && v.source_url
-            ? { source_url: { source_type: 'user_input', source_ref: adapter } }
-            : {},
-      });
+      let cid: string;
+      if (id) {
+        const changed = Object.keys(data).filter((k) => (v[k] ?? '') !== (initial[k] ?? ''));
+        cid = await saveCase(supabase, {
+          id,
+          values: Object.fromEntries(changed.map((k) => [k, data[k] ?? null])),
+        });
+      } else {
+        const vals = Object.fromEntries(Object.entries(data).filter(([, x]) => x != null));
+        const sources: SaveCaseInput['sources'] = {};
+        for (const k of Object.keys(vals) as CaseField[])
+          if (fromShot.has(k))
+            sources[k] = { source_type: 'document', source_ref: 'capture-annonce' };
+        if (vals.source_url)
+          sources.source_url = { source_type: 'user_input', source_ref: 'url-reference' };
+        cid = await saveCase(supabase, {
+          values: {
+            ...vals,
+            status: comp.missingRequired.length ? 'draft' : 'active',
+            listing_adapter: vals.source_url ? 'url-reference' : 'user-supplied-data',
+          },
+          sources,
+        });
+        await Promise.allSettled(
+          shots.map(async (s) =>
+            uploadCasePhoto(supabase!, cid, await readFile(s.uri), s.mime, 'document'),
+          ),
+        );
+      }
       router.replace(`/vehicle/${cid}`);
     } catch (e) {
-      setFormError(errorMessage(e));
+      setMsg(errorMessage(e));
     } finally {
       setSaving(false);
     }
   }
 
+  const header = (
+    <Stack.Screen
+      options={{
+        headerShown: true,
+        title: id ? 'Modifier le dossier' : 'Ajouter une annonce',
+        headerStyle: { backgroundColor: colors.bg },
+        headerTintColor: colors.text,
+        headerBackTitle: 'Retour',
+      }}
+    />
+  );
   if (!session)
     return (
       <Screen>
-        <Stack.Screen
-          options={{
-            headerShown: true,
-            title: 'Analyser une annonce',
-            headerStyle: { backgroundColor: colors.bg },
-            headerTintColor: colors.text,
-          }}
-        />
+        {header}
         <EmptyState
           icon="account-lock-outline"
           title="Connectez-vous"
@@ -147,227 +218,183 @@ export default function Analyze() {
       </Screen>
     );
 
-  const comp = caseCompleteness(caseDraftSchema.safeParse(v).data ?? {});
-  const input = {
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bgElevated,
-    color: colors.text,
-    padding: spacing[4],
-    fontSize: fontSize.md,
-  };
+  const comp = caseCompleteness(caseDraftSchema.safeParse(v).data ?? {}, shots.length);
+  const mark = (k: string) => (fromShot.has(k) ? ' · lu sur la capture' : '');
 
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: colors.bg }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: id ? 'Modifier le dossier' : 'Analyser une annonce',
-          headerStyle: { backgroundColor: colors.bg },
-          headerTintColor: colors.text,
-          headerBackTitle: 'Retour',
-        }}
-      />
+      {header}
       <Screen>
-        <View
-          style={{ flexDirection: 'row', gap: spacing[2] }}
-          accessibilityRole="progressbar"
-          accessibilityLabel={`Étape ${step + 1} sur 3 : ${STEPS[step]}`}
-        >
-          {STEPS.map((label, i) => (
-            <View key={label} style={{ flex: 1, gap: 4 }}>
-              <View
-                style={{
-                  height: 4,
-                  borderRadius: 2,
-                  backgroundColor: i <= step ? colors.primary : colors.border,
-                }}
+        {!id && (
+          <View style={{ gap: spacing[3] }}>
+            <TextInput
+              value={paste}
+              onChangeText={onPaste}
+              multiline
+              placeholder="Collez le lien ou le texte de l’annonce"
+              placeholderTextColor={colors.textMuted}
+              accessibilityLabel="Lien ou texte de l’annonce"
+              style={{
+                minHeight: 64,
+                borderRadius: radius.md,
+                borderWidth: 1,
+                borderColor: colors.border,
+                backgroundColor: colors.bgElevated,
+                color: colors.text,
+                padding: spacing[4],
+                fontSize: fontSize.md,
+                textAlignVertical: 'top',
+              }}
+            />
+            {site && (
+              <Muted style={{ fontSize: fontSize.sm }}>
+                Lien {site} enregistré. Ajoutez des captures pour remplir le reste automatiquement.
+              </Muted>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              onPress={addShots}
+              disabled={reading || shots.length >= MAX_SHOTS}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: spacing[2],
+                minHeight: 56,
+                borderRadius: radius.lg,
+                borderWidth: 1,
+                borderStyle: 'dashed',
+                borderColor: colors.primary,
+                opacity: reading ? 0.6 : 1,
+              }}
+            >
+              <MaterialCommunityIcons
+                name={reading ? 'progress-clock' : 'image-plus'}
+                size={22}
+                color={colors.primary}
               />
-              <Text
-                style={{
-                  color: i === step ? colors.text : colors.textMuted,
-                  fontSize: fontSize.xs,
-                }}
-              >
-                {label}
+              <Text style={{ color: colors.text, fontWeight: '600' }}>
+                {reading ? 'Lecture des captures…' : 'Ajouter des captures de l’annonce'}
               </Text>
-            </View>
-          ))}
-        </View>
-
-        {formError && (
-          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-            {formError}
-          </Text>
-        )}
-        {info && step > 0 && <Muted style={{ fontSize: fontSize.sm }}>{info}</Muted>}
-
-        {step === 0 && (
-          <View style={{ gap: spacing[4] }}>
-            <Chips
-              value={mode}
-              options={['url', 'manual', 'text'] as const}
-              onChange={(m) => m && setMode(m)}
-              labels={{ url: 'Lien d’annonce', manual: 'Saisie manuelle', text: 'Coller le texte' }}
-            />
-            {mode === 'url' && (
-              <Field
-                label="Lien de l’annonce"
-                value={url}
-                onChangeText={setUrl}
-                autoCapitalize="none"
-                keyboardType="url"
-                placeholder="https://…"
-                error={errors.url}
-              />
+            </Pressable>
+            {shots.length > 0 && (
+              <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+                {shots.map((s, i) => (
+                  <Image
+                    key={s.uri}
+                    source={{ uri: s.uri }}
+                    accessibilityLabel={`Capture ${i + 1}`}
+                    style={{ width: 60, height: 60, borderRadius: radius.sm }}
+                  />
+                ))}
+              </View>
             )}
-            {mode === 'text' && (
-              <TextInput
-                value={text}
-                onChangeText={setText}
-                multiline
-                placeholder="Collez le texte de l’annonce"
-                placeholderTextColor={colors.textMuted}
-                accessibilityLabel="Texte de l’annonce"
-                style={[input, { minHeight: 140, textAlignVertical: 'top' }]}
-              />
-            )}
-            {mode === 'manual' && (
-              <Muted>Renseignez ce que vous savez ; le reste restera « à confirmer ».</Muted>
-            )}
-            <Button
-              label="Continuer"
-              onPress={mode === 'manual' ? () => setStep(1) : applySource}
-              disabled={(mode === 'url' && !url.trim()) || (mode === 'text' && !text.trim())}
-            />
           </View>
         )}
 
-        {step === 1 && (
-          <View style={{ gap: spacing[4] }}>
+        {msg && (
+          <Text
+            accessibilityRole="alert"
+            style={{
+              color: colors.text,
+              backgroundColor: colors.surface,
+              borderRadius: radius.md,
+              padding: spacing[3],
+            }}
+          >
+            {msg}
+          </Text>
+        )}
+
+        <Text
+          style={{
+            color: colors.text,
+            fontSize: fontSize.lg,
+            fontWeight: '700',
+            marginTop: spacing[2],
+          }}
+        >
+          Vérifiez
+        </Text>
+        <Field
+          label={`Marque${mark('make')}`}
+          value={v.make ?? ''}
+          onChangeText={set('make')}
+          error={errors.make}
+        />
+        <Field
+          label={`Modèle${mark('model')}`}
+          value={v.model ?? ''}
+          onChangeText={set('model')}
+          error={errors.model}
+        />
+        <View style={{ flexDirection: 'row', gap: spacing[3] }}>
+          <View style={{ flex: 1 }}>
             <Field
-              label="Marque"
-              value={v.make ?? ''}
-              onChangeText={set('make')}
-              error={errors.make}
-            />
-            <Field
-              label="Modèle"
-              value={v.model ?? ''}
-              onChangeText={set('model')}
-              error={errors.model}
-            />
-            <Field
-              label="Année"
+              label={`Année${mark('year')}`}
               value={v.year ?? ''}
               onChangeText={set('year')}
               keyboardType="number-pad"
               error={errors.year}
             />
-            <Field
-              label="Motorisation / version"
-              value={v.engine ?? ''}
-              onChangeText={set('engine')}
-              placeholder="Vide si inconnue"
-              error={errors.engine}
-            />
-            <Text style={{ color: colors.text, fontWeight: '500' }}>Carburant</Text>
-            <Chips
-              value={v.fuel as FuelType}
-              options={FUEL_TYPES}
-              labels={FUEL_LABEL}
-              onChange={set('fuel')}
-            />
-            <Text style={{ color: colors.text, fontWeight: '500' }}>Boîte de vitesses</Text>
-            <Chips
-              value={v.gearbox as GearboxType}
-              options={GEARBOX_TYPES}
-              labels={GEARBOX_LABEL}
-              onChange={set('gearbox')}
-            />
-            <Field
-              label="Puissance (ch)"
-              value={v.power_hp ?? ''}
-              onChangeText={set('power_hp')}
-              keyboardType="number-pad"
-              error={errors.power_hp}
-            />
-            <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              {!id && (
-                <View style={{ flex: 1 }}>
-                  <Button label="Retour" variant="secondary" onPress={() => setStep(0)} />
-                </View>
-              )}
-              <View style={{ flex: 1 }}>
-                <Button label="Continuer" onPress={() => setStep(2)} />
-              </View>
-            </View>
           </View>
-        )}
-
-        {step === 2 && (
-          <View style={{ gap: spacing[4] }}>
+          <View style={{ flex: 1 }}>
             <Field
-              label="Kilométrage (km)"
+              label={`Km${mark('mileage_km')}`}
               value={v.mileage_km ?? ''}
               onChangeText={set('mileage_km')}
               keyboardType="number-pad"
               error={errors.mileage_km}
             />
-            <Field
-              label="Prix demandé (€)"
-              value={v.price_eur ?? ''}
-              onChangeText={set('price_eur')}
-              keyboardType="number-pad"
-              error={errors.price_eur}
-            />
-            <Text style={{ color: colors.text, fontWeight: '500' }}>Vendeur</Text>
-            <Chips
-              value={v.seller_type as SellerType}
-              options={SELLER_TYPES}
-              labels={SELLER_LABEL}
-              onChange={set('seller_type')}
-            />
-            <Field
-              label="Lien de l’annonce"
-              value={v.source_url ?? ''}
-              onChangeText={set('source_url')}
-              autoCapitalize="none"
-              keyboardType="url"
-              error={errors.source_url}
-            />
-            <Field
-              label="Notes privées"
-              value={v.private_notes ?? ''}
-              onChangeText={set('private_notes')}
-              multiline
-            />
-            <CompletenessBar c={comp} />
-            <Button
-              label={id ? 'Enregistrer' : 'Créer le dossier'}
-              onPress={() => save(id ? 'draft' : 'active')}
-              loading={saving}
-            />
-            {!id && (
-              <Button
-                label="Enregistrer en brouillon"
-                variant="secondary"
-                onPress={() => save('draft')}
-                disabled={saving}
-              />
-            )}
-            <Pressable
-              onPress={() => setStep(1)}
-              accessibilityRole="button"
-              style={{ alignItems: 'center', padding: spacing[2] }}
-            >
-              <Text style={{ color: colors.primaryLight }}>Retour à l’identification</Text>
-            </Pressable>
           </View>
+        </View>
+        <Field
+          label={`Prix (€)${mark('price_eur')}`}
+          value={v.price_eur ?? ''}
+          onChangeText={set('price_eur')}
+          keyboardType="number-pad"
+          error={errors.price_eur}
+        />
+        <Field
+          label={`Motorisation / version${mark('engine')}`}
+          value={v.engine ?? ''}
+          onChangeText={set('engine')}
+          placeholder="Vide si inconnue"
+          error={errors.engine}
+        />
+        <Text style={{ color: colors.text, fontWeight: '500' }}>Carburant{mark('fuel')}</Text>
+        <Chips
+          value={v.fuel as FuelType}
+          options={FUEL_TYPES}
+          labels={FUEL_LABEL}
+          onChange={set('fuel')}
+        />
+        <Text style={{ color: colors.text, fontWeight: '500' }}>Boîte{mark('gearbox')}</Text>
+        <Chips
+          value={v.gearbox as GearboxType}
+          options={GEARBOX_TYPES}
+          labels={GEARBOX_LABEL}
+          onChange={set('gearbox')}
+        />
+        <Text style={{ color: colors.text, fontWeight: '500' }}>Vendeur{mark('seller_type')}</Text>
+        <Chips
+          value={v.seller_type as SellerType}
+          options={SELLER_TYPES}
+          labels={SELLER_LABEL}
+          onChange={set('seller_type')}
+        />
+
+        <CompletenessBar c={comp} />
+        <Button label={id ? 'Enregistrer' : 'Créer le dossier'} onPress={submit} loading={saving} />
+        {!id && comp.missingRequired.length > 0 && (
+          <Muted style={{ fontSize: fontSize.xs, textAlign: 'center' }}>
+            Il manque :{' '}
+            {comp.missingRequired.map((f) => CASE_FIELD_LABEL[f].toLowerCase()).join(', ')}. Le
+            dossier sera enregistré en brouillon.
+          </Muted>
         )}
       </Screen>
     </KeyboardAvoidingView>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { canOrg } from '@checkcar/domain';
 import { listListingAdapters } from '@checkcar/api-client';
 import { AnalyzeWizard } from '@/components/cases/analyze-wizard';
@@ -25,14 +26,16 @@ export default async function AnalyzePage({
   return (
     <>
       <PageHeader
-        title="Analyser un véhicule"
-        description="Créez le dossier à partir d’une annonce, de vos informations ou du texte de l’annonce."
+        title="Ajouter une annonce"
+        description="Collez le lien ou le texte, ajoutez des captures : CheckCar remplit le dossier, vous vérifiez."
       />
-      <AnalyzeWizard
-        adapters={adapters}
-        orgs={orgs}
-        defaultOrg={orgs.some((o) => o.id === org) ? org : undefined}
-      />
+      <Suspense>
+        <AnalyzeWizard
+          adapters={adapters}
+          orgs={orgs}
+          defaultOrg={orgs.some((o) => o.id === org) ? org : undefined}
+        />
+      </Suspense>
     </>
   );
 }

@@ -1,0 +1,33 @@
+import * as ImagePicker from 'expo-image-picker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+
+export type CleanImage = { uri: string; mime: 'image/jpeg' };
+
+/**
+ * Choisit des images dans la galerie puis les ré-encode en JPEG (redimensionnées) :
+ * le ré-encodage supprime les métadonnées EXIF (position GPS, appareil) avant tout envoi.
+ */
+export async function pickCleanImages(limit: number, maxSide = 1600): Promise<CleanImage[]> {
+  if (limit <= 0) return [];
+  const res = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsMultipleSelection: true,
+    selectionLimit: limit,
+    quality: 1,
+    exif: false,
+  });
+  if (res.canceled) return [];
+  const out: CleanImage[] = [];
+  for (const a of res.assets.slice(0, limit)) {
+    const ctx = ImageManipulator.manipulate(a.uri);
+    if (Math.max(a.width, a.height) > maxSide)
+      ctx.resize(a.width >= a.height ? { width: maxSide } : { height: maxSide });
+    const img = await ctx.renderAsync();
+    const saved = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.82 });
+    out.push({ uri: saved.uri, mime: 'image/jpeg' });
+  }
+  return out;
+}
+
+/** Lit un fichier local en ArrayBuffer (envoi vers le stockage Supabase). */
+export const readFile = async (uri: string) => (await fetch(uri)).arrayBuffer();

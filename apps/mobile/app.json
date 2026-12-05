@@ -13,7 +13,10 @@
       "resizeMode": "contain",
       "backgroundColor": "#080B11"
     },
-    "ios": { "supportsTablet": true, "bundleIdentifier": "fr.checkcar.app" },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "fr.checkcar.app"
+    },
     "android": {
       "package": "fr.checkcar.app",
       "adaptiveIcon": {
@@ -23,8 +26,22 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
-    "web": { "favicon": "./assets/favicon.png", "bundler": "metro" },
-    "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": false }
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CheckCar accède à vos photos pour joindre des captures d’annonce et des photos du véhicule à vos dossiers.",
+          "cameraPermission": "CheckCar utilise l’appareil photo pour photographier le véhicule pendant une visite."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }

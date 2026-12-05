@@ -6,25 +6,10 @@ import { ImagePlus, Trash2 } from 'lucide-react';
 import { deleteCasePhoto, uploadCasePhoto, type CasePhoto } from '@checkcar/api-client';
 import { errorMessage, PHOTO_KIND_LABEL, PHOTO_KINDS, type PhotoKind } from '@checkcar/domain';
 import { getBrowserSupabase } from '@/lib/supabase/client';
+import { sanitizeImage } from '@/lib/images';
 import { Button } from '../ui/button';
 import { Card, EmptyState } from '../ui/display';
 import { useToast } from '../ui/toast';
-
-const MAX_SIDE = 2000;
-
-/** Ré-encode l'image en JPEG via canvas : retire les métadonnées EXIF (GPS, appareil) et limite la taille. */
-async function sanitize(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((res, rej) =>
-    canvas.toBlob((b) => (b ? res(b) : rej(new Error('photo_type'))), 'image/jpeg', 0.85),
-  );
-}
 
 export function PhotoManager({
   caseId,
@@ -52,7 +37,7 @@ export function PhotoManager({
       try {
         if (!f.type.startsWith('image/'))
           throw Object.assign(new Error('photo_type'), { code: 'photo_type' });
-        await uploadCasePhoto(sb, caseId, await sanitize(f), 'image/jpeg', kind);
+        await uploadCasePhoto(sb, caseId, await sanitizeImage(f), 'image/jpeg', kind);
         ok++;
       } catch (e) {
         toast(`${f.name} : ${errorMessage(e)}`, 'danger');
