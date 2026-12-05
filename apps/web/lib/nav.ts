@@ -5,6 +5,7 @@ import {
   Car,
   ClipboardCheck,
   CreditCard,
+  FileClock,
   FileText,
   LayoutDashboard,
   Scale,
@@ -22,6 +23,8 @@ export type Section = {
   icon: LucideIcon;
   description: string;
   phase: number;
+  /** Mise en avant dans le menu : texte blanc traversé par le reflet bleu. */
+  highlight?: boolean;
 };
 
 /** Navigation particulier (cahier §3.2). `phase` = phase de livraison de l'écran. */
@@ -40,6 +43,14 @@ export const APP_SECTIONS: Section[] = [
     icon: Car,
     description: 'Retrouvez vos dossiers, favoris et leur statut de suivi.',
     phase: 4,
+  },
+  {
+    slug: 'histovec',
+    label: 'HistoVec',
+    icon: FileClock,
+    description: 'Comparez le rapport HistoVec du vendeur avec l’annonce.',
+    phase: 12,
+    highlight: true,
   },
   {
     slug: 'compare',

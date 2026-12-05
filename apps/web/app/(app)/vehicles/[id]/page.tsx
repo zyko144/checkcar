@@ -16,10 +16,10 @@ import {
   Sparkles,
   Zap,
   type LucideIcon,
-  ShieldCheck,
+  ArrowRight,
+  FileClock,
 } from 'lucide-react';
 import { SectionNav } from '@/components/cases/section-nav';
-import { HistovecPanel } from '@/components/cases/histovec-panel';
 import {
   getCase,
   knowledgeForCase,
@@ -274,25 +274,21 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         >
           <CaseEditor detail={detail} canDelete={canDelete} />
         </Group>
-        <Group
-          id="histovec"
-          icon={ShieldCheck}
-          tone="info"
-          title="Rapport HistoVec"
-          hint="Comparé avec l’annonce."
+        <Link
+          href={`/histovec/${c.id}`}
+          className="lift flex items-center gap-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 to-surface p-4"
         >
-          <HistovecPanel
-            caseId={c.id}
-            values={{
-              first_registration_date: c.first_registration_date,
-              year: c.year,
-              mileage_km: c.mileage_km,
-              fuel: c.fuel,
-            }}
-            initial={histovec}
-            canWrite={detail.canWrite}
-          />
-        </Group>
+          <FileClock className="size-6 shrink-0 text-primary-light" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="text-shimmer block font-semibold">Rapport HistoVec</span>
+            <span className="block text-sm text-muted">
+              {histovec
+                ? 'Comparé avec l’annonce : voir le résultat'
+                : 'Comparez le rapport du vendeur avec l’annonce'}
+            </span>
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+        </Link>
         <Group
           id="visite"
           icon={ClipboardCheck}
