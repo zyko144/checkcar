@@ -4,7 +4,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 3 — Comptes** (en attente du « go » du porteur). Voir `docs/roadmap.md`.
+**Phase 3 — Comptes** (en cours). Voir `docs/roadmap.md`.
 
 ## En cours
 
