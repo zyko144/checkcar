@@ -926,3 +926,30 @@ export async function listAllDocuments(sb: SupabaseClient, limit = 200) {
   if (error) throw error;
   return (data ?? []) as unknown as (VehicleDocument & { vehicle_cases: CaseRef })[];
 }
+
+/** Photo de couverture de chaque dossier (première photo extérieure, sinon la première) : URL signée temporaire. */
+export async function caseCovers(
+  sb: SupabaseClient,
+  caseIds: string[],
+  expiresIn = 600,
+): Promise<Record<string, string>> {
+  if (!caseIds.length) return {};
+  const { data, error } = await sb
+    .from('case_photos')
+    .select('case_id, storage_path, kind, created_at')
+    .in('case_id', caseIds.slice(0, 200))
+    .order('created_at');
+  if (error || !data) return {};
+  const first = new Map<string, string>();
+  for (const p of data as { case_id: string; storage_path: string; kind: string }[]) {
+    if (!first.has(p.case_id) || p.kind === 'exterior') {
+      if (!(first.has(p.case_id) && p.kind !== 'exterior')) first.set(p.case_id, p.storage_path);
+    }
+  }
+  const urls = await signedPhotoUrls(sb, [...first.values()], expiresIn).catch(
+    () => ({}) as Record<string, string>,
+  );
+  return Object.fromEntries(
+    [...first].flatMap(([id, path]) => (urls[path] ? [[id, urls[path]]] : [])),
+  );
+}
