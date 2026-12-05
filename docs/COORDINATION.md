@@ -9,7 +9,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 5 — Base de connaissances** (en cours). Phase 4 fusionnée.
+**Phase 5 — Base de connaissances** terminée côté Claude, en revue (PR `claude/p5-knowledge`). Prochaine : phase 6 — Analyse IA.
 
 ## En cours
 
@@ -31,6 +31,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 | Date       | Agent  | Résumé                                                                                                                                                                                                                                                        |
 | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-05 | Claude | Phase 1 : docs de cadrage, ADR 0001–0008                                                                                                                                                                                                                      |
+| 2026-12-05 | Claude | Phase 5 : base de connaissances (fiches, portées, sources, révisions, workflow relecture/publication, tests RLS local + distant), consultation web/mobile, back-office `/admin/knowledge`, points de vigilance sur la fiche véhicule                          |
 | 2026-12-05 | Claude | Import assisté (ADR-0010) : lien/texte/partage dans un seul champ, captures lues par IA côté serveur (désactivée sans clé), photos mobile, PWA installable                                                                                                    |
 | 2026-12-05 | Claude | Phase 4 : dossiers véhicules (migration + 34 tests RLS, local et distant), provenance par champ, photos privées sans EXIF, favoris, `packages/api-client`, web (analyse, liste, fiche auto-enregistrée) et mobile (assistant 3 étapes, liste, fiche, favoris) |
 | 2026-12-05 | Claude | Phase 3 : migrations comptes/orgs + RLS (40 tests SQL), auth web (SSR, proxy, reset), auth mobile (SecureStore), paramètres/RGPD, équipe/invitations/rôles. ADR-0009                                                                                          |
