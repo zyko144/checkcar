@@ -158,7 +158,21 @@ export default async function Landing() {
             mécanique indépendante est recommandée en cas de doute. CheckCar ne consulte pas le SIV
             ni HistoVec.
           </p>
-          <p>© {new Date().getFullYear()} CheckCar</p>
+          <nav aria-label="Informations légales" className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href="/legal/mentions-legales" className="hover:text-text">
+              Mentions légales
+            </Link>
+            <Link href="/legal/confidentialite" className="hover:text-text">
+              Confidentialité
+            </Link>
+            <Link href="/legal/cgu" className="hover:text-text">
+              CGU
+            </Link>
+            <Link href="/legal/cgv" className="hover:text-text">
+              CGV
+            </Link>
+            <span>© {new Date().getFullYear()} CheckCar</span>
+          </nav>
         </div>
       </footer>
     </div>

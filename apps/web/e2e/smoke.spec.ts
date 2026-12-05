@@ -59,7 +59,14 @@ test('page 404', async ({ page }) => {
 });
 
 // Accessibilité de base et petits écrans sur les pages publiques essentielles.
-for (const path of ['/', '/login', '/signup', '/pricing', '/forgot-password']) {
+for (const path of [
+  '/',
+  '/login',
+  '/signup',
+  '/pricing',
+  '/forgot-password',
+  '/legal/confidentialite',
+]) {
   test(`a11y de base + pas de débordement : ${path}`, async ({ page }) => {
     await page.goto(path);
     const r = await page.evaluate(() => ({
