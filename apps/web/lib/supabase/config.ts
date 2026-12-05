@@ -21,6 +21,7 @@ export const PROTECTED_PREFIXES = [
   '/notifications',
   '/billing',
   '/mfa',
+  '/histovec',
 ];
 
 export const isProtectedPath = (path: string) =>

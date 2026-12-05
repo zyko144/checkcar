@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Bell, Building2, CircleHelp, LogOut, Menu, Settings, X } from 'lucide-react';
 import { ORG_ROLE_LABEL, type OrgRole } from '@checkcar/domain';
 import { Logo } from './logo';
+import { SectionIntro } from './section-intro';
 import { paymentsEnabled } from '@/lib/beta';
 import { cn } from '@/lib/cn';
 import { APP_SECTIONS, PRO_SECTIONS, type Section } from '@/lib/nav';
@@ -29,7 +30,8 @@ const VARIANTS = {
 
 type Props = {
   variant: keyof typeof VARIANTS;
-  user: { displayName: string; email: string };
+  user: { id: string; displayName: string; email: string };
+  introsSeen?: string[];
   orgs?: { id: string; name: string; role: OrgRole }[];
   activeOrgId?: string;
   adminHref?: string | null;
@@ -53,6 +55,7 @@ export function AppShell({
   activeOrgId,
   adminHref,
   unread = 0,
+  introsSeen = [],
   children,
 }: Props) {
   const { sections, base, badge, switchLink } = VARIANTS[variant];
@@ -108,8 +111,11 @@ export function AppShell({
                 : 'text-muted hover:bg-surface hover:text-text',
             )}
           >
-            <s.icon className={cn('size-5', active && 'text-primary-light')} aria-hidden />
-            {s.label}
+            <s.icon
+              className={cn('size-5', (active || s.highlight) && 'text-primary-light')}
+              aria-hidden
+            />
+            {s.highlight ? <span className="text-shimmer font-semibold">{s.label}</span> : s.label}
           </Link>
         );
       })}
@@ -172,17 +178,14 @@ export function AppShell({
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Ouvrir le menu">
             <Menu className="size-5" />
           </button>
+          <Link href={base || '/dashboard'} className="lg:hidden" aria-label="Accueil Veyro">
+            <Logo compact />
+          </Link>
           {!paymentsEnabled() && (
-            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary-light">
-              Bêta gratuite
+            <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary-light">
+              Bêta<span className="hidden sm:inline"> gratuite</span>
             </span>
           )}
-          <input
-            type="search"
-            placeholder="Rechercher…"
-            aria-label="Rechercher"
-            className="h-9 w-full max-w-sm rounded-full border border-border bg-surface px-4 text-sm placeholder:text-muted focus:border-primary focus:outline-none"
-          />
           <div className="ml-auto flex items-center gap-1">
             <Link
               href="/support?avis=1"
@@ -236,9 +239,13 @@ export function AppShell({
             </details>
           </div>
         </header>
-        <main id="main" className="animate-in mx-auto w-full max-w-6xl flex-1 px-4 py-8 lg:px-8">
+        <main
+          id="main"
+          className="animate-in mx-auto w-full max-w-6xl flex-1 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6 sm:pt-8 lg:px-8"
+        >
           {children}
         </main>
+        <SectionIntro userId={user.id} seen={introsSeen} />
       </div>
     </div>
   );
