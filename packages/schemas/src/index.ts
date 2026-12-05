@@ -138,6 +138,47 @@ export const caseActiveSchema = caseDraftSchema.superRefine((d, ctx) => {
     if (d[k] === null || d[k] === undefined) ctx.addIssue({ code: 'custom', path: [k], message });
 });
 
+/**
+ * Sortie de la lecture des captures d'annonce par l'IA (validée strictement côté serveur).
+ * Chaque champ est facultatif : l'IA ne renvoie que ce qui est lisible sur les captures.
+ */
+export const listingExtractionSchema = z
+  .object({
+    make: z.string().max(40).nullable(),
+    model: z.string().max(60).nullable(),
+    trim: z.string().max(80).nullable(),
+    engine: z.string().max(80).nullable(),
+    year: z
+      .number()
+      .int()
+      .min(1950)
+      .max(thisYear + 1)
+      .nullable(),
+    first_registration_date: z.iso.date().nullable(),
+    fuel: z.enum(FUEL_TYPES).nullable(),
+    gearbox: z.enum(GEARBOX_TYPES).nullable(),
+    power_hp: z.number().int().min(1).max(2000).nullable(),
+    mileage_km: z.number().int().min(0).max(2_000_000).nullable(),
+    price_eur: z.number().int().min(0).max(10_000_000).nullable(),
+    seller_type: z.enum(SELLER_TYPES).nullable(),
+    approx_location: z.string().max(80).nullable(),
+  })
+  .strict();
+export type ListingExtraction = z.infer<typeof listingExtractionSchema>;
+
+/** Garde uniquement les champs valides et non nuls (un champ invalide est ignoré, pas corrigé). */
+export function cleanExtraction(raw: unknown): Partial<ListingExtraction> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, unknown> = {};
+  const shape = listingExtractionSchema.shape as Record<string, z.ZodType>;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!(k in shape) || v === null || v === undefined || v === '') continue;
+    const r = shape[k]!.safeParse(typeof v === 'string' ? v.trim() : v);
+    if (r.success && r.data !== null) out[k] = r.data;
+  }
+  return out as Partial<ListingExtraction>;
+}
+
 export const provenanceSchema = z.enum(PROVENANCE);
 
 /** Transforme une erreur Zod en `{ champ: message }` pour les formulaires. */

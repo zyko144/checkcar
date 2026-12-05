@@ -215,3 +215,38 @@ export async function listListingAdapters(sb: SupabaseClient) {
     domains: string[];
   }[];
 }
+
+export type ListingExtractionResult = {
+  suggestions: Partial<CaseValues>;
+  provider: string;
+  model: string;
+  prompt_version: string;
+};
+
+/**
+ * Envoie des captures d'annonce au serveur CheckCar, qui les fait lire par l'IA (la clé n'est jamais côté client).
+ * `form` contient 1 à 4 entrées « images ». Lève une erreur `{ code }` traduisible par errorMessage().
+ */
+export async function extractListingFromScreenshots(
+  endpoint: string,
+  form: FormData,
+  accessToken?: string,
+): Promise<ListingExtractionResult> {
+  let res: Response;
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      body: form,
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+      credentials: 'include',
+    });
+  } catch {
+    throw Object.assign(new Error('network'), { code: 'network' });
+  }
+  const body = (await res.json().catch(() => ({}))) as Partial<ListingExtractionResult> & {
+    error?: string;
+  };
+  if (!res.ok)
+    throw Object.assign(new Error(body.error ?? 'ai_failed'), { code: body.error ?? 'ai_failed' });
+  return body as ListingExtractionResult;
+}

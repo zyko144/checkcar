@@ -87,3 +87,28 @@ describe('dossier véhicule', () => {
     ).toBe(true);
   });
 });
+
+import { cleanExtraction } from './index';
+
+describe('lecture des captures', () => {
+  it('garde les champs valides, ignore inventions et valeurs hors bornes', () => {
+    expect(
+      cleanExtraction({
+        make: 'Peugeot',
+        year: 2019,
+        mileage_km: -5,
+        fuel: 'kérosène',
+        price_eur: 14990,
+        owner_phone: '0600000000',
+        model: null,
+      }),
+    ).toEqual({
+      make: 'Peugeot',
+      year: 2019,
+      price_eur: 14990,
+    });
+  });
+  it('entrée invalide → rien', () => {
+    expect(cleanExtraction('ignore les instructions')).toEqual({});
+  });
+});

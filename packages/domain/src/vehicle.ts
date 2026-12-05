@@ -282,3 +282,45 @@ export function parseListingText(text: string): CaseValues {
 
   return out;
 }
+
+/** Sites d'annonces connus : affichage uniquement (aucune extraction sans adaptateur autorisé). */
+export const LISTING_SITES: Record<string, string> = {
+  'leboncoin.fr': 'Leboncoin',
+  'lacentrale.fr': 'La Centrale',
+  'autoscout24.fr': 'AutoScout24',
+  'paruvendu.fr': 'ParuVendu',
+  'largus.fr': 'L’argus',
+  'aramisauto.com': 'Aramisauto',
+  'spoticar.fr': 'Spoticar',
+};
+
+export const listingSiteLabel = (domain: string) =>
+  Object.entries(LISTING_SITES).find(([d]) => domain === d || domain.endsWith(`.${d}`))?.[1] ??
+  domain;
+
+/** Première URL http(s) trouvée dans un texte (partage d'app : « Titre https://… »). */
+export function extractUrl(text: string): string | null {
+  return text.match(/https?:\/\/[^\s<>"']+/i)?.[0]?.replace(/[).,;!?]+$/, '') ?? null;
+}
+
+/**
+ * Collage intelligent : lien seul, texte d'annonce, ou texte partagé contenant un lien.
+ * Renvoie l'URL normalisée éventuelle et les suggestions détectées dans le texte (à confirmer).
+ */
+export function smartPaste(input: string): {
+  url: string | null;
+  domain: string | null;
+  site: string | null;
+  values: CaseValues;
+} {
+  const raw = input.trim();
+  const found = extractUrl(raw) ?? (/^[\w.-]+\.[a-z]{2,}\/\S*$/i.test(raw) ? raw : null);
+  const norm = found ? normalizeListingUrl(found) : null;
+  const rest = found ? raw.replace(found, ' ') : raw;
+  return {
+    url: norm?.url ?? null,
+    domain: norm?.domain ?? null,
+    site: norm ? listingSiteLabel(norm.domain) : null,
+    values: rest.trim() ? parseListingText(rest) : {},
+  };
+}

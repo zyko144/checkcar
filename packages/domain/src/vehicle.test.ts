@@ -96,3 +96,36 @@ describe('import d’annonce', () => {
     expect(parseListingText('Très belle voiture, à voir rapidement')).toEqual({});
   });
 });
+
+import { extractUrl, smartPaste } from './vehicle';
+
+describe('collage intelligent', () => {
+  it('lien seul', () => {
+    expect(smartPaste('https://www.leboncoin.fr/ad/voitures/123')).toMatchObject({
+      url: 'https://www.leboncoin.fr/ad/voitures/123',
+      site: 'Leboncoin',
+      values: {},
+    });
+  });
+  it('texte partagé par une app : titre + lien', () => {
+    const r = smartPaste(
+      'Peugeot 308 GT 130 ch 2019 72 000 km 14 990 € https://www.lacentrale.fr/auto-occasion-annonce-123.html',
+    );
+    expect(r.site).toBe('La Centrale');
+    expect(r.values).toMatchObject({
+      mileage_km: 72000,
+      price_eur: 14990,
+      year: 2019,
+      power_hp: 130,
+    });
+  });
+  it('texte sans lien', () => {
+    expect(smartPaste('Clio diesel 2017 120000 km')).toMatchObject({
+      url: null,
+      values: { fuel: 'diesel', year: 2017, mileage_km: 120000 },
+    });
+  });
+  it('extrait une URL en fin de phrase', () => {
+    expect(extractUrl('Regarde ça : https://x.fr/a.')).toBe('https://x.fr/a');
+  });
+});
