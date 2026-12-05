@@ -48,3 +48,42 @@ describe('schemas phase 3', () => {
     ).toBe(false);
   });
 });
+
+import { caseActiveSchema, caseDraftSchema } from './index';
+
+describe('dossier véhicule', () => {
+  it('brouillon : champs vides convertis en null, nombres saisis en texte acceptés', () => {
+    const r = caseDraftSchema.parse({
+      make: ' Peugeot ',
+      model: '',
+      mileage_km: '72 500',
+      price_eur: '',
+      fuel: '',
+    });
+    expect(r).toMatchObject({
+      make: 'Peugeot',
+      model: null,
+      mileage_km: 72500,
+      price_eur: null,
+      fuel: null,
+    });
+  });
+  it('bornes vérifiées', () => {
+    expect(caseDraftSchema.safeParse({ year: 1900 }).success).toBe(false);
+    expect(caseDraftSchema.safeParse({ mileage_km: -1 }).success).toBe(false);
+    expect(caseDraftSchema.safeParse({ source_url: 'javascript:alert(1)' }).success).toBe(false);
+  });
+  it('dossier actif : minimum requis', () => {
+    const r = caseActiveSchema.safeParse({ make: 'Peugeot' });
+    expect(r.success).toBe(false);
+    expect(
+      caseActiveSchema.safeParse({
+        make: 'P',
+        model: '308',
+        year: 2019,
+        mileage_km: 1,
+        price_eur: 1,
+      }).success,
+    ).toBe(true);
+  });
+});

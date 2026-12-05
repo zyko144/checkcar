@@ -185,3 +185,4 @@ export function errorMessage(err: unknown): string {
     return ERROR_MESSAGES.network!;
   return 'Une erreur est survenue. Réessayez.';
 }
+export * from './vehicle';

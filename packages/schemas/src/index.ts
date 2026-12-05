@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { ACCOUNT_TYPES, ORG_ROLES, PROVENANCE } from '@checkcar/domain';
+import {
+  ACCOUNT_TYPES,
+  FUEL_TYPES,
+  GEARBOX_TYPES,
+  ORG_ROLES,
+  PROVENANCE,
+  SELLER_TYPES,
+} from '@checkcar/domain';
 
 /** Schémas Zod partagés web/mobile/serveur. Messages en français. */
 
@@ -57,6 +64,78 @@ export const organizationSchema = z.object({
 export const invitationSchema = z.object({
   email: emailSchema,
   role: z.enum(ORG_ROLES).exclude(['owner']),
+});
+
+// ─── Dossier véhicule ───────────────────────────────────────────────
+const optText = (max: number) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z.string().trim().max(max, `${max} caractères maximum`).nullable().optional(),
+  );
+const optInt = (min: number, max: number, label: string) =>
+  z.preprocess(
+    (v) =>
+      v === '' || v === undefined
+        ? null
+        : typeof v === 'string'
+          ? Number(v.replace(/[\s.]/g, ''))
+          : v,
+    z
+      .number({ error: `${label} invalide` })
+      .int(`${label} invalide`)
+      .min(min, `${label} : minimum ${min}`)
+      .max(max, `${label} : maximum ${max.toLocaleString('fr-FR')}`)
+      .nullable()
+      .optional(),
+  );
+const optEnum = <T extends readonly [string, ...string[]]>(values: T) =>
+  z.preprocess((v) => (v === '' ? null : v), z.enum(values).nullable().optional());
+const thisYear = new Date().getFullYear();
+
+/** Brouillon : tout est facultatif, les bornes sont vérifiées. */
+export const caseDraftSchema = z.object({
+  make: optText(40),
+  model: optText(60),
+  generation: optText(60),
+  year: optInt(1950, thisYear + 1, 'Année'),
+  first_registration_date: z.preprocess(
+    (v) => (v === '' ? null : v),
+    z.iso.date('Date invalide').nullable().optional(),
+  ),
+  trim: optText(80),
+  engine: optText(80),
+  fuel: optEnum(FUEL_TYPES),
+  power_hp: optInt(1, 2000, 'Puissance'),
+  gearbox: optEnum(GEARBOX_TYPES),
+  mileage_km: optInt(0, 2_000_000, 'Kilométrage'),
+  price_eur: optInt(0, 10_000_000, 'Prix'),
+  seller_type: optEnum(SELLER_TYPES),
+  approx_location: optText(80),
+  source_url: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z
+      .string()
+      .trim()
+      .max(2000)
+      .regex(/^https?:\/\//, 'Lien invalide (http:// ou https://)')
+      .nullable()
+      .optional(),
+  ),
+  private_notes: optText(5000),
+});
+export type CaseDraft = z.infer<typeof caseDraftSchema>;
+
+/** Dossier actif : minimum du cahier (marque, modèle, année, kilométrage, prix). */
+export const caseActiveSchema = caseDraftSchema.superRefine((d, ctx) => {
+  const need: [keyof CaseDraft, string][] = [
+    ['make', 'Marque requise'],
+    ['model', 'Modèle requis'],
+    ['year', 'Année requise'],
+    ['mileage_km', 'Kilométrage requis'],
+    ['price_eur', 'Prix requis'],
+  ];
+  for (const [k, message] of need)
+    if (d[k] === null || d[k] === undefined) ctx.addIssue({ code: 'custom', path: [k], message });
 });
 
 export const provenanceSchema = z.enum(PROVENANCE);
