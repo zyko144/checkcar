@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { LinkButton } from '@/components/ui/button';
 import { Card, EmptyState, PageHeader, Table } from '@/components/ui/display';
+import { getSessionUser } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Vue d’ensemble' };
 
@@ -17,11 +18,12 @@ const stats = [
   { label: 'Visites à venir', icon: ClipboardCheck },
 ];
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const user = await getSessionUser();
   return (
     <>
       <PageHeader
-        title="Bonjour 👋"
+        title={`Bonjour${user?.displayName ? `, ${user.displayName}` : ''}`}
         description="Votre prochain achat commence ici."
         actions={
           <>
@@ -41,7 +43,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <p className="text-sm text-muted">{s.label}</p>
-              {/* Aucune donnée tant que les dossiers ne sont pas branchés (phase 4) : on n'affiche pas de faux chiffres. */}
+              {/* Aucune donnée tant que les dossiers ne sont pas branchés (phase 4) : pas de faux chiffres. */}
               <p className="text-2xl font-semibold tabular-nums" aria-label="Aucune donnée">
                 —
               </p>

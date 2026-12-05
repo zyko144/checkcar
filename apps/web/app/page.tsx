@@ -3,6 +3,7 @@ import { Activity, BookOpen, Crown, FileStack, Scale, ShieldCheck, Users } from 
 import { LinkButton } from '@/components/ui/button';
 import { Card } from '@/components/ui/display';
 import { CarArt, Logo } from '@/components/logo';
+import { getSessionUser } from '@/lib/supabase/server';
 
 const tiles = [
   {
@@ -37,7 +38,8 @@ const steps = [
   'Décision',
 ];
 
-export default function Landing() {
+export default async function Landing() {
+  const user = await getSessionUser();
   return (
     <div className="relative overflow-hidden">
       <div
@@ -48,12 +50,20 @@ export default function Landing() {
       <header className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Logo className="text-xl" />
         <nav className="flex items-center gap-2">
-          <LinkButton href="/login" variant="tertiary">
-            Se connecter
-          </LinkButton>
-          <LinkButton href="/signup" size="sm">
-            Créer un compte
-          </LinkButton>
+          {user ? (
+            <LinkButton href="/dashboard" size="sm">
+              Mon espace
+            </LinkButton>
+          ) : (
+            <>
+              <LinkButton href="/login" variant="tertiary">
+                Se connecter
+              </LinkButton>
+              <LinkButton href="/signup" size="sm">
+                Créer un compte
+              </LinkButton>
+            </>
+          )}
         </nav>
       </header>
 

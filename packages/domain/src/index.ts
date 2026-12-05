@@ -147,3 +147,41 @@ export function canOrg(
   const rule = MATRIX[role][action];
   return rule === 'if_assigned' ? ctx.isAssigned === true : rule;
 }
+
+/**
+ * Messages d'erreur FR partagés web/mobile.
+ * Clés = codes Supabase Auth (`error.code`) ou codes levés par nos fonctions SQL (`raise exception '<code>'`).
+ */
+export const ERROR_MESSAGES: Record<string, string> = {
+  invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  email_not_confirmed:
+    'Confirmez votre adresse e-mail avant de vous connecter (vérifiez vos spams).',
+  user_already_exists: 'Un compte existe déjà avec cet e-mail.',
+  email_exists: 'Un compte existe déjà avec cet e-mail.',
+  weak_password: 'Mot de passe trop faible.',
+  same_password: 'Le nouveau mot de passe doit être différent de l’ancien.',
+  over_email_send_rate_limit: 'Trop de demandes. Réessayez dans quelques minutes.',
+  over_request_rate_limit: 'Trop de demandes. Réessayez dans quelques minutes.',
+  session_expired: 'Votre session a expiré. Reconnectez-vous.',
+  not_authenticated: 'Vous devez être connecté.',
+  forbidden: 'Vous n’avez pas les droits pour cette action.',
+  invalid_role: 'Rôle non autorisé.',
+  invitation_invalid: 'Cette invitation est invalide, expirée ou déjà utilisée.',
+  invitation_email_mismatch: 'Cette invitation a été envoyée à une autre adresse e-mail.',
+  last_owner: 'L’organisation doit garder au moins un propriétaire.',
+  not_found: 'Élément introuvable.',
+  network: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
+  not_configured: 'Le service d’authentification n’est pas encore configuré.',
+};
+
+/** Traduit une erreur (Supabase, Postgres, réseau) en message lisible ; jamais de détail technique brut. */
+export function errorMessage(err: unknown): string {
+  const e = (err ?? {}) as { code?: string; message?: string; name?: string };
+  if (e.code && ERROR_MESSAGES[e.code]) return ERROR_MESSAGES[e.code]!;
+  const msg = e.message ?? '';
+  const known = Object.keys(ERROR_MESSAGES).find((k) => msg === k || msg.startsWith(`${k}`));
+  if (known) return ERROR_MESSAGES[known]!;
+  if (/fetch|network|Failed to fetch/i.test(msg) || e.name === 'AuthRetryableFetchError')
+    return ERROR_MESSAGES.network!;
+  return 'Une erreur est survenue. Réessayez.';
+}

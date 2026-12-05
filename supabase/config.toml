@@ -1,0 +1,25 @@
+# Config Supabase locale (`supabase start`). Les valeurs absentes prennent les défauts du CLI.
+project_id = "checkcar"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+
+[studio]
+port = 54323
+
+[inbucket]
+# Boîte mail de test locale : http://127.0.0.1:54324
+port = 54324
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "checkcar://auth/callback"]
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true

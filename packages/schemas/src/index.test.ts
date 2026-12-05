@@ -31,3 +31,20 @@ describe('schemas', () => {
     expect(loginSchema.safeParse({ email: 'a@b.fr', password: 'x' }).success).toBe(true);
   });
 });
+
+import { invitationSchema, organizationSchema, resetPasswordSchema } from './index';
+
+describe('schemas phase 3', () => {
+  it('refuse l’invitation d’un owner', () => {
+    expect(invitationSchema.safeParse({ email: 'a@b.fr', role: 'owner' }).success).toBe(false);
+    expect(invitationSchema.safeParse({ email: 'a@b.fr', role: 'seller' }).success).toBe(true);
+  });
+  it('valide le nom d’organisation', () => {
+    expect(organizationSchema.safeParse({ name: ' a ' }).success).toBe(false);
+  });
+  it('vérifie la confirmation du nouveau mot de passe', () => {
+    expect(
+      resetPasswordSchema.safeParse({ password: 'motdepasse1', confirmPassword: 'x' }).success,
+    ).toBe(false);
+  });
+});

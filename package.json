@@ -15,7 +15,8 @@
     "build": "turbo run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "turbo run lint typecheck test build"
+    "ci": "turbo run lint typecheck test build",
+    "db:test": "./scripts/db-test.sh"
   },
   "devDependencies": {
     "prettier": "^3.10.2",

@@ -6,11 +6,11 @@ Assistant d'achat et d'inspection de véhicules d'occasion (France) — web, iOS
 
 ## État
 
-| Phase                                               | Statut                      |
-| --------------------------------------------------- | --------------------------- |
-| 1 — Cadrage                                         | ✅                          |
-| 2 — Fondation (monorepo, design system, squelettes) | ✅ en attente de validation |
-| 3 — Comptes                                         | à venir                     |
+| Phase                                               | Statut      |
+| --------------------------------------------------- | ----------- |
+| 1 — Cadrage                                         | ✅          |
+| 2 — Fondation (monorepo, design system, squelettes) | ✅          |
+| 3 — Comptes (auth, profils, organisations, RLS)     | ✅ en revue |
 
 ## Structure
 
@@ -33,7 +33,7 @@ docs/               PRD, parcours, architecture, modèle de données, sécurité
 
 ```bash
 pnpm install
-cp .env.example apps/web/.env.local     # aucune variable obligatoire en phase 2
+cp .env.example apps/web/.env.local     # puis renseigner Supabase : docs/setup-supabase.md
 
 pnpm dev:web        # http://localhost:3000
 pnpm dev:mobile     # puis scanner le QR code avec Expo Go (ou touche i / a)
@@ -49,6 +49,7 @@ pnpm typecheck     # TypeScript strict
 pnpm test          # Vitest (tokens + contrastes AA, domaine, schémas, UI, mobile)
 pnpm build         # build web
 pnpm format:check  # Prettier
+pnpm db:test       # tests RLS (DATABASE_URL requis, voir docs/setup-supabase.md)
 pnpm --filter @checkcar/web e2e   # Playwright (desktop + mobile) — PW_CHANNEL=chrome pour utiliser Chrome installé
 ```
 
@@ -69,5 +70,6 @@ TypeScript 6.0 (version alignée sur Expo SDK 58), React 19.3.0 identique web/mo
 | [docs/security-and-privacy.md](docs/security-and-privacy.md) | Menaces, permissions, RGPD                              |
 | [docs/roadmap.md](docs/roadmap.md)                           | Phases et critères de passage                           |
 | [docs/risks.md](docs/risks.md)                               | Matrice des risques                                     |
+| [docs/setup-supabase.md](docs/setup-supabase.md)             | Configurer Supabase, lancer les tests RLS               |
 | [docs/design.md](docs/design.md)                             | Direction artistique et écarts assumés avec la maquette |
 | [docs/decisions/](docs/decisions/)                           | ADRs                                                    |

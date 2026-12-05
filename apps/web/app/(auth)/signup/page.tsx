@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { AuthForm } from '@/components/auth-form';
 
@@ -11,7 +12,9 @@ export default function SignupPage() {
       <p className="mb-6 mt-1 text-sm text-muted">
         Particulier ou professionnel, gratuit pour commencer.
       </p>
-      <AuthForm mode="signup" />
+      <Suspense>
+        <AuthForm mode="signup" />
+      </Suspense>
       <p className="mt-6 text-center text-sm text-muted">
         Déjà inscrit ?{' '}
         <Link href="/login" className="text-primary-light hover:underline">
