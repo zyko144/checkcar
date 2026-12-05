@@ -13,7 +13,7 @@ import {
   type CaseValues,
 } from './vehicle';
 
-export const ANALYSIS_ENGINE_VERSION = 'rules@1';
+export const ANALYSIS_ENGINE_VERSION = 'rules@2';
 
 export type CheckStatus = 'ok' | 'to_verify' | 'inconsistent' | 'unknown';
 export type ConsistencyCheck = {
@@ -33,6 +33,16 @@ export type WatchPoint = {
   what_to_check: string[];
   source_refs: { url: string; publisher: string }[];
 };
+export type NegotiationPoint = {
+  /** Argument factuel à présenter au vendeur. */
+  argument: string;
+  /** Ce sur quoi il repose (constat du dossier), pour rester honnête. */
+  based_on: string;
+  /** Formulation possible, polie et vérifiable. */
+  how_to_say: string;
+  strength: 'strong' | 'medium';
+};
+
 export type AnalysisReport = {
   engine_version: string;
   summary: string;
@@ -51,6 +61,8 @@ export type AnalysisReport = {
   known_watch_points: WatchPoint[];
   questions_for_seller: string[];
   visit_checklist: string[];
+  /** Pistes de négociation fondées sur les constats ; jamais de montant inventé. Absent des anciens rapports. */
+  negotiation?: { points: NegotiationPoint[]; tips: string[] };
   price_assessment: { status: 'unavailable'; reason: string };
   provenance: Partial<Record<CaseField, Provenance>>;
   limitations: string[];
@@ -275,6 +287,7 @@ export function buildAnalysis(input: AnalysisInput): AnalysisReport {
     .join(' ');
 
   return {
+    negotiation: negotiationPoints(v, checks, watch, input.documentCount, input.photoCount),
     engine_version: ANALYSIS_ENGINE_VERSION,
     summary,
     summary_origin: 'rules',
@@ -303,6 +316,74 @@ export function buildAnalysis(input: AnalysisInput): AnalysisReport {
     ) as AnalysisReport['provenance'],
     limitations,
     generated_at: now.toISOString(),
+  };
+}
+
+/**
+ * Pistes de négociation : chaque argument découle d'un constat du dossier (document manquant, incohérence,
+ * point de vigilance sourcé, kilométrage). Aucun prix ni montant de réparation n'est avancé.
+ */
+export function negotiationPoints(
+  v: CaseValues,
+  checks: ConsistencyCheck[],
+  watch: WatchPoint[],
+  documentCount: number,
+  photoCount: number,
+): { points: NegotiationPoint[]; tips: string[] } {
+  const points: NegotiationPoint[] = [];
+  if (documentCount === 0)
+    points.push({
+      argument: 'Historique d’entretien non justifié',
+      based_on: 'Aucun contrôle technique ni facture dans le dossier',
+      how_to_say:
+        'Sans factures ni contrôle technique récent, je dois prévoir une révision complète à mes frais : pouvez-vous en tenir compte dans le prix ?',
+      strength: 'strong',
+    });
+  for (const c of checks.filter((x) => x.status === 'inconsistent' && x.origin === 'rules'))
+    points.push({
+      argument: c.label,
+      based_on: c.explanation,
+      how_to_say: `J’ai relevé une incohérence (${c.label.toLowerCase()}). Tant qu’elle n’est pas éclaircie par un document, elle pèse sur ma décision et sur le prix.`,
+      strength: 'strong',
+    });
+  const km = checks.find((x) => x.id === 'mileage_per_year');
+  if (
+    km?.status === 'to_verify' &&
+    v.mileage_km != null &&
+    v.year != null &&
+    v.mileage_km / Math.max(1, new Date().getFullYear() - v.year) > 35000
+  )
+    points.push({
+      argument: 'Kilométrage élevé pour l’âge',
+      based_on: km.explanation,
+      how_to_say:
+        'Avec ce kilométrage, plusieurs pièces d’usure arrivent en fin de vie : quelles interventions ont déjà été faites ?',
+      strength: 'medium',
+    });
+  for (const w of watch.filter((x) => x.severity === 'high').slice(0, 3))
+    points.push({
+      argument: `Point de vigilance connu : ${w.title}`,
+      based_on: `Fiche sourcée (${w.source_refs.map((s) => s.publisher).join(', ')})${w.applicability === 'possible' ? ', version à confirmer' : ''}`,
+      how_to_say: `Ce modèle est connu pour « ${w.title} ». Avez-vous une facture prouvant que c’est traité ? Sinon, le coût d’une éventuelle intervention doit être pris en compte.`,
+      strength: w.applicability === 'confirmed' ? 'strong' : 'medium',
+    });
+  if (photoCount < 3)
+    points.push({
+      argument: 'Peu de photos',
+      based_on: `${photoCount} photo(s) dans le dossier`,
+      how_to_say:
+        'Pouvez-vous m’envoyer des photos de chaque côté, de l’intérieur et du compteur avant que je me déplace ?',
+      strength: 'medium',
+    });
+  return {
+    points: points.slice(0, 8),
+    tips: [
+      'Posez d’abord vos questions, négociez après : chaque réponse floue ou document manquant devient un argument.',
+      'Appuyez-vous sur des faits vérifiables (factures, contrôle technique, annonces comparables que vous avez trouvées), jamais sur une impression.',
+      'Comparez avec les annonces similaires (bouton « Annonces similaires moins chères ») pour situer le prix demandé.',
+      'Les défauts constatés pendant la visite (pneus, freins, carrosserie) se négocient sur devis : demandez un devis à un garage si besoin.',
+      'Restez courtois et prêt à partir : une offre argumentée passe mieux qu’un rabais demandé sans raison.',
+    ],
   };
 }
 

@@ -154,3 +154,33 @@ describe('cohérence', () => {
     ).toBe(true);
   });
 });
+
+describe('négociation', () => {
+  it('arguments fondés sur les constats, sans aucun montant', () => {
+    const r = buildAnalysis({
+      values: { ...full, first_registration_date: '2015-01-01' },
+      provenance: {},
+      photoCount: 1,
+      documentCount: 0,
+      knowledge: [k()],
+      now,
+    });
+    const args = r.negotiation!.points.map((p) => p.argument);
+    expect(args).toContain('Historique d’entretien non justifié');
+    expect(args).toContain('Année et mise en circulation');
+    expect(args.some((a) => a.startsWith('Point de vigilance connu'))).toBe(true);
+    expect(JSON.stringify(r.negotiation)).not.toMatch(/\d+\s?€/);
+  });
+  it('dossier documenté et cohérent : pas d’argument artificiel', () => {
+    const r = buildAnalysis({
+      values: full,
+      provenance: {},
+      photoCount: 5,
+      documentCount: 3,
+      knowledge: [],
+      now,
+    });
+    expect(r.negotiation!.points).toEqual([]);
+    expect(r.negotiation!.tips.length).toBeGreaterThan(0);
+  });
+});
