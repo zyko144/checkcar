@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Bell, CircleHelp, Menu, X } from 'lucide-react';
+import { Bell, Building2, CircleHelp, LogOut, Menu, Settings, X } from 'lucide-react';
+import { ORG_ROLE_LABEL, type OrgRole } from '@checkcar/domain';
 import { Logo } from './logo';
 import { cn } from '@/lib/cn';
 import { APP_SECTIONS, PRO_SECTIONS, type Section } from '@/lib/nav';
+import { ACTIVE_ORG_COOKIE } from '@/lib/supabase/config';
 
 const VARIANTS = {
   app: {
@@ -23,21 +25,55 @@ const VARIANTS = {
   },
 } as const;
 
-/** Les icônes (composants) restent côté client : le layout serveur ne passe qu'une variante. */
-export function AppShell({
-  variant,
-  children,
-}: {
+type Props = {
   variant: keyof typeof VARIANTS;
+  user: { displayName: string; email: string };
+  orgs?: { id: string; name: string; role: OrgRole }[];
+  activeOrgId?: string;
   children: React.ReactNode;
-}) {
+};
+
+const initials = (name: string) =>
+  name
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('') || '?';
+
+/** Les icônes (composants) restent côté client : le layout serveur ne passe que des données simples. */
+export function AppShell({ variant, user, orgs = [], activeOrgId, children }: Props) {
   const { sections, base, badge, switchLink } = VARIANTS[variant];
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const href = (s: Section) => (s.slug ? `${base}/${s.slug}`.replace('//', '/') : base || '/');
 
+  function switchOrg(id: string) {
+    document.cookie = `${ACTIVE_ORG_COOKIE}=${id}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
+  }
+
   const nav = (
     <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1">
+      {variant === 'pro' && orgs.length > 0 && (
+        <label className="mb-3 block">
+          <span className="mb-1 flex items-center gap-1.5 px-1 text-xs text-muted">
+            <Building2 className="size-3.5" aria-hidden /> Organisation
+          </span>
+          <select
+            value={activeOrgId}
+            onChange={(e) => switchOrg(e.target.value)}
+            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm focus:border-primary focus:outline-none"
+          >
+            {orgs.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name} · {ORG_ROLE_LABEL[o.role]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {sections.map((s) => {
         const h = href(s);
         const active = pathname === h;
@@ -125,12 +161,31 @@ export function AppShell({
             >
               <Bell className="size-5" />
             </button>
-            <span
-              aria-label="Mon compte"
-              className="ml-1 grid size-8 place-items-center rounded-full bg-primary/25 text-xs font-semibold text-primary-light"
-            >
-              ?
-            </span>
+            <details className="relative ml-1">
+              <summary
+                aria-label="Mon compte"
+                className="grid size-8 cursor-pointer list-none place-items-center rounded-full bg-action text-xs font-semibold text-on-action"
+              >
+                {initials(user.displayName)}
+              </summary>
+              <div className="animate-in absolute right-0 mt-2 w-64 rounded-lg border border-border bg-surface p-2 shadow-xl">
+                <div className="border-b border-border px-3 pb-2 pt-1">
+                  <p className="truncate text-sm font-medium">{user.displayName}</p>
+                  <p className="truncate text-xs text-muted">{user.email}</p>
+                </div>
+                <Link
+                  href="/settings"
+                  className="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-bg-elevated"
+                >
+                  <Settings className="size-4" aria-hidden /> Paramètres
+                </Link>
+                <form action="/auth/logout" method="post">
+                  <button className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-danger hover:bg-bg-elevated">
+                    <LogOut className="size-4" aria-hidden /> Se déconnecter
+                  </button>
+                </form>
+              </div>
+            </details>
           </div>
         </header>
         <main id="main" className="animate-in mx-auto w-full max-w-6xl flex-1 px-4 py-8 lg:px-8">

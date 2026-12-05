@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
 import { Card, Screen } from '@/ui';
 import type { IconName } from '@/ui';
+import { useAuth } from '@/auth';
 
 const MENU: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Mes favoris', icon: 'heart-outline', href: '/favorites' },
@@ -11,15 +12,27 @@ const MENU: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Mes véhicules', icon: 'car-outline', href: '/vehicles' },
   { label: 'Notifications', icon: 'bell-outline', href: '/notifications' },
   { label: 'Aide & contact', icon: 'help-circle-outline', href: '/help' },
-  { label: 'Se connecter', icon: 'login', href: '/login' },
 ];
 
 export default function Profile() {
+  const { session, profile, signOut } = useAuth();
+  const name = profile?.display_name || session?.user.email?.split('@')[0];
+  const initials = (name ?? '').slice(0, 2).toUpperCase();
+  const items = [
+    ...MENU,
+    session
+      ? { label: 'Se déconnecter', icon: 'logout' as IconName, onPress: signOut }
+      : { label: 'Se connecter', icon: 'login' as IconName, onPress: () => router.push('/login') },
+  ];
   return (
     <Screen>
       <View style={st.head}>
         <View style={st.avatar}>
-          <Ionicons name="person" size={26} color={colors.text} />
+          {session ? (
+            <Text style={st.initials}>{initials}</Text>
+          ) : (
+            <Ionicons name="person" size={26} color={colors.text} />
+          )}
         </View>
         <View style={{ flex: 1 }}>
           <Text style={st.name}>Invité</Text>
@@ -41,14 +54,14 @@ export default function Profile() {
       </Card>
 
       <Card style={{ paddingVertical: spacing[1] }}>
-        {MENU.map((m, i) => (
+        {items.map((m, i) => (
           <Pressable
             key={m.label}
             accessibilityRole="button"
-            onPress={() => router.push(m.href)}
+            onPress={'href' in m ? () => router.push(m.href) : m.onPress}
             style={({ pressed }) => [
               st.row,
-              i < MENU.length - 1 && st.sep,
+              i < items.length - 1 && st.sep,
               pressed && { opacity: 0.6 },
             ]}
           >
@@ -72,6 +85,7 @@ const st = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  initials: { color: colors.onAction, fontSize: fontSize.lg, fontWeight: '700' },
   name: { color: colors.text, fontSize: fontSize.xl, fontWeight: '700' },
   premium: { flexDirection: 'row', alignItems: 'center', gap: spacing[4] },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: 52 },

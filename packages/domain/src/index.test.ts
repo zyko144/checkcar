@@ -24,3 +24,25 @@ describe('provenance', () => {
     for (const p of PROVENANCE) expect(PROVENANCE_LABEL[p]).toBeTruthy();
   });
 });
+
+import { errorMessage } from './index';
+
+describe('errorMessage', () => {
+  it('traduit les codes Supabase Auth', () => {
+    expect(
+      errorMessage({ code: 'invalid_credentials', message: 'Invalid login credentials' }),
+    ).toMatch(/incorrect/);
+  });
+  it('traduit les erreurs levées par nos fonctions SQL', () => {
+    expect(errorMessage({ code: '42501', message: 'forbidden' })).toMatch(/droits/);
+    expect(errorMessage({ code: 'P0001', message: 'last_owner' })).toMatch(/propriétaire/);
+  });
+  it('détecte les erreurs réseau', () => {
+    expect(errorMessage(new TypeError('Failed to fetch'))).toMatch(/réseau/);
+  });
+  it('ne divulgue jamais le message technique brut', () => {
+    expect(errorMessage({ message: 'relation "x" does not exist' })).toBe(
+      'Une erreur est survenue. Réessayez.',
+    );
+  });
+});
