@@ -31,3 +31,23 @@ export async function pickCleanImages(limit: number, maxSide = 1600): Promise<Cl
 
 /** Lit un fichier local en ArrayBuffer (envoi vers le stockage Supabase). */
 export const readFile = async (uri: string) => (await fetch(uri)).arrayBuffer();
+
+/** Prend une photo avec l'appareil, ré-encodée en JPEG (EXIF supprimé). `null` si annulé ou refusé. */
+export async function takeCleanPhoto(maxSide = 1600): Promise<CleanImage | null> {
+  const perm = await ImagePicker.requestCameraPermissionsAsync();
+  if (!perm.granted) return null;
+  const res = await ImagePicker.launchCameraAsync({
+    mediaTypes: ['images'],
+    quality: 1,
+    exif: false,
+  });
+  if (res.canceled || !res.assets[0]) return null;
+  const a = res.assets[0];
+  const ctx = ImageManipulator.manipulate(a.uri);
+  if (Math.max(a.width, a.height) > maxSide)
+    ctx.resize(a.width >= a.height ? { width: maxSide } : { height: maxSide });
+  const saved = await (
+    await ctx.renderAsync()
+  ).saveAsync({ format: SaveFormat.JPEG, compress: 0.82 });
+  return { uri: saved.uri, mime: 'image/jpeg' };
+}
