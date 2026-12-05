@@ -109,3 +109,27 @@
     opacity: 0;
   }
 }
+
+.car-perspective-control {
+  perspective: 1000px;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.car-perspective-control[data-dragging='true'] {
+  cursor: grabbing;
+}
+.car-perspective-visual {
+  transform-origin: 50% 60%;
+  transition: transform 180ms ease-out;
+  pointer-events: none;
+}
+.car-perspective-control[data-dragging='true'] .car-perspective-visual {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .car-perspective-visual {
+    transition: none;
+  }
+}
