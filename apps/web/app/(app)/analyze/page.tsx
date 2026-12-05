@@ -27,7 +27,7 @@ export default async function AnalyzePage({
     <>
       <PageHeader
         title="Ajouter une annonce"
-        description="Collez le lien ou le texte, ajoutez des captures : CheckCar remplit le dossier, vous vérifiez."
+        description="Collez le lien ou le texte, ajoutez des captures : Veyro remplit le dossier, vous vérifiez."
       />
       <Suspense>
         <AnalyzeWizard

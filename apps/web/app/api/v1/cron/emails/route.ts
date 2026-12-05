@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            text: `CheckCar : ${failedAnalyses} analyses en échec, ${aiErrors} erreurs IA, ${mailErrors} e-mails en échec (24 h).`,
+            text: `Veyro : ${failedAnalyses} analyses en échec, ${aiErrors} erreurs IA, ${mailErrors} e-mails en échec (24 h).`,
           }),
         }).catch(() => {});
     }

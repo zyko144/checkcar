@@ -36,7 +36,7 @@ export function MfaFlow({ next }: { next?: string }) {
         await sb.auth.mfa.unenroll({ factorId: f.id });
       const en = await sb.auth.mfa.enroll({
         factorType: 'totp',
-        friendlyName: `CheckCar ${new Date().toISOString().slice(0, 10)}`,
+        friendlyName: `Veyro ${new Date().toISOString().slice(0, 10)}`,
       });
       if (en.error)
         return setS({ step: 'error', message: 'Activation impossible pour le moment.' });

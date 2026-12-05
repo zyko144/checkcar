@@ -17,7 +17,7 @@ export default function DesignPage() {
   return (
     <main id="main" className="mx-auto max-w-5xl space-y-10 px-4 py-10">
       <Logo className="text-xl" />
-      <PageHeader title="Design system" description="Composants de base CheckCar — dark premium." />
+      <PageHeader title="Design system" description="Composants de base Veyro — dark premium." />
 
       <section className="space-y-3">
         <h2 className="font-semibold">Couleurs</h2>

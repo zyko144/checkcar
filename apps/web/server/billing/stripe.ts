@@ -45,7 +45,7 @@ export function verifyStripeSignature(
 
 const iso = (s?: number | null) => (s ? new Date(s * 1000).toISOString() : null);
 
-/** Traduit un événement Stripe (format de l'API) en événement CheckCar ; null = sans effet sur les droits. */
+/** Traduit un événement Stripe (format de l'API) en événement Veyro ; null = sans effet sur les droits. */
 export function normalizeStripeEvent(
   type: string,
   obj: Record<string, any>,

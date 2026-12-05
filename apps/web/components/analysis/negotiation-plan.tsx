@@ -98,7 +98,7 @@ export function NegotiationCard({
           <p className="text-center text-xs text-muted">
             {s.basis === 'comparables'
               ? `Calculé sur ${s.count} annonces comparables.`
-              : `Marge visée ≈ ${s.discountPct} %, d’après ${s.count} argument(s) du dossier. Proposition CheckCar, pas une cote.`}
+              : `Marge visée ≈ ${s.discountPct} %, d’après ${s.count} argument(s) du dossier. Proposition Veyro, pas une cote.`}
           </p>
         </>
       )}

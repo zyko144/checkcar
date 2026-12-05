@@ -20,7 +20,7 @@ export const maxDuration = 30;
 const ANALYSIS_PROMPT_VERSION = 'analysis-summary@1';
 const DAILY_LIMIT = Number(process.env.ANALYSIS_DAILY_LIMIT) || 10;
 
-const SYSTEM = `Tu aides un acheteur de voiture d'occasion en France. On te donne les informations saisies sur une annonce et le rapport calculé par CheckCar.
+const SYSTEM = `Tu aides un acheteur de voiture d'occasion en France. On te donne les informations saisies sur une annonce et le rapport calculé par Veyro.
 Réponds UNIQUEMENT en JSON : {"summary": string, "extra_checks": [{"label": string, "explanation": string, "evidence_refs": [string]}], "negotiation_script": string}.
 Règles :
 - summary : 2 à 4 phrases neutres, en français, au plus 600 caractères, fondées uniquement sur les données fournies.

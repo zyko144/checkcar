@@ -60,10 +60,20 @@ export function MarkAllRead() {
   );
 }
 
-export function NewTicketForm({ caseId }: { caseId?: string | null }) {
+export function NewTicketForm({
+  caseId,
+  feedback,
+}: {
+  caseId?: string | null;
+  feedback?: boolean;
+}) {
   const router = useRouter();
   const { busy, run } = useAction();
-  const [v, setV] = useState({ category: 'analysis', subject: '', body: '' });
+  const [v, setV] = useState(
+    feedback
+      ? { category: 'other', subject: 'Mon avis sur Veyro', body: '' }
+      : { category: 'analysis', subject: '', body: '' },
+  );
   return (
     <form
       className="space-y-4"
@@ -274,7 +284,7 @@ export function ReportButton({
             Envoyer le signalement
           </Button>
           <p className="text-xs text-muted">
-            Connexion requise. L’équipe CheckCar examine chaque signalement.
+            Connexion requise. L’équipe Veyro examine chaque signalement.
           </p>
         </div>
       </Modal>
@@ -505,7 +515,7 @@ export function EmailPreferences({
         'E-mails produit',
         'Bienvenue, rapport prêt. Les e-mails de sécurité, d’abonnement et du support restent toujours envoyés.',
       )}
-      {row('marketing', 'Nouveautés CheckCar', 'Rarement, jamais revendu.')}
+      {row('marketing', 'Nouveautés Veyro', 'Rarement, jamais revendu.')}
     </div>
   );
 }

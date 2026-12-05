@@ -22,7 +22,7 @@ export default async function VerificationPage() {
     <>
       <PageHeader
         title="Vérification de l’entreprise"
-        description="Les comptes professionnels sont vérifiés par CheckCar pour protéger les acheteurs."
+        description="Les comptes professionnels sont vérifiés par Veyro pour protéger les acheteurs."
       />
       <VerificationForm
         org={org}

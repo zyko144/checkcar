@@ -70,7 +70,7 @@ export async function buildExport(sb: SupabaseClient, userId: string) {
   return {
     generated_at: new Date().toISOString(),
     notice:
-      'Export RGPD CheckCar. Les fichiers (photos, documents) restent téléchargeables depuis l’application tant que le compte existe.',
+      'Export RGPD Veyro. Les fichiers (photos, documents) restent téléchargeables depuis l’application tant que le compte existe.',
     profile: profile[0] ?? null,
     vehicle_cases: cases,
     vehicle_field_sources: sources,

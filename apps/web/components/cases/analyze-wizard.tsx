@@ -207,8 +207,8 @@ export function AnalyzeWizard({
           {site && (
             <p className="flex gap-2 text-sm text-muted">
               <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-              Lien {site} enregistré. CheckCar ne lit pas le site : ajoutez des captures pour
-              remplir les informations automatiquement.
+              Lien {site} enregistré. Veyro ne lit pas le site : ajoutez des captures pour remplir
+              les informations automatiquement.
             </p>
           )}
 

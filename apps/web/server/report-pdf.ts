@@ -147,8 +147,8 @@ const DANGER: [number, number, number] = [0.7, 0.15, 0.15];
 
 export async function buildCaseReportPdf(d: ReportData): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle(pdfSafe(`CheckCar — ${d.title}`));
-  doc.setProducer('CheckCar');
+  doc.setTitle(pdfSafe(`Veyro — ${d.title}`));
+  doc.setProducer('Veyro');
   doc.setCreationDate(d.generatedAt);
   const w = new Writer(
     doc,
@@ -156,7 +156,7 @@ export async function buildCaseReportPdf(d: ReportData): Promise<Uint8Array> {
     await doc.embedFont(StandardFonts.HelveticaBold),
   );
 
-  w.text('CheckCar — Rapport de dossier véhicule', { size: 9, color: MUTED });
+  w.text('Veyro — Rapport de dossier véhicule', { size: 9, color: MUTED });
   w.text(d.title, { size: 20, bold: true, gap: 4 });
   w.text(`Généré le ${d.generatedAt.toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}`, {
     color: MUTED,
@@ -212,7 +212,7 @@ export async function buildCaseReportPdf(d: ReportData): Promise<Uint8Array> {
       );
     if (d.documents.length)
       w.text(
-        'Documents fournis par l’utilisateur : non vérifiés par CheckCar auprès d’une source officielle.',
+        'Documents fournis par l’utilisateur : non vérifiés par Veyro auprès d’une source officielle.',
         { size: 8, color: MUTED },
       );
   }
@@ -282,7 +282,7 @@ export async function buildCaseReportPdf(d: ReportData): Promise<Uint8Array> {
 
   w.heading('Avertissements');
   [
-    'CheckCar ne certifie pas l’état mécanique du véhicule et n’attribue pas de note globale.',
+    'Veyro ne certifie pas l’état mécanique du véhicule et n’attribue pas de note globale.',
     'La checklist de visite n’est pas un contrôle technique réglementaire.',
     'Aucune estimation de prix : aucune source de marché autorisée n’est configurée.',
     ...(d.analysis?.limitations ?? []),

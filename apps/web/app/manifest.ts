@@ -1,13 +1,13 @@
 import type { MetadataRoute } from 'next';
 
 /**
- * Manifeste PWA. `share_target` : une fois CheckCar installé sur Android, « Partager → CheckCar »
+ * Manifeste PWA. `share_target` : une fois Veyro installé sur Android, « Partager → Veyro »
  * depuis l'app Leboncoin / La Centrale ouvre /analyze avec le titre et le lien partagés (ADR-0010).
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'CheckCar',
-    short_name: 'CheckCar',
+    name: 'Veyro',
+    short_name: 'Veyro',
     description:
       'Comprenez ce que vous achetez, sachez quoi vérifier et gardez toutes les informations au même endroit.',
     lang: 'fr',

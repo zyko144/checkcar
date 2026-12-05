@@ -47,7 +47,7 @@ export default function Onboarding() {
         />
       </View>
       <Muted style={{ fontSize: 12, textAlign: 'center' }}>
-        CheckCar est une aide à la décision, pas une expertise mécanique.
+        Veyro est une aide à la décision, pas une expertise mécanique.
       </Muted>
     </Screen>
   );

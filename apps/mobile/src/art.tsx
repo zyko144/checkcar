@@ -13,7 +13,7 @@ import { Text, View } from 'react-native';
 /** Logo : silhouette en trait bleu + wordmark (cf. maquette). */
 export function Logo({ size = 28 }: { size?: number }) {
   return (
-    <View accessibilityRole="header" accessibilityLabel="CheckCar">
+    <View accessibilityRole="header" accessibilityLabel="Veyro">
       <Svg width={size * 2.6} height={size * 1.05} viewBox={logoArt.viewBox}>
         <Defs>
           <LinearGradient id="lg" x1="0" x2="1" y1="0" y2="0">
@@ -46,7 +46,7 @@ export function Logo({ size = 28 }: { size?: number }) {
           letterSpacing: -0.5,
         }}
       >
-        Check<Text style={{ color: colors.primaryLight }}>Car</Text>
+        Vey<Text style={{ color: colors.primaryLight }}>ro</Text>
       </Text>
     </View>
   );

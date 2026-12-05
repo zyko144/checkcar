@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { paymentsEnabled } from '@/lib/beta';
 import { Activity, BookOpen, Crown, FileStack, Scale, ShieldCheck, Users } from 'lucide-react';
 import { LinkButton } from '@/components/ui/button';
 import { Card } from '@/components/ui/display';
@@ -48,7 +49,14 @@ export default async function Landing() {
       />
 
       <header className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Logo className="text-xl" />
+        <span className="flex items-center gap-2">
+          <Logo className="text-xl" />
+          {!paymentsEnabled() && (
+            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary-light">
+              Bêta gratuite
+            </span>
+          )}
+        </span>
         <nav className="flex items-center gap-2">
           {user ? (
             <LinkButton href="/dashboard" size="sm">
@@ -134,7 +142,7 @@ export default async function Landing() {
           <Card className="flex items-start gap-4">
             <Users className="size-8 shrink-0 text-primary" aria-hidden />
             <div>
-              <h2 className="font-semibold">CheckCar Pro</h2>
+              <h2 className="font-semibold">Veyro Pro</h2>
               <p className="mt-1 text-sm text-muted">
                 Parc, équipe, dossiers standardisés et rapports partagés avec vos clients.
               </p>
@@ -153,10 +161,10 @@ export default async function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted md:flex-row md:justify-between">
           <p className="flex max-w-2xl items-start gap-2">
             <FileStack className="size-4 shrink-0" aria-hidden />
-            CheckCar fournit une aide à la décision. Les annonces et documents restent sous la
+            Veyro fournit une aide à la décision. Les annonces et documents restent sous la
             responsabilité de leurs émetteurs, l’analyse IA peut se tromper, et une inspection
-            mécanique indépendante est recommandée en cas de doute. CheckCar ne consulte pas le SIV
-            ni HistoVec.
+            mécanique indépendante est recommandée en cas de doute. Veyro ne consulte pas le SIV ni
+            HistoVec.
           </p>
           <nav aria-label="Informations légales" className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href="/legal/mentions-legales" className="hover:text-text">
@@ -171,7 +179,7 @@ export default async function Landing() {
             <Link href="/legal/cgv" className="hover:text-text">
               CGV
             </Link>
-            <span>© {new Date().getFullYear()} CheckCar</span>
+            <span>© {new Date().getFullYear()} Veyro</span>
           </nav>
         </div>
       </footer>

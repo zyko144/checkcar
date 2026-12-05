@@ -1,6 +1,6 @@
-# Publication sur les stores — CheckCar
+# Publication sur les stores — Veyro
 
-Config prête : `apps/mobile/app.json` (identifiants `fr.checkcar.app`, numéros de build, chiffrement standard déclaré, micro bloqué sur Android) et `apps/mobile/eas.json` (profils development / preview / production).
+Config prête : `apps/mobile/app.json` (identifiants `fr.veyro.app`, numéros de build, chiffrement standard déclaré, micro bloqué sur Android) et `apps/mobile/eas.json` (profils development / preview / production).
 
 ## Étapes (à faire avec ton compte)
 
@@ -8,16 +8,16 @@ Config prête : `apps/mobile/app.json` (identifiants `fr.checkcar.app`, numéros
 2. Variables EAS de l'environnement production : `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_API_URL` (`eas env:create`). Clés publiques uniquement.
 3. Test interne : `eas build --profile preview --platform android` (APK installable) et `--platform ios` (TestFlight après inscription des appareils).
 4. Production : `eas build --profile production --platform all` puis `eas submit --platform all`.
-5. Vérifier que l'identifiant `fr.checkcar.app` correspond au domaine que tu détiens (ou le changer avant la première publication : il est définitif).
+5. Vérifier que l'identifiant `fr.veyro.app` correspond au domaine que tu détiens (ou le changer avant la première publication : il est définitif).
 
 ## Fiche (texte commun)
 
-- **Nom** : CheckCar — achat auto d'occasion _(30 caractères max sur l'App Store)_
+- **Nom** : Veyro — achat auto d'occasion _(30 caractères max sur l'App Store)_
 - **Sous-titre (iOS)** : Dossier, analyse et visite guidée
 - **Description courte (Android, 80 car.)** : Organisez l'achat de votre voiture d'occasion : dossier, analyse, visite, rapport.
 - **Description** :
 
-  CheckCar vous aide à préparer l'achat d'une voiture d'occasion, sans rien laisser au hasard.
+  Veyro vous aide à préparer l'achat d'une voiture d'occasion, sans rien laisser au hasard.
 
   • Un dossier par véhicule : annonce, prix, kilométrage, photos et documents au même endroit.
   • Import simple : collez le lien ou le texte de l'annonce, ou ajoutez des captures d'écran.
@@ -27,7 +27,7 @@ Config prête : `apps/mobile/app.json` (identifiants `fr.checkcar.app`, numéros
   • Rapport PDF et lien de partage sécurisé, révocable à tout moment.
   • Comparateur pour choisir entre plusieurs véhicules.
 
-  CheckCar est une aide à la décision : il ne certifie pas l'état mécanique d'un véhicule et ne remplace pas l'avis d'un professionnel. Il ne consulte ni le SIV ni HistoVec.
+  Veyro est une aide à la décision : il ne certifie pas l'état mécanique d'un véhicule et ne remplace pas l'avis d'un professionnel. Il ne consulte ni le SIV ni HistoVec.
 
 - **Mots-clés (iOS, 100 car.)** : voiture,occasion,achat,auto,controle,technique,visite,checklist,negociation,rapport
 - **Catégorie** : Utilitaires (secondaire : Productivité) · **Âge** : 4+ / Tout public (le service exige 18 ans : à indiquer dans les CGU, déjà fait)

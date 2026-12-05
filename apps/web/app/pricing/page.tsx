@@ -64,7 +64,7 @@ export default async function PricingPage({
         </p>
       )}
       <p className="text-center text-xs text-muted">
-        Paiement sécurisé par Stripe. CheckCar ne certifie pas l’état des véhicules, quelle que soit
+        Paiement sécurisé par Stripe. Veyro ne certifie pas l’état des véhicules, quelle que soit
         l’offre.
       </p>
     </main>

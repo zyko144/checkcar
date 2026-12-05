@@ -37,7 +37,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
   return new NextResponse(Buffer.from(pdf), {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': 'attachment; filename="checkcar-rapport.pdf"',
+      'Content-Disposition': 'attachment; filename="veyro-rapport.pdf"',
       'Cache-Control': 'private, no-store',
       'Referrer-Policy': 'no-referrer',
       'X-Robots-Tag': 'noindex',

@@ -65,7 +65,7 @@ export default function TicketScreen() {
                 }}
               >
                 <Muted style={{ fontSize: fontSize.xs }}>
-                  {m.from_staff ? 'Support CheckCar' : 'Vous'} ·{' '}
+                  {m.from_staff ? 'Support Veyro' : 'Vous'} ·{' '}
                   {new Date(m.created_at).toLocaleString('fr-FR')}
                 </Muted>
                 <Text style={{ color: colors.text }}>{m.body}</Text>

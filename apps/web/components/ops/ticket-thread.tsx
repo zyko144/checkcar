@@ -26,7 +26,7 @@ export function TicketThread({
             {m.internal
               ? 'Note interne (invisible pour l’utilisateur)'
               : m.from_staff
-                ? 'Support CheckCar'
+                ? 'Support Veyro'
                 : staffView
                   ? 'Utilisateur'
                   : 'Vous'}{' '}

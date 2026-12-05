@@ -45,7 +45,7 @@ export async function shareReport(caseId: string, accessToken?: string) {
   if (!dir.exists) dir.create({ intermediates: true });
   const file = await File.downloadFileAsync(
     `${WEB_URL}/api/v1/cases/${caseId}/report`,
-    new File(dir, `checkcar-${caseId.slice(0, 8)}.pdf`),
+    new File(dir, `veyro-${caseId.slice(0, 8)}.pdf`),
     {
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       idempotent: true,
@@ -53,7 +53,7 @@ export async function shareReport(caseId: string, accessToken?: string) {
   );
   await Sharing.shareAsync(file.uri, {
     mimeType: 'application/pdf',
-    dialogTitle: 'Rapport CheckCar',
+    dialogTitle: 'Rapport Veyro',
     UTI: 'com.adobe.pdf',
   });
 }
@@ -132,7 +132,7 @@ export function DocumentsCard({ caseId, canWrite }: { caseId: string; canWrite: 
         Documents
       </Text>
       <Muted style={{ fontSize: fontSize.sm }}>
-        Stockés en privé. Un document ajouté n’est pas vérifié par CheckCar.
+        Stockés en privé. Un document ajouté n’est pas vérifié par Veyro.
       </Muted>
       {docs === null && !error && <Muted>Chargement…</Muted>}
       {docs?.length === 0 && (
@@ -271,8 +271,8 @@ export function SimilarListingsCard({ values }: { values: CaseValues }) {
               />
             ))}
             <Muted style={{ fontSize: fontSize.xs }}>
-              Filtres à ajuster si besoin sur le site. Une annonce vous plaît ? Collez-la dans
-              CheckCar puis comparez.
+              Filtres à ajuster si besoin sur le site. Une annonce vous plaît ? Collez-la dans Veyro
+              puis comparez.
             </Muted>
           </>
         )}
