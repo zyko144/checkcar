@@ -15,6 +15,7 @@ import type {
   CaseValues,
   KnowledgeScope,
   KnowledgeStatus,
+  OrgRole,
   PhotoKind,
   Provenance,
   Severity,
@@ -793,4 +794,93 @@ export type SharedReport = {
 export async function getSharedReport(sb: SupabaseClient, token: string) {
   return (check(await sb.rpc('share_link_payload', { p_token: token })) ??
     null) as SharedReport | null;
+}
+
+// ─── Espace Pro (phase 9) ───────────────────────────────────────────
+export type OrgStats = {
+  period_days: number;
+  cases: {
+    active: number;
+    draft: number;
+    archived: number;
+    incomplete: number;
+    unassigned: number;
+    created_period: number;
+    by_tracking: Partial<Record<TrackingStatus, number>>;
+  };
+  analyses_period: number;
+  visits_completed_period: number;
+  documents_total: number;
+  shares_active: number;
+  members: {
+    user_id: string;
+    name: string;
+    role: OrgRole;
+    assigned: number;
+    created: number;
+    analyses: number;
+    visits: number;
+  }[];
+};
+
+export async function orgStats(sb: SupabaseClient, orgId: string, days = 30) {
+  return check(await sb.rpc('org_stats', { p_org: orgId, p_days: days })) as OrgStats;
+}
+
+export async function assignCase(sb: SupabaseClient, caseId: string, userId: string | null) {
+  check(await sb.rpc('assign_case', { p_case: caseId, p_user: userId }));
+}
+
+export async function updateOrganization(sb: SupabaseClient, orgId: string, name: string) {
+  check(await sb.rpc('update_organization', { p_org: orgId, p_name: name }));
+}
+
+/** Liens de partage de l'organisation (visibles par owner/admin et par l'auteur via la RLS). */
+export async function listOrgShareLinks(sb: SupabaseClient, orgId: string) {
+  type Row = ShareLink & {
+    vehicle_cases: { make: string | null; model: string | null; year: number | null } | null;
+  };
+  const { data, error } = await sb
+    .from('share_links')
+    .select(
+      'id, case_id, sections, label, expires_at, revoked_at, created_at, view_count, last_viewed_at, vehicle_cases!inner(make, model, year, organization_id)',
+    )
+    .eq('vehicle_cases.organization_id', orgId)
+    .order('created_at', { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return (data ?? []) as unknown as Row[];
+}
+
+/** Import par lots de 4 ; chaque ligne passe par save_case (droits vérifiés côté base). */
+export async function importCases(
+  sb: SupabaseClient,
+  orgId: string,
+  rows: { line: number; values: Record<string, unknown> }[],
+  sourceRef: string,
+  onProgress?: (done: number) => void,
+) {
+  const failed: { line: number; code: string }[] = [];
+  let done = 0;
+  for (let i = 0; i < rows.length; i += 4) {
+    await Promise.all(
+      rows.slice(i, i + 4).map(async (r) => {
+        const sources = Object.fromEntries(
+          Object.keys(r.values).map((k) => [
+            k,
+            { source_type: 'user_input', source_ref: sourceRef },
+          ]),
+        );
+        const { error } = await sb.rpc('save_case', {
+          p_case_id: null,
+          p_organization_id: orgId,
+          p_values: r.values,
+          p_sources: sources,
+        });
+        if (error) failed.push({ line: r.line, code: error.message });
+        onProgress?.(++done);
+      }),
+    );
+  }
+  return { imported: rows.length - failed.length, failed };
 }

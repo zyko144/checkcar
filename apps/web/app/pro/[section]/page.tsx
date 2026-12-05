@@ -5,7 +5,9 @@ import { PRO_SECTIONS } from '@/lib/nav';
 
 export const dynamicParams = false;
 export const generateStaticParams = () =>
-  PRO_SECTIONS.filter((s) => s.slug && s.slug !== 'team').map((s) => ({ section: s.slug }));
+  PRO_SECTIONS.filter(
+    (s) => s.slug && !['team', 'fleet', 'shared', 'stats', 'settings'].includes(s.slug),
+  ).map((s) => ({ section: s.slug }));
 
 type P = { params: Promise<{ section: string }> };
 
