@@ -28,7 +28,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 - [ ] Lecture automatique des documents (CT, factures) avec confirmation champ par champ (ADR-0012 §2)
 
-- [ ] MFA (TOTP Supabase) obligatoire pour les rôles admin/support (ADR-0018)
+- [x] MFA (TOTP Supabase) obligatoire pour les rôles admin/support (ADR-0018)
 
 - [ ] Recherche automatique d'annonces similaires : uniquement via API/partenariat officiel (aperçu verrouillé en place)
 
@@ -36,6 +36,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Date       | Agent  | Résumé                                                                                                                                                                                                                                                                                                                                                            |
 | ---------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-05 | Claude | MFA TOTP obligatoire pour admin/support (imposée en base via aal2, écran /mfa), CSP + test e2e sans violation                                                                                                                                                                                                                                                     |
 | 2026-12-05 | Claude | Préparation lancement : export RGPD en libre-service, suppression de compte traitée dans /admin/data-requests, projets de textes légaux /legal/*, profil mobile (nom, export, suppression, confidentialité), 7 fiches officielles en relecture ; blocages fournisseurs (Gemini gratuit, Vercel Hobby, marque) ajoutés à release-readiness                         |
 | 2026-12-05 | Claude | Phase 12 : audit sécurité/qualité/fonctionnel, `docs/release-readiness.md`. Correctifs : quota IA persistant, limite de signalements, routes protégées manquantes au proxy, e2e (a11y de base, 390 px) ajoutés en CI                                                                                                                                              |
 | 2026-12-05 | Claude | Phase 11 : back-office /admin (santé, utilisateurs/orgs avec suspension motivée, rôles, offres, adaptateurs, signalements, support avec notes internes, journal), support utilisateur, notifications in-app, e-mails en file (Resend, désinscription signée, cron), suivi IA, journaux masqués. Correctif : fonctions serveur fermées à `authenticated`. ADR-0018 |

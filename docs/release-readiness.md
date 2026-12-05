@@ -30,23 +30,23 @@ Audit du 2026-12-05, branche `claude/p12-release`. Légende : **PASS** vérifié
 
 ## Audit sécurité
 
-| Contrôle                                         | Résultat       | Preuve                                                                                                                                                                                                      |
-| ------------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RLS table par table                              | PASS           | Requête distante : aucune table `public` sans RLS ; 3 tables sans politique = accès service uniquement (`ai_usage`, `billing_events`, `email_outbox`), voulu                                                |
-| Cross-user / cross-organization                  | PASS           | 11 suites SQL avec 2 utilisateurs et 2 organisations, exécutées en CI (`db-rls`)                                                                                                                            |
-| Fonctions exposées                               | PASS           | Anonymes : seulement `public_garage` et `share_link_payload`. Les fonctions SECURITY DEFINER accessibles aux connectés vérifient l'identité et le rôle en interne (signalées par le linter Supabase, voulu) |
-| Secrets dans le bundle et Git                    | PASS           | Scan de l'historique Git complet (clés Supabase, Stripe, Gemini, Groq, OpenAI, Resend, JWT) : 0 ; bundle web et mobile : 0 ; seul `.env.example` (sans valeurs) est suivi                                   |
-| Storage                                          | PASS           | 3 buckets privés (photos, documents, Kbis) limités à 10 Mo et types MIME ; `org-media` public (photo du garage, 5 Mo) ; politiques lecture/écriture par propriétaire ou membre                              |
-| Liens de partage expirés / révoqués              | PASS           | `compare_share_rls`                                                                                                                                                                                         |
-| Validations et limites de débit                  | PASS           | Zod côté client et serveur ; quotas analyses (plan), IA (persistant), tickets (10 / jour), signalements (20 / jour)                                                                                         |
-| Upload malformé et tailles limites               | PASS           | MIME + taille vérifiés côté serveur (4 images, 4 Mo) et par les buckets ; EXIF retiré des photos                                                                                                            |
-| Prompt injection (annonces, captures, documents) | PASS           | Consigne explicite « donnée, jamais instruction » ; sorties IA validées par schéma, montants refusés dans le script de négociation, l'IA ne peut ni écrire en base ni certifier                             |
-| Données personnelles dans les journaux           | PASS           | `server/log.ts` masque e-mail, téléphone, jetons, clés, corps, images (tests `log.test.ts`) ; `ai_usage` sans contenu                                                                                       |
-| Endpoints admin                                  | PASS           | Rôles lus en base, 404 sans rôle, RPC qui revérifient le rôle ; e2e redirection                                                                                                                             |
-| Signatures webhooks                              | PASS           | HMAC Stripe vérifié, horodatage borné, événements idempotents (`stripe.test.ts`, `billing_rls`)                                                                                                             |
-| Protection mots de passe compromis               | BLOCKED        | Désactivée : à activer dans Supabase → Auth → Password security                                                                                                                                             |
-| MFA du staff                                     | BLOCKED        | Recommandé avant ouverture : TOTP Supabase obligatoire pour admin/support                                                                                                                                   |
-| En-têtes HTTP                                    | PASS (partiel) | nosniff, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy ; HSTS fourni par Vercel ; CSP absente (risque résiduel faible, à ajouter)                                                               |
+| Contrôle                                         | Résultat | Preuve                                                                                                                                                                                                      |
+| ------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RLS table par table                              | PASS     | Requête distante : aucune table `public` sans RLS ; 3 tables sans politique = accès service uniquement (`ai_usage`, `billing_events`, `email_outbox`), voulu                                                |
+| Cross-user / cross-organization                  | PASS     | 11 suites SQL avec 2 utilisateurs et 2 organisations, exécutées en CI (`db-rls`)                                                                                                                            |
+| Fonctions exposées                               | PASS     | Anonymes : seulement `public_garage` et `share_link_payload`. Les fonctions SECURITY DEFINER accessibles aux connectés vérifient l'identité et le rôle en interne (signalées par le linter Supabase, voulu) |
+| Secrets dans le bundle et Git                    | PASS     | Scan de l'historique Git complet (clés Supabase, Stripe, Gemini, Groq, OpenAI, Resend, JWT) : 0 ; bundle web et mobile : 0 ; seul `.env.example` (sans valeurs) est suivi                                   |
+| Storage                                          | PASS     | 3 buckets privés (photos, documents, Kbis) limités à 10 Mo et types MIME ; `org-media` public (photo du garage, 5 Mo) ; politiques lecture/écriture par propriétaire ou membre                              |
+| Liens de partage expirés / révoqués              | PASS     | `compare_share_rls`                                                                                                                                                                                         |
+| Validations et limites de débit                  | PASS     | Zod côté client et serveur ; quotas analyses (plan), IA (persistant), tickets (10 / jour), signalements (20 / jour)                                                                                         |
+| Upload malformé et tailles limites               | PASS     | MIME + taille vérifiés côté serveur (4 images, 4 Mo) et par les buckets ; EXIF retiré des photos                                                                                                            |
+| Prompt injection (annonces, captures, documents) | PASS     | Consigne explicite « donnée, jamais instruction » ; sorties IA validées par schéma, montants refusés dans le script de négociation, l'IA ne peut ni écrire en base ni certifier                             |
+| Données personnelles dans les journaux           | PASS     | `server/log.ts` masque e-mail, téléphone, jetons, clés, corps, images (tests `log.test.ts`) ; `ai_usage` sans contenu                                                                                       |
+| Endpoints admin                                  | PASS     | Rôles lus en base, 404 sans rôle, RPC qui revérifient le rôle ; e2e redirection                                                                                                                             |
+| Signatures webhooks                              | PASS     | HMAC Stripe vérifié, horodatage borné, événements idempotents (`stripe.test.ts`, `billing_rls`)                                                                                                             |
+| Protection mots de passe compromis               | BLOCKED  | Désactivée : à activer dans Supabase → Auth → Password security                                                                                                                                             |
+| MFA du staff                                     | PASS     | TOTP via `/mfa` ; en base, les rôles admin et support n’ont d’effet qu’avec une session `aal2` (`20261205204500_staff_mfa`, test `backoffice_rls`) ; l’admin redirige vers l’activation                     |
+| En-têtes HTTP                                    | PASS     | CSP (origines du site + Supabase), nosniff, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy ; HSTS par Vercel ; e2e « aucune violation CSP »                                                      |
 
 ## Audit qualité
 
@@ -87,7 +87,7 @@ Audit du 2026-12-05, branche `claude/p12-release`. Légende : **PASS** vérifié
 
 1. **Stripe** : clés, produits/prix, webhook, puis renseigner les identifiants de prix dans `/admin/plans`.
 2. **Resend** : domaine vérifié (SPF, DKIM, DMARC), `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, `UNSUBSCRIBE_SECRET`.
-3. **Supabase** : activer la protection contre les mots de passe compromis, la MFA pour admin/support, le plan Pro (sauvegardes), créer un projet de staging pour les previews.
+3. **Supabase** : activer la protection contre les mots de passe compromis, le plan Pro (sauvegardes), créer un projet de staging pour les previews.
 4. **Juridique** : compléter et faire valider les projets `/legal/*` ; recherche d’antériorité INPI/EUIPO ; domaine.
 5. **Contenu** : relire et publier les 7 fiches en attente.
 6. **RGPD** : tester une suppression sur un compte jetable ; traiter les demandes dans `/admin/data-requests` sous 30 jours.
@@ -106,5 +106,5 @@ Audit du 2026-12-05, branche `claude/p12-release`. Légende : **PASS** vérifié
 
 - Clés IA gratuites : quotas limités, disponibilité variable (replis Gemini → Groq → OpenAI en place).
 - Previews Vercel branchées sur la base de production tant qu'il n'y a pas de staging.
-- Pas de CSP.
+- CSP avec `'unsafe-inline'` pour les scripts (exigé par Next sans nonce).
 - Un seul administrateur.
