@@ -13,7 +13,8 @@ export type Template =
   | 'subscription_changed'
   | 'security'
   | 'verification_decision'
-  | 'ticket_reply';
+  | 'ticket_reply'
+  | 'inactivity_warning';
 /** Non essentiels : désactivables par l'utilisateur. */
 export const NON_ESSENTIAL: Template[] = ['welcome', 'report_ready'];
 
@@ -82,6 +83,11 @@ export function renderEmail(
         ? 'Votre fiche publique est en ligne.'
         : 'Votre demande n’a pas été acceptée. Consultez le motif et renvoyez-la.',
       'Voir le détail',
+    ],
+    inactivity_warning: [
+      'Votre compte CheckCar sera supprimé',
+      `Vous ne vous êtes pas connecté depuis plus de 3 ans. Sans connexion avant le ${esc(String(payload.delete_on ?? ''))}, votre compte, vos dossiers et vos documents seront supprimés définitivement. Une simple connexion suffit pour le conserver.`,
+      'Me connecter',
     ],
     ticket_reply: [
       'Réponse du support CheckCar',
