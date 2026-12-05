@@ -39,19 +39,34 @@ type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   error?: string;
   hint?: string;
+  /** Valeur détectée automatiquement : contour néon bleu animé autour du champ. */
+  glow?: boolean;
 };
 
-export function Input({ label, error, hint, className, ...props }: InputProps) {
+/** Contour néon : une lueur bleue tourne autour du champ (désactivée si « réduire les animations »). */
+const Neon = ({ on, children }: { on?: boolean; children: React.ReactNode }) =>
+  on ? (
+    <div className="neon-field">
+      <span aria-hidden className="neon-ring" />
+      {children}
+    </div>
+  ) : (
+    <>{children}</>
+  );
+
+export function Input({ label, error, hint, className, glow, ...props }: InputProps) {
   return (
     <Field label={label} error={error} hint={hint}>
       {(id, describedBy) => (
-        <input
-          id={id}
-          aria-invalid={!!error}
-          aria-describedby={describedBy}
-          className={cn(control, 'border-border', className)}
-          {...props}
-        />
+        <Neon on={glow}>
+          <input
+            id={id}
+            aria-invalid={!!error}
+            aria-describedby={describedBy}
+            className={cn(control, glow ? 'border-transparent' : 'border-border', className)}
+            {...props}
+          />
+        </Neon>
       )}
     </Field>
   );
@@ -68,6 +83,8 @@ type SelectProps = {
   required?: boolean;
   className?: string;
   onChange?: (e: { target: { value: string; name?: string } }) => void;
+  glow?: boolean;
+  hint?: string;
 };
 
 /** Liste de choix aux couleurs de l'app (voir Dropdown). */
@@ -78,21 +95,25 @@ export function Select({
   className,
   value,
   defaultValue,
+  glow,
+  hint,
   ...props
 }: SelectProps) {
   return (
-    <Field label={label} error={error}>
+    <Field label={label} error={error} hint={hint}>
       {(id, describedBy) => (
-        <Dropdown
-          id={id}
-          aria-invalid={!!error}
-          aria-describedby={describedBy}
-          className={className}
-          options={options}
-          value={value === undefined ? undefined : String(value)}
-          defaultValue={defaultValue === undefined ? undefined : String(defaultValue)}
-          {...props}
-        />
+        <Neon on={glow}>
+          <Dropdown
+            id={id}
+            aria-invalid={!!error}
+            aria-describedby={describedBy}
+            className={className}
+            options={options}
+            value={value === undefined ? undefined : String(value)}
+            defaultValue={defaultValue === undefined ? undefined : String(defaultValue)}
+            {...props}
+          />
+        </Neon>
       )}
     </Field>
   );

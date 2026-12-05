@@ -104,22 +104,21 @@ export function CaseFields({
                 onChange: (e: { target: { value: string } }) => onChange(f.name, e.target.value),
               };
               return (
-                <div
-                  key={f.name}
-                  className={
-                    highlight?.has(f.name)
-                      ? 'rounded-md ring-1 ring-warning/60 ring-offset-4 ring-offset-surface'
-                      : undefined
-                  }
-                >
+                <div key={f.name}>
                   {f.options ? (
-                    <Select {...common} options={f.options} />
+                    <Select
+                      {...common}
+                      options={f.options}
+                      glow={highlight?.has(f.name)}
+                      hint={highlight?.has(f.name) ? 'Détecté pour vous — vérifiez' : undefined}
+                    />
                   ) : (
                     <Input
                       {...common}
                       type={f.type ?? 'text'}
                       inputMode={f.inputMode}
-                      hint={highlight?.has(f.name) ? 'Détecté dans votre texte — vérifiez' : f.hint}
+                      glow={highlight?.has(f.name)}
+                      hint={highlight?.has(f.name) ? 'Détecté pour vous — vérifiez' : f.hint}
                     />
                   )}
                   {provenance && f.name !== 'private_notes' && (
