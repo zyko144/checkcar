@@ -323,7 +323,7 @@ export function buildAnalysis(input: AnalysisInput): AnalysisReport {
           'Certains points de vigilance concernent le modèle en général : la variante exacte n’est pas confirmée.',
         ]
       : []),
-    'Aucune estimation de prix : CheckCar ne dispose pas de source de marché autorisée pour l’instant.',
+    'Aucune estimation de prix : Veyro ne dispose pas de source de marché autorisée pour l’instant.',
   ];
 
   const issues = checks.filter((c) => c.status === 'inconsistent').length;
@@ -468,7 +468,7 @@ export function mergeAiEnrichment(
     out.summary = ai.summary.trim();
     out.summary_origin = 'ai_inference';
   }
-  // Script de négociation rédigé par l'IA : borné, sans montant chiffré (les montants restent calculés par CheckCar)
+  // Script de négociation rédigé par l'IA : borné, sans montant chiffré (les montants restent calculés par Veyro)
   if (out.negotiation && typeof ai.negotiation_script === 'string') {
     const t = ai.negotiation_script.trim();
     if (t.length >= 40 && t.length <= 900 && !/\d[\d\s.]*\s?(€|euros?)/i.test(t))

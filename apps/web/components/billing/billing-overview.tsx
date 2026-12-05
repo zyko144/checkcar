@@ -134,7 +134,7 @@ export function BillingOverview({
           </ul>
         )}
         <p className="text-xs text-muted">
-          Paiements traités par Stripe. CheckCar ne stocke aucune donnée de carte bancaire.
+          Paiements traités par Stripe. Veyro ne stocke aucune donnée de carte bancaire.
         </p>
       </section>
     </div>

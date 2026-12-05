@@ -4,12 +4,15 @@ import { requestSupabase, serviceSupabase } from '@/server/auth';
 import { billingMode, getBillingProvider } from '@/server/billing';
 
 export const runtime = 'nodejs';
+import { paymentsEnabled } from '@/lib/beta';
+
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 /** Démarre un paiement. Aucun droit n'est accordé ici : seuls les webhooks vérifiés activent l'abonnement. */
 export async function POST(req: NextRequest) {
   const caller = await requestSupabase(req);
   if (!caller) return fail('not_authenticated', 401);
+  if (!paymentsEnabled()) return fail('payments_disabled', 503);
   const mode = billingMode();
   const admin = serviceSupabase();
   if (!mode || !admin) return fail('billing_not_configured', 503);

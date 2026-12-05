@@ -8,6 +8,9 @@ import { webBilling } from '@/billing';
 import { supabase } from '@/supabase';
 import { Button, Card, H1, Muted, Screen } from '@/ui';
 
+// Bêta gratuite : aucun lien vers un paiement tant que les abonnements ne sont pas ouverts.
+const PAYMENTS = process.env.EXPO_PUBLIC_PAYMENTS_ENABLED === 'true';
+
 export default function PremiumScreen() {
   const [ent, setEnt] = useState<Entitlements | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -78,13 +81,15 @@ export default function PremiumScreen() {
         }}
       >
         <Muted style={{ fontSize: fontSize.sm }}>
-          {Platform.OS === 'ios'
-            ? 'Les abonnements ne sont pas vendus dans l’application. Un abonnement actif sur votre compte s’applique aussitôt ici.'
-            : 'L’abonnement se gère sur le site CheckCar (paiement sécurisé par Stripe). Il s’applique aussitôt dans l’application.'}
+          {!PAYMENTS
+            ? 'Veyro est entièrement gratuit pendant la bêta. Les abonnements ouvriront plus tard, sans engagement.'
+            : Platform.OS === 'ios'
+              ? 'Les abonnements ne sont pas vendus dans l’application. Un abonnement actif sur votre compte s’applique aussitôt ici.'
+              : 'L’abonnement se gère sur le site Veyro (paiement sécurisé par Stripe). Il s’applique aussitôt dans l’application.'}
         </Muted>
       </View>
       {/* iOS : pas de lien vers un achat externe (App Store Review Guideline 3.1.1) */}
-      {Platform.OS !== 'ios' && (
+      {PAYMENTS && Platform.OS !== 'ios' && (
         <Button
           label="Gérer mon abonnement sur le site"
           variant="dark"
