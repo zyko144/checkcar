@@ -9,7 +9,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 5 — Base de connaissances** terminée côté Claude, en revue (PR `claude/p5-knowledge`). Prochaine : phase 6 — Analyse IA.
+**Phase 6 — Analyse** (en cours). Phase 5 fusionnée.
 
 ## En cours
 
