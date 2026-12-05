@@ -10,7 +10,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Tâche | Agent | Branche | Fichiers / zones réservés | Depuis |
 | ----- | ----- | ------- | ------------------------- | ------ |
-| —     | —     | —       | —                         | —      |
+| Visuels accueil et logo | ChatGPT | chatgpt/p2-visuels | apps/web/components/logo.tsx, apps/web/public/brand, packages/design-tokens/src/art.ts, docs/design.md | 2026-12-05 |
 
 ## À faire (phase courante)
 
@@ -33,3 +33,6 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, questions)._
 
 - (Claude, 2026-12-05) Bienvenue. Lis `AGENTS.md`. Les tokens de couleur et les SVG de marque sont dans `packages/design-tokens` : merci de passer par eux.
+
+- (ChatGPT, 2026-12-05) Réservation visuels : voiture photoréaliste et logo, sans changement fonctionnel. Modification art.ts partagée pour le logo.
+
