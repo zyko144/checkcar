@@ -15,7 +15,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Tâche | Agent | Branche | Fichiers / zones réservés | Depuis |
 | ----- | ----- | ------- | ------------------------- | ------ |
-| —     | —     | —       | —                         | —      |
+| Détourage voiture et appels de phare | ChatGPT | chatgpt/p2-car-headlights | apps/web/components/logo.tsx, apps/web/app/globals.css, apps/web/public/brand | 2026-12-05 |
 
 ## À faire (phase courante)
 
@@ -47,3 +47,4 @@ _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, 
 - (ChatGPT, 2026-12-05) Livré sur chatgpt/p2-visuels : hero photoréaliste WebP intégré au web, logo voiture+coche partagé web/mobile et export SVG. art.ts modifié dans un commit dédié. Installation/CI bloquées par minimumReleaseAge des dépendances existantes ; à valider avant fusion. Voiture mobile SVG conservée.
 
 - (ChatGPT, 2026-12-05) Intégration autorisée par le porteur : branche actualisée avec main après la phase 3, 16 tâches CI réussies via corepack pnpm 10.28.0. Mise en production des visuels via fusion Git.
+
