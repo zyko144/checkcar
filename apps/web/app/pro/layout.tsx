@@ -22,7 +22,14 @@ export default async function ProLayout({ children }: { children: React.ReactNod
     status = (data?.verification_status as OrgVerificationStatus) ?? null;
   }
   return (
-    <AppShell variant="pro" user={user} orgs={orgs} activeOrgId={active?.id} unread={unread}>
+    <AppShell
+      variant="pro"
+      user={user}
+      introsSeen={user.introsSeen}
+      orgs={orgs}
+      activeOrgId={active?.id}
+      unread={unread}
+    >
       {status && status !== 'verified' && (
         <Link
           href="/pro/verification"

@@ -15,7 +15,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       ])
     : [[], 0];
   return (
-    <AppShell variant="app" user={user} adminHref={adminHref(roles)} unread={unread}>
+    <AppShell
+      variant="app"
+      user={user}
+      introsSeen={user.introsSeen}
+      adminHref={adminHref(roles)}
+      unread={unread}
+    >
       {children}
     </AppShell>
   );

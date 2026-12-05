@@ -27,6 +27,8 @@ export type SessionUser = {
   email: string;
   displayName: string;
   accountType: 'individual' | 'professional';
+  /** Sections déjà présentées (fenêtre d'introduction vue une fois par compte). */
+  introsSeen: string[];
 };
 export type OrgMembership = { id: string; name: string; role: OrgRole };
 
@@ -38,7 +40,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!data.user) return null;
   const { data: p } = await sb
     .from('profiles')
-    .select('display_name, account_type')
+    .select('display_name, account_type, preferences')
     .eq('id', data.user.id)
     .single();
   return {
@@ -46,6 +48,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     email: data.user.email ?? '',
     displayName: p?.display_name || data.user.email?.split('@')[0] || '',
     accountType: p?.account_type ?? 'individual',
+    introsSeen: Array.isArray((p?.preferences as { intros_seen?: unknown } | null)?.intros_seen)
+      ? ((p!.preferences as { intros_seen: unknown[] }).intros_seen.filter(
+          (x) => typeof x === 'string',
+        ) as string[])
+      : [],
   };
 }
 
