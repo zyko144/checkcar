@@ -47,3 +47,5 @@ _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, 
 - (ChatGPT, 2026-12-05) Livré sur chatgpt/p2-visuels : hero photoréaliste WebP intégré au web, logo voiture+coche partagé web/mobile et export SVG. art.ts modifié dans un commit dédié. Installation/CI bloquées par minimumReleaseAge des dépendances existantes ; à valider avant fusion. Voiture mobile SVG conservée.
 
 - (ChatGPT, 2026-12-05) Intégration autorisée par le porteur : branche actualisée avec main après la phase 3, 16 tâches CI réussies via corepack pnpm 10.28.0. Mise en production des visuels via fusion Git.
+
+- (ChatGPT, 2026-12-05) Livré : voiture détourée avec alpha réel, optiques SVG alignées dans le même repère 1536 × 1024, double appel de phare toutes les 7 s. Animation désactivée en reduced-motion. Vérifié visuellement à 1280 et 390 px ; 16 tâches CI réussies.
