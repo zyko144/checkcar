@@ -9,7 +9,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 4 — Dossiers véhicules** terminée côté Claude, en revue (PR `claude/p4-cases`). Prochaine : phase 5 — Base de connaissances.
+**Phase 4 — Dossiers véhicules** fusionnée. Prochaine : phase 5 — Base de connaissances.
 
 ## En cours
 

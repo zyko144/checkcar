@@ -6,12 +6,12 @@ Assistant d'achat et d'inspection de véhicules d'occasion (France) — web, iOS
 
 ## État
 
-| Phase                                                | Statut      |
-| ---------------------------------------------------- | ----------- |
-| 1 — Cadrage                                          | ✅          |
-| 2 — Fondation (monorepo, design system, squelettes)  | ✅          |
-| 3 — Comptes (auth, profils, organisations, RLS)      | ✅          |
-| 4 — Dossiers véhicules (provenance, photos, favoris) | ✅ en revue |
+| Phase                                                | Statut |
+| ---------------------------------------------------- | ------ |
+| 1 — Cadrage                                          | ✅     |
+| 2 — Fondation (monorepo, design system, squelettes)  | ✅     |
+| 3 — Comptes (auth, profils, organisations, RLS)      | ✅     |
+| 4 — Dossiers véhicules (provenance, photos, favoris) | ✅     |
 
 ## Structure
 
