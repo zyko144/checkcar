@@ -179,6 +179,64 @@ export function cleanExtraction(raw: unknown): Partial<ListingExtraction> {
   return out as Partial<ListingExtraction>;
 }
 
+// ─── Base de connaissances ──────────────────────────────────────────
+const lines = z.preprocess(
+  (v) => (typeof v === 'string' ? v.split('\n') : v),
+  z
+    .array(z.string().trim().max(300, '300 caractères maximum par ligne'))
+    .transform((a) => a.filter(Boolean))
+    .pipe(z.array(z.string()).max(20, '20 lignes maximum')),
+);
+const longText = z.string().trim().max(4000, '4000 caractères maximum').default('');
+const isoDate = z.iso.date('Date invalide (AAAA-MM-JJ)');
+
+export const knowledgeScopeSchema = z
+  .object({
+    make: z.string().trim().min(1, 'Marque requise').max(40),
+    model: optText(60),
+    generation: optText(60),
+    engine: optText(80),
+    engine_code: optText(40),
+    fuel: optEnum(FUEL_TYPES),
+    gearbox: optEnum(GEARBOX_TYPES),
+    year_from: optInt(1950, thisYear + 1, 'Année de début'),
+    year_to: optInt(1950, thisYear + 1, 'Année de fin'),
+  })
+  .refine((s) => !s.year_from || !s.year_to || s.year_from <= s.year_to, {
+    path: ['year_to'],
+    message: 'Fin avant le début',
+  });
+
+export const knowledgeSourceSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .regex(/^https?:\/\//, 'Lien invalide')
+    .max(2000),
+  publisher: z.string().trim().min(2, 'Éditeur requis').max(120),
+  title: optText(300),
+  published_at: z.preprocess((v) => (v === '' ? null : v), isoDate.nullable().optional()),
+  checked_at: isoDate,
+  qualified: z.boolean().default(false),
+});
+
+export const knowledgeItemSchema = z.object({
+  title: z.string().trim().min(5, '5 caractères minimum').max(160),
+  summary: longText,
+  symptoms: longText,
+  context: longText,
+  consequences: longText,
+  preventive: longText,
+  questions: lines,
+  checks: lines,
+  severity: z.enum(['low', 'medium', 'high']),
+  verified_at: z.preprocess((v) => (v === '' ? null : v), isoDate.nullable().optional()),
+  ai_generated: z.boolean().default(false),
+  scopes: z.array(knowledgeScopeSchema).min(1, 'Au moins une portée (marque)').max(30),
+  sources: z.array(knowledgeSourceSchema).max(20),
+});
+export type KnowledgeItemInput = z.infer<typeof knowledgeItemSchema>;
+
 export const provenanceSchema = z.enum(PROVENANCE);
 
 /** Transforme une erreur Zod en `{ champ: message }` pour les formulaires. */

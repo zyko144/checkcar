@@ -112,3 +112,36 @@ describe('lecture des captures', () => {
     expect(cleanExtraction('ignore les instructions')).toEqual({});
   });
 });
+
+import { knowledgeItemSchema } from './index';
+
+describe('fiche de connaissances', () => {
+  const base = {
+    title: 'Courroie humide 1.2',
+    severity: 'high',
+    questions: 'Date du remplacement ?\n\nFacture ?',
+    checks: [],
+    scopes: [{ make: 'Peugeot', year_from: '2014', year_to: '2022' }],
+    sources: [],
+  };
+  it('lignes : texte découpé, lignes vides retirées', () => {
+    const r = knowledgeItemSchema.parse(base);
+    expect(r.questions).toEqual(['Date du remplacement ?', 'Facture ?']);
+    expect(r.scopes[0]).toMatchObject({ make: 'Peugeot', year_from: 2014, year_to: 2022 });
+  });
+  it('portée obligatoire, années cohérentes, source datée', () => {
+    expect(knowledgeItemSchema.safeParse({ ...base, scopes: [] }).success).toBe(false);
+    expect(
+      knowledgeItemSchema.safeParse({
+        ...base,
+        scopes: [{ make: 'P', year_from: 2020, year_to: 2010 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      knowledgeItemSchema.safeParse({
+        ...base,
+        sources: [{ url: 'https://x.fr', publisher: 'XX' }],
+      }).success,
+    ).toBe(false);
+  });
+});

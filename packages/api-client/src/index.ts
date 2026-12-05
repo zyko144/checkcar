@@ -3,7 +3,15 @@
  * de l'utilisateur : la RLS et les fonctions SQL restent l'autorité (ADR-0009).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { CaseField, CaseValues, PhotoKind, Provenance } from '@checkcar/domain';
+import type {
+  CaseField,
+  CaseValues,
+  KnowledgeScope,
+  KnowledgeStatus,
+  PhotoKind,
+  Provenance,
+  Severity,
+} from '@checkcar/domain';
 
 export type CaseStatus = 'draft' | 'active' | 'archived';
 export type TrackingStatus = 'watching' | 'visit_planned' | 'negotiating' | 'bought' | 'dropped';
@@ -249,4 +257,152 @@ export async function extractListingFromScreenshots(
   if (!res.ok)
     throw Object.assign(new Error(body.error ?? 'ai_failed'), { code: body.error ?? 'ai_failed' });
   return body as ListingExtractionResult;
+}
+
+// ─── Base de connaissances ──────────────────────────────────────────
+
+export type KnowledgeSource = {
+  id: string;
+  url: string;
+  publisher: string;
+  title: string | null;
+  published_at: string | null;
+  checked_at: string;
+  qualified: boolean;
+};
+export type KnowledgeItem = {
+  id: string;
+  title: string;
+  summary: string;
+  symptoms: string;
+  context: string;
+  consequences: string;
+  preventive: string;
+  questions: string[];
+  checks: string[];
+  severity: Severity;
+  status: KnowledgeStatus;
+  ai_generated: boolean;
+  is_demo: boolean;
+  author_id: string | null;
+  reviewer_id: string | null;
+  verified_at: string | null;
+  published_at: string | null;
+  updated_at: string;
+  knowledge_item_scopes: (KnowledgeScope & {
+    id: string;
+    fuel: string | null;
+    gearbox: string | null;
+  })[];
+  knowledge_sources: KnowledgeSource[];
+};
+
+const KNOWLEDGE_COLUMNS =
+  'id, title, summary, symptoms, context, consequences, preventive, questions, checks, severity, status, ai_generated, is_demo, author_id, reviewer_id, verified_at, published_at, updated_at, knowledge_item_scopes(*), knowledge_sources(*)';
+
+/** Fiches visibles (RLS : publiées pour les utilisateurs, toutes pour l'équipe éditoriale). */
+export async function listKnowledge(
+  sb: SupabaseClient,
+  o: { search?: string; make?: string; status?: KnowledgeStatus; limit?: number } = {},
+) {
+  let q = sb
+    .from('knowledge_items')
+    .select(KNOWLEDGE_COLUMNS)
+    .order('updated_at', { ascending: false })
+    .limit(o.limit ?? 100);
+  if (o.status) q = q.eq('status', o.status);
+  const terms = o.search
+    ?.trim()
+    .split(/\s+/)
+    .map((w) => w.replace(/[^\p{L}\p{N}-]/gu, ''))
+    .filter(Boolean);
+  if (terms?.length)
+    q = q.textSearch('search', terms.map((w) => `${w}:*`).join(' & '), { config: 'simple' });
+  const items = (check(await q) ?? []) as unknown as KnowledgeItem[];
+  const make = o.make?.trim().toLowerCase();
+  return make
+    ? items.filter((k) => k.knowledge_item_scopes.some((s) => s.make.toLowerCase() === make))
+    : items;
+}
+
+export async function getKnowledge(sb: SupabaseClient, id: string) {
+  return (check(
+    await sb.from('knowledge_items').select(KNOWLEDGE_COLUMNS).eq('id', id).maybeSingle(),
+  ) ?? null) as unknown as KnowledgeItem | null;
+}
+
+/** Fiches publiées applicables à un dossier, avec le niveau de correspondance (variante précise ou générale). */
+export async function knowledgeForCase(sb: SupabaseClient, caseId: string) {
+  const matches = (check(await sb.rpc('knowledge_for_case', { p_case: caseId })) ?? []) as {
+    knowledge_item_id: string;
+    match: 'specific' | 'general';
+  }[];
+  if (!matches.length) return [];
+  const items = (check(
+    await sb
+      .from('knowledge_items')
+      .select(KNOWLEDGE_COLUMNS)
+      .in(
+        'id',
+        matches.map((m) => m.knowledge_item_id),
+      ),
+  ) ?? []) as unknown as KnowledgeItem[];
+  const order = { high: 0, medium: 1, low: 2 } as const;
+  return items
+    .map((k) => ({ ...k, match: matches.find((m) => m.knowledge_item_id === k.id)!.match }))
+    .sort((a, b) =>
+      a.match === b.match ? order[a.severity] - order[b.severity] : a.match === 'specific' ? -1 : 1,
+    );
+}
+
+export async function myPlatformRoles(sb: SupabaseClient, userId: string) {
+  return (
+    (check(await sb.from('platform_roles').select('role').eq('user_id', userId)) ?? []) as {
+      role: 'editor' | 'reviewer' | 'support' | 'admin';
+    }[]
+  ).map((r) => r.role);
+}
+
+export async function saveKnowledge(
+  sb: SupabaseClient,
+  id: string | null,
+  item: Record<string, unknown>,
+  scopes: unknown[],
+  sources: unknown[],
+) {
+  return check(
+    await sb.rpc('save_knowledge_item', {
+      p_id: id,
+      p_item: item,
+      p_scopes: scopes,
+      p_sources: sources,
+    }),
+  ) as string;
+}
+
+export async function setKnowledgeStatus(
+  sb: SupabaseClient,
+  id: string,
+  status: KnowledgeStatus,
+  note?: string,
+) {
+  check(await sb.rpc('set_knowledge_status', { p_id: id, p_status: status, p_note: note ?? null }));
+}
+
+export async function knowledgeHistory(sb: SupabaseClient, id: string) {
+  return (check(
+    await sb
+      .from('knowledge_item_revisions')
+      .select('id, status_from, status_to, note, changed_by, created_at')
+      .eq('knowledge_item_id', id)
+      .order('created_at', { ascending: false })
+      .limit(50),
+  ) ?? []) as {
+    id: number;
+    status_from: KnowledgeStatus | null;
+    status_to: KnowledgeStatus;
+    note: string | null;
+    changed_by: string | null;
+    created_at: string;
+  }[];
 }
