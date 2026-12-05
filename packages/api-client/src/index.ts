@@ -4,6 +4,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
+  AnalysisReport,
   CaseField,
   CaseValues,
   KnowledgeScope,
