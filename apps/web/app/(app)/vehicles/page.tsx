@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Car, Search } from 'lucide-react';
-import { listCases, type CaseScope } from '@checkcar/api-client';
+import { listCases, type CaseScope, type ListCasesOptions } from '@checkcar/api-client';
+import { TRACKING_STATUS, TRACKING_STATUS_LABEL, type TrackingStatus } from '@checkcar/domain';
 import { CaseCard } from '@/components/cases/bits';
 import { LinkButton } from '@/components/ui/button';
 import { EmptyState, PageHeader } from '@/components/ui/display';
@@ -10,7 +11,21 @@ import { cn } from '@/lib/cn';
 
 export const metadata: Metadata = { title: 'Mes véhicules' };
 
-type SP = { q?: string; fav?: string; scope?: string; archived?: string };
+type SP = {
+  q?: string;
+  fav?: string;
+  scope?: string;
+  archived?: string;
+  track?: string;
+  sort?: string;
+};
+const SORTS: { value: NonNullable<ListCasesOptions['sort']>; label: string }[] = [
+  { value: 'updated', label: 'Récemment modifiés' },
+  { value: 'price_asc', label: 'Prix croissant' },
+  { value: 'price_desc', label: 'Prix décroissant' },
+  { value: 'mileage_asc', label: 'Kilométrage croissant' },
+  { value: 'year_desc', label: 'Plus récents' },
+];
 
 export default async function VehiclesPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -23,9 +38,15 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
         search: sp.q,
         favoritesOnly: sp.fav === '1',
         status: sp.archived === '1' ? 'archived' : 'open',
+        tracking: (TRACKING_STATUS as readonly string[]).includes(sp.track ?? '')
+          ? (sp.track as TrackingStatus)
+          : undefined,
+        sort: SORTS.some((x) => x.value === sp.sort)
+          ? (sp.sort as ListCasesOptions['sort'])
+          : undefined,
       }).catch(() => ((error = true), []))
     : [];
-  const filtered = !!(sp.q || sp.fav || sp.archived);
+  const filtered = !!(sp.q || sp.fav || sp.archived || sp.track);
   const link = (patch: Partial<SP>) => {
     const p = new URLSearchParams(
       Object.entries({ ...sp, ...patch }).filter(([, v]) => v) as [string, string][],
@@ -45,7 +66,14 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
       <PageHeader
         title="Mes véhicules"
         description="Vos dossiers, leur complétude et leur statut de suivi."
-        actions={<LinkButton href="/analyze">+ Analyser une voiture</LinkButton>}
+        actions={
+          <>
+            <LinkButton href="/compare" variant="secondary">
+              Comparer
+            </LinkButton>
+            <LinkButton href="/analyze">+ Analyser une voiture</LinkButton>
+          </>
+        }
       />
 
       <form className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center" action="/vehicles">
@@ -62,7 +90,39 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
             className="h-10 w-full rounded-full border border-border bg-surface pl-9 pr-4 text-sm focus:border-primary focus:outline-none"
           />
           {sp.fav && <input type="hidden" name="fav" value={sp.fav} />}
+          {sp.archived && <input type="hidden" name="archived" value={sp.archived} />}
         </label>
+        <select
+          name="track"
+          defaultValue={sp.track ?? ''}
+          aria-label="Statut de suivi"
+          className="h-10 rounded-full border border-border bg-surface px-3 text-sm"
+        >
+          <option value="">Tous les statuts</option>
+          {TRACKING_STATUS.map((t) => (
+            <option key={t} value={t}>
+              {TRACKING_STATUS_LABEL[t]}
+            </option>
+          ))}
+        </select>
+        <select
+          name="sort"
+          defaultValue={sp.sort ?? 'updated'}
+          aria-label="Trier"
+          className="h-10 rounded-full border border-border bg-surface px-3 text-sm"
+        >
+          {SORTS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          className="h-10 rounded-full border border-border px-4 text-sm hover:text-text"
+        >
+          Appliquer
+        </button>
         <nav aria-label="Filtres" className="flex flex-wrap gap-2">
           <Link
             href={link({ fav: undefined, archived: undefined })}

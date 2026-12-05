@@ -8,8 +8,11 @@ import {
   latestAnalysis,
   latestVisit,
   listDocuments,
+  listShareLinks,
   signedPhotoUrls,
 } from '@checkcar/api-client';
+import { ShareManager } from '@/components/share/share-manager';
+import { FavoriteNote } from '@/components/cases/favorite-note';
 import { DocumentManager } from '@/components/documents/document-manager';
 import { VisitRunner } from '@/components/visit/visit-runner';
 import { AnalysisPanel } from '@/components/analysis/analysis-panel';
@@ -33,9 +36,10 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const detail = await getCase(sb, id);
   if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
   const c = detail.case;
-  const [documents, visit] = await Promise.all([
+  const [documents, visit, links] = await Promise.all([
     listDocuments(sb, id).catch(() => []),
     latestVisit(sb, id).catch(() => null),
+    detail.canWrite ? listShareLinks(sb, id).catch(() => []) : Promise.resolve([]),
   ]);
   const [urls, ctx, watch, last] = await Promise.all([
     signedPhotoUrls(sb, [
@@ -112,6 +116,8 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         />
         <DocumentManager caseId={c.id} documents={documents} canWrite={detail.canWrite} />
         <PhotoManager caseId={c.id} photos={detail.photos} urls={urls} canWrite={detail.canWrite} />
+        {detail.saved && <FavoriteNote caseId={c.id} initial={detail.favoriteNote} />}
+        {detail.canWrite && <ShareManager caseId={c.id} links={links} />}
       </div>
     </>
   );

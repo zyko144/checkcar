@@ -92,6 +92,9 @@ export function CaseCard({ c }: { c: CaseListItem }) {
             </span>
           )}
         </div>
+        {c.favoriteNote && (
+          <p className="mt-2 line-clamp-2 text-xs text-muted">📝 {c.favoriteNote}</p>
+        )}
         <div className="mt-4">
           <CompletenessMeter c={comp} compact />
         </div>
