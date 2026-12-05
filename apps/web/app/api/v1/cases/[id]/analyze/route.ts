@@ -40,6 +40,14 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (!detail) return fail('not_found', 404);
   if (!detail.canWrite) return fail('forbidden', 403);
 
+  // quota mensuel du plan (compté côté serveur)
+  const allowed = await admin.rpc('feature_allowed', {
+    p_user: caller.userId,
+    p_org: detail.case.organization_id,
+    p_feature: 'analyses_per_month',
+  });
+  if (allowed.data === false) return fail('plan_limit_analyses', 402);
+
   const started = await admin.rpc('start_analysis', {
     p_case: id,
     p_user: caller.userId,

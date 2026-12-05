@@ -69,6 +69,13 @@ export const APP_SECTIONS: Section[] = [
     phase: 5,
   },
   {
+    slug: 'settings/billing',
+    label: 'Abonnement',
+    icon: CreditCard,
+    description: 'Votre offre, votre consommation et vos factures.',
+    phase: 10,
+  },
+  {
     slug: 'settings',
     label: 'Paramètres',
     icon: Settings,
