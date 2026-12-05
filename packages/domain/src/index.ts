@@ -195,6 +195,17 @@ export const ERROR_MESSAGES: Record<string, string> = {
   plan_not_purchasable: 'Cette offre n’est pas encore disponible à l’achat.',
   invalid_plan: 'Offre invalide.',
   no_subscription: 'Aucun abonnement payant à gérer.',
+  invalid_siret: 'SIRET invalide : vérifiez les 14 chiffres.',
+  legal_locked:
+    'Raison sociale et SIRET ne sont plus modifiables pendant ou après la vérification. Contactez le support.',
+  verification_incomplete:
+    'Complétez la raison sociale, le SIRET et l’adresse avant d’envoyer la demande.',
+  kbis_required: 'Ajoutez un extrait Kbis de moins de 3 mois.',
+  already_verified: 'Votre entreprise est déjà vérifiée.',
+  reason_required: 'Indiquez le motif du refus.',
+  not_pending: 'Cette demande a déjà été traitée.',
+  org_not_verified:
+    'Les offres Pro sont réservées aux entreprises vérifiées. Faites vérifier votre entreprise d’abord.',
   quota_exceeded: 'Limite d’analyses atteinte pour aujourd’hui. Réessayez demain.',
   analysis_in_progress: 'Une analyse est déjà en cours pour ce dossier.',
   analysis_not_configured: 'L’analyse n’est pas encore activée sur ce serveur.',
@@ -239,3 +250,29 @@ export const SUBSCRIPTION_STATUS_LABEL: Record<string, string> = {
   incomplete: 'En attente de paiement',
   unpaid: 'Impayé',
 };
+
+// ─── Vérification des comptes pro ───────────────────────────────────
+export type OrgVerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
+export const VERIFICATION_STATUS_LABEL: Record<OrgVerificationStatus, string> = {
+  unverified: 'Non vérifiée',
+  pending: 'Vérification en cours',
+  verified: 'Professionnel vérifié',
+  rejected: 'Vérification refusée',
+};
+/** Contrôle de clé SIRET (Luhn ; exception La Poste). Même règle qu'en base. */
+export function siretValid(s: string): boolean {
+  if (!/^\d{14}$/.test(s)) return false;
+  if (s.startsWith('356000000')) return [...s].reduce((t, c) => t + Number(c), 0) % 5 === 0;
+  return (
+    [...s].reduce((t, c, i) => {
+      let d = Number(c);
+      if (i % 2 === 0) {
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      return t + d;
+    }, 0) %
+      10 ===
+    0
+  );
+}
