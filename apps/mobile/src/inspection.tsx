@@ -24,7 +24,7 @@ import {
 import { Chips } from '@/cases';
 import { pickCleanImages, readFile } from '@/images';
 import { supabase, WEB_URL } from '@/supabase';
-import { Button, Card, Muted } from '@/ui';
+import { Button, Card, ImportTile, Muted } from '@/ui';
 
 /** Message explicite hors ligne plutôt qu'une erreur technique. */
 export const friendlyError = (e: unknown) =>
@@ -178,24 +178,20 @@ export function DocumentsCard({ caseId, canWrite }: { caseId: string; canWrite: 
             options={DOCUMENT_TYPES}
             labels={DOCUMENT_TYPE_LABEL}
           />
-          <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-            <View style={{ flex: 1 }}>
-              <Button
-                label="Fichier (PDF…)"
-                variant="secondary"
-                onPress={() => add('file')}
-                loading={busy}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                label="Depuis les photos"
-                variant="secondary"
-                onPress={() => add('photo')}
-                disabled={busy}
-              />
-            </View>
-          </View>
+          <ImportTile
+            title="Importer un document"
+            hint="PDF, JPG ou PNG · 10 Mo max"
+            icon="file-upload-outline"
+            onPress={() => add('file')}
+            loading={busy}
+          />
+          <ImportTile
+            title="Importer depuis mes photos"
+            hint="Photo du contrôle technique, d’une facture…"
+            icon="image-plus"
+            onPress={() => add('photo')}
+            disabled={busy}
+          />
           {docs && docs.length > 0 && (
             <Muted style={{ fontSize: fontSize.xs }}>
               Appui long sur un document pour le supprimer.

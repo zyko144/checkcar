@@ -1,15 +1,6 @@
 import { useEffect, useState } from 'react';
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
 import {
@@ -40,7 +31,7 @@ import { useAuth } from '@/auth';
 import { Chips, CompletenessBar } from '@/cases';
 import { pickCleanImages, readFile, type CleanImage } from '@/images';
 import { supabase, WEB_URL } from '@/supabase';
-import { Button, EmptyState, Field, Muted, Screen } from '@/ui';
+import { Button, EmptyState, Field, Muted, Screen, ImportTile } from '@/ui';
 
 type V = Record<string, string>;
 const MAX_SHOTS = 4;
@@ -254,32 +245,18 @@ export default function Analyze() {
                 Lien {site} enregistré. Ajoutez des captures pour remplir le reste automatiquement.
               </Muted>
             )}
-            <Pressable
-              accessibilityRole="button"
+            <ImportTile
+              title={
+                shots.length >= MAX_SHOTS
+                  ? 'Maximum de captures atteint'
+                  : 'Importer des captures de l’annonce'
+              }
+              hint="Photos, prix, caractéristiques : les infos visibles sont lues pour vous"
+              icon="image-plus"
               onPress={addShots}
-              disabled={reading || shots.length >= MAX_SHOTS}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: spacing[2],
-                minHeight: 56,
-                borderRadius: radius.lg,
-                borderWidth: 1,
-                borderStyle: 'dashed',
-                borderColor: colors.primary,
-                opacity: reading ? 0.6 : 1,
-              }}
-            >
-              <MaterialCommunityIcons
-                name={reading ? 'progress-clock' : 'image-plus'}
-                size={22}
-                color={colors.primary}
-              />
-              <Text style={{ color: colors.text, fontWeight: '600' }}>
-                {reading ? 'Lecture des captures…' : 'Ajouter des captures de l’annonce'}
-              </Text>
-            </Pressable>
+              loading={reading}
+              disabled={shots.length >= MAX_SHOTS}
+            />
             {shots.length > 0 && (
               <View style={{ flexDirection: 'row', gap: spacing[2] }}>
                 {shots.map((s, i) => (
