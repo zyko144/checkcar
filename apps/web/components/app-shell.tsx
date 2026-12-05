@@ -111,6 +111,14 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
           Back-office éditorial
         </Link>
       )}
+      {showAdmin && (
+        <Link
+          href="/admin/organizations"
+          className="rounded-md px-3 py-2 text-sm text-muted hover:bg-surface hover:text-text"
+        >
+          Vérification des pros
+        </Link>
+      )}
       <Link
         href={switchLink.href}
         className="mt-auto rounded-md px-3 py-2 text-sm text-primary-light hover:bg-surface"

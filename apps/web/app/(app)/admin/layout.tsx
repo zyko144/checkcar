@@ -6,6 +6,7 @@ import { getServerSupabase, getSessionUser } from '@/lib/supabase/server';
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const [user, sb] = await Promise.all([getSessionUser(), getServerSupabase()]);
   const roles = user && sb ? await myPlatformRoles(sb, user.id).catch(() => []) : [];
-  if (!roles.some((r) => r === 'editor' || r === 'reviewer' || r === 'admin')) notFound();
+  if (!roles.some((r) => r === 'editor' || r === 'reviewer' || r === 'admin' || r === 'support'))
+    notFound();
   return <>{children}</>;
 }

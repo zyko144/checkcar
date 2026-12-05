@@ -35,6 +35,8 @@ export async function POST(req: NextRequest) {
       .eq('status', 'active')
       .maybeSingle();
     if (!m || !['owner', 'admin'].includes(m.role)) return fail('forbidden', 403);
+    const { data: verified } = await admin.rpc('org_is_verified', { p_org: orgId });
+    if (!verified) return fail('org_not_verified', 403);
   }
   const origin = req.nextUrl.origin;
   const back = orgId ? '/pro/billing' : '/settings/billing';
