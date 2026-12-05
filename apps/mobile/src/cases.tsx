@@ -141,6 +141,11 @@ export function CaseRow({ c }: { c: CaseListItem }) {
         {TRACKING_STATUS_LABEL[c.tracking_status]}
         {c.status === 'draft' ? ' · Brouillon' : ''}
       </Text>
+      {c.favoriteNote ? (
+        <Text style={{ color: colors.textMuted, fontSize: fontSize.sm }} numberOfLines={2}>
+          📝 {c.favoriteNote}
+        </Text>
+      ) : null}
       <CompletenessBar c={comp} />
     </Card>
   );

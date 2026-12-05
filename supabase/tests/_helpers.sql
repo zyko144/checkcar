@@ -25,4 +25,4 @@ create function tests.login(uid uuid) returns void language sql as $$
 $$;
 grant execute on all functions in schema tests to anon, authenticated, service_role;
 create table tests.vars (k text primary key, v text);
-grant all on tests.vars to authenticated, service_role;
+grant all on tests.vars to anon, authenticated, service_role;

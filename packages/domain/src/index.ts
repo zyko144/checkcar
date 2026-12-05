@@ -209,3 +209,5 @@ export * from './vehicle';
 export * from './knowledge';
 export * from './analysis';
 export * from './inspection';
+export * from './compare';
+export * from './similar';

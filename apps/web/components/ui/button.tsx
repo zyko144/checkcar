@@ -6,7 +6,7 @@ type Variant = 'primary' | 'secondary' | 'tertiary' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap';
+  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-[color,background-color,border-color,transform] duration-75 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap';
 const variants: Record<Variant, string> = {
   primary: 'bg-action text-on-action hover:bg-action-hover shadow-[0_0_0_1px_rgba(47,128,255,0.4)]',
   secondary: 'bg-surface text-text border border-border hover:border-primary/60',

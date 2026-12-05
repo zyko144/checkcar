@@ -41,4 +41,18 @@ describe('rapport PDF', () => {
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
     expect(bytes.length).toBeGreaterThan(1500);
   });
+  it('rapport partagé : sections masquées signalées « non partagée »', async () => {
+    const bytes = await buildCaseReportPdf({
+      title: 'Peugeot 308',
+      generatedAt: new Date(),
+      values: { make: 'Peugeot', model: '308' },
+      provenance: {},
+      documents: [],
+      watchPoints: [],
+      analysis: null,
+      visit: null,
+      hidden: ['vehicle', 'documents', 'analysis', 'visit'],
+    });
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
+  });
 });

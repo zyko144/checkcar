@@ -9,6 +9,7 @@ import type {
   CaseField,
   DocumentStatus,
   DocumentType,
+  ShareSection,
   VisitItemStatus,
   VisitTemplateItem,
   CaseValues,
@@ -62,6 +63,9 @@ export type ListCasesOptions = {
   search?: string;
   status?: CaseStatus | 'open';
   favoritesOnly?: boolean;
+  tracking?: TrackingStatus;
+  sort?: 'updated' | 'price_asc' | 'price_desc' | 'mileage_asc' | 'year_desc';
+  ids?: string[];
   limit?: number;
 };
 
@@ -69,9 +73,19 @@ export type ListCasesOptions = {
 export async function listCases(sb: SupabaseClient, o: ListCasesOptions = {}) {
   let q = sb
     .from('vehicle_cases')
-    .select(`${CASE_COLUMNS}, case_photos(count), saved_cases(user_id)`)
-    .order('updated_at', { ascending: false })
+    .select(`${CASE_COLUMNS}, case_photos(count), saved_cases(user_id, note)`)
     .limit(o.limit ?? 100);
+  const order = {
+    updated: ['updated_at', false],
+    price_asc: ['price_eur', true],
+    price_desc: ['price_eur', false],
+    mileage_asc: ['mileage_km', true],
+    year_desc: ['year', false],
+  } as const;
+  const [col, asc] = order[o.sort ?? 'updated'];
+  q = q.order(col, { ascending: asc, nullsFirst: false });
+  if (o.tracking) q = q.eq('tracking_status', o.tracking);
+  if (o.ids) q = q.in('id', o.ids.slice(0, 20));
   const scope = o.scope ?? { kind: 'all' };
   if (scope.kind === 'personal') q = q.not('owner_id', 'is', null);
   if (scope.kind === 'organization') q = q.eq('organization_id', scope.id);
@@ -85,13 +99,17 @@ export async function listCases(sb: SupabaseClient, o: ListCasesOptions = {}) {
     .filter(Boolean);
   if (terms?.length)
     q = q.textSearch('search', terms.map((w) => `${w}:*`).join(' & '), { config: 'simple' });
-  type Row = VehicleCase & { case_photos: { count: number }[]; saved_cases: { user_id: string }[] };
+  type Row = VehicleCase & {
+    case_photos: { count: number }[];
+    saved_cases: { user_id: string; note: string | null }[];
+  };
   const rows = check(await q) as unknown as Row[];
   // saved_cases est filtré par la RLS sur l'utilisateur courant : une ligne = favori
   const list = rows.map(({ case_photos, saved_cases, ...c }) => ({
     ...c,
     photoCount: case_photos?.[0]?.count ?? 0,
     saved: (saved_cases?.length ?? 0) > 0,
+    favoriteNote: saved_cases?.[0]?.note ?? null,
   }));
   return o.favoritesOnly ? list.filter((c) => c.saved) : list;
 }
@@ -113,7 +131,7 @@ export async function getCase(sb: SupabaseClient, id: string) {
       .select('id, storage_path, kind, created_at')
       .eq('case_id', id)
       .order('created_at'),
-    sb.from('saved_cases').select('case_id').eq('case_id', id).maybeSingle(),
+    sb.from('saved_cases').select('case_id, note').eq('case_id', id).maybeSingle(),
     sb.rpc('can_write_case', { p_case: id }),
   ]);
   const bySource = Object.fromEntries(
@@ -127,6 +145,7 @@ export async function getCase(sb: SupabaseClient, id: string) {
     sources: bySource,
     photos: (check(photos) ?? []) as CasePhoto[],
     saved: !!check(saved),
+    favoriteNote: ((check(saved) as { note: string | null } | null)?.note ?? null) as string | null,
     canWrite: !!check(canWrite),
   };
 }
@@ -662,4 +681,116 @@ export async function uploadVisitPhoto(
       .upload(path, file, { contentType: 'image/jpeg', upsert: false }),
   );
   return path;
+}
+
+// ─── Favoris, comparateur, partage (phase 8) ─────────────────────────
+export async function setFavoriteNote(sb: SupabaseClient, caseId: string, note: string) {
+  check(
+    await sb
+      .from('saved_cases')
+      .update({ note: note.trim() || null })
+      .eq('case_id', caseId),
+  );
+}
+
+/** Données du comparateur : dossiers + types de documents fournis + nombre de points de vigilance sourcés. */
+export async function compareData(sb: SupabaseClient, ids: string[]) {
+  const cases = await listCases(sb, { ids, status: undefined, limit: 4 });
+  const [docs, watch] = await Promise.all([
+    sb.from('vehicle_documents').select('case_id, document_type').in('case_id', ids),
+    Promise.all(cases.map((c) => knowledgeForCase(sb, c.id).catch(() => []))),
+  ]);
+  const byCase = (check(docs) ?? []) as { case_id: string; document_type: DocumentType }[];
+  return cases.map((c, i) => ({
+    ...c,
+    documentTypes: [
+      ...new Set(byCase.filter((d) => d.case_id === c.id).map((d) => d.document_type)),
+    ],
+    watch: (watch[i] ?? []).map((k) => ({
+      id: k.id,
+      title: k.title,
+      severity: k.severity,
+      match: k.match,
+    })),
+  }));
+}
+
+export type ShareLink = {
+  id: string;
+  case_id: string;
+  sections: ShareSection[];
+  label: string | null;
+  expires_at: string;
+  revoked_at: string | null;
+  created_at: string;
+  view_count: number;
+  last_viewed_at: string | null;
+};
+
+export async function listShareLinks(sb: SupabaseClient, caseId: string) {
+  return (check(
+    await sb
+      .from('share_links')
+      .select(
+        'id, case_id, sections, label, expires_at, revoked_at, created_at, view_count, last_viewed_at',
+      )
+      .eq('case_id', caseId)
+      .order('created_at', { ascending: false }),
+  ) ?? []) as ShareLink[];
+}
+
+/** Le jeton n'est renvoyé qu'ici, une seule fois. */
+export async function createShareLink(
+  sb: SupabaseClient,
+  caseId: string,
+  sections: ShareSection[],
+  days: number,
+  label?: string,
+) {
+  const rows = check(
+    await sb.rpc('create_share_link', {
+      p_case: caseId,
+      p_sections: sections,
+      p_days: days,
+      p_label: label ?? null,
+    }),
+  ) as {
+    id: string;
+    token: string;
+    expires_at: string;
+  }[];
+  return rows[0]!;
+}
+
+export async function revokeShareLink(sb: SupabaseClient, id: string) {
+  check(await sb.rpc('revoke_share_link', { p_id: id }));
+}
+
+export type SharedReport = {
+  sections: ShareSection[];
+  expires_at: string;
+  label: string | null;
+  vehicle: CaseValues;
+  values?: CaseValues;
+  provenance?: Partial<Record<CaseField, Provenance>>;
+  analysis?: AnalysisReport | null;
+  documents?: { document_type: DocumentType; document_date: string | null }[];
+  visit?: {
+    started_at: string;
+    completed_at: string | null;
+    items: {
+      item_key: string;
+      step: string;
+      label: string;
+      status: VisitItemStatus;
+      note: string | null;
+      updated_at: string | null;
+    }[];
+  };
+};
+
+/** Contenu d'un lien de partage (client anonyme suffisant). `null` = invalide, expiré ou révoqué. */
+export async function getSharedReport(sb: SupabaseClient, token: string) {
+  return (check(await sb.rpc('share_link_payload', { p_token: token })) ??
+    null) as SharedReport | null;
 }

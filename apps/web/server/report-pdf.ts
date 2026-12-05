@@ -36,6 +36,8 @@ export type ReportData = {
     sources: { publisher: string; url: string }[];
   }[];
   analysis: AnalysisReport | null;
+  /** Sections masquées (rapport partagé) : affichées « non partagée », jamais comme inconnues. */
+  hidden?: ('vehicle' | 'documents' | 'analysis' | 'visit')[];
   visit: {
     started_at: string;
     completed_at: string | null;
@@ -168,58 +170,74 @@ export async function buildCaseReportPdf(d: ReportData): Promise<Uint8Array> {
   // Informations : confirmées (document), déclarées, inconnues
   const filled = CASE_FIELDS.filter((f) => d.provenance[f] && d.provenance[f] !== 'unknown');
   const unknown = CASE_FIELDS.filter((f) => !filled.includes(f));
-  w.heading('Informations du véhicule');
-  if (!filled.length) w.text('Aucune information renseignée.', { color: MUTED });
-  for (const f of filled)
+  const hidden = new Set(d.hidden ?? []);
+  const notShared = (title: string) => {
+    w.heading(title);
+    w.text('Section non partagée par l’auteur du rapport.', { color: MUTED });
+  };
+  if (hidden.has('vehicle')) notShared('Informations du véhicule');
+  else {
+    w.heading('Informations du véhicule');
+    if (!filled.length) w.text('Aucune information renseignée.', { color: MUTED });
+    for (const f of filled)
+      w.text(
+        `${CASE_FIELD_LABEL[f]} : ${formatCaseValue(f, d.values[f])}   [${PROVENANCE_LABEL[d.provenance[f]!]}]`,
+      );
     w.text(
-      `${CASE_FIELD_LABEL[f]} : ${formatCaseValue(f, d.values[f])}   [${PROVENANCE_LABEL[d.provenance[f]!]}]`,
-    );
-  w.text(
-    'Une information « saisie » ou « déduction IA » n’est pas confirmée tant qu’un document ne l’appuie pas.',
-    { size: 8, color: MUTED },
-  );
-
-  w.heading('Données inconnues');
-  w.text(unknown.length ? unknown.map((f) => CASE_FIELD_LABEL[f]).join(', ') : 'Aucune.', {
-    color: unknown.length ? undefined : MUTED,
-  });
-  w.text('Une donnée inconnue n’est jamais considérée comme positive.', { size: 8, color: MUTED });
-
-  w.heading('Documents fournis');
-  if (!d.documents.length)
-    w.text(
-      'Aucun document fourni (contrôle technique, factures, HistoVec partagé par le vendeur…).',
-      { color: MUTED },
-    );
-  for (const doc of d.documents)
-    w.bullet(
-      `${DOCUMENT_TYPE_LABEL[doc.document_type]} — ${doc.file_name}${doc.document_date ? ` (${fmtDate(doc.document_date)})` : ''}`,
-    );
-  if (d.documents.length)
-    w.text(
-      'Documents fournis par l’utilisateur : non vérifiés par CheckCar auprès d’une source officielle.',
+      'Une information « saisie » ou « déduction IA » n’est pas confirmée tant qu’un document ne l’appuie pas.',
       { size: 8, color: MUTED },
     );
 
-  w.heading('Points de vigilance documentés');
-  if (!d.watchPoints.length)
-    w.text(
-      'Aucune fiche publiée ne couvre ce véhicule : information insuffisante, pas un gage de fiabilité.',
-      { color: MUTED },
-    );
-  for (const k of d.watchPoints) {
-    w.text(
-      `${k.title} — gravité ${SEVERITY_LABEL[k.severity].toLowerCase()}${k.match === 'general' ? ' — concerne le modèle en général (version à confirmer)' : ''}`,
-      { bold: true },
-    );
-    w.text(`Sources : ${k.sources.map((s) => `${s.publisher} (${s.url})`).join(' ; ')}`, {
+    w.heading('Données inconnues');
+    w.text(unknown.length ? unknown.map((f) => CASE_FIELD_LABEL[f]).join(', ') : 'Aucune.', {
+      color: unknown.length ? undefined : MUTED,
+    });
+    w.text('Une donnée inconnue n’est jamais considérée comme positive.', {
       size: 8,
       color: MUTED,
-      indent: 8,
     });
   }
 
-  if (d.analysis) {
+  if (hidden.has('documents')) notShared('Documents fournis');
+  else {
+    w.heading('Documents fournis');
+    if (!d.documents.length)
+      w.text(
+        'Aucun document fourni (contrôle technique, factures, HistoVec partagé par le vendeur…).',
+        { color: MUTED },
+      );
+    for (const doc of d.documents)
+      w.bullet(
+        `${DOCUMENT_TYPE_LABEL[doc.document_type]} — ${doc.file_name}${doc.document_date ? ` (${fmtDate(doc.document_date)})` : ''}`,
+      );
+    if (d.documents.length)
+      w.text(
+        'Documents fournis par l’utilisateur : non vérifiés par CheckCar auprès d’une source officielle.',
+        { size: 8, color: MUTED },
+      );
+  }
+
+  if (!hidden.has('analysis')) {
+    w.heading('Points de vigilance documentés');
+    if (!d.watchPoints.length)
+      w.text(
+        'Aucune fiche publiée ne couvre ce véhicule : information insuffisante, pas un gage de fiabilité.',
+        { color: MUTED },
+      );
+    for (const k of d.watchPoints) {
+      w.text(
+        `${k.title} — gravité ${SEVERITY_LABEL[k.severity].toLowerCase()}${k.match === 'general' ? ' — concerne le modèle en général (version à confirmer)' : ''}`,
+        { bold: true },
+      );
+      w.text(`Sources : ${k.sources.map((s) => `${s.publisher} (${s.url})`).join(' ; ')}`, {
+        size: 8,
+        color: MUTED,
+        indent: 8,
+      });
+    }
+  }
+  if (hidden.has('analysis')) notShared('Analyse et points de vigilance');
+  else if (d.analysis) {
     const a = d.analysis;
     w.heading(`Analyse du ${fmtDate(a.generated_at)}`);
     w.text(`${a.summary}${a.summary_origin === 'ai_inference' ? '   [Déduction IA]' : ''}`, {
@@ -236,27 +254,30 @@ export async function buildCaseReportPdf(d: ReportData): Promise<Uint8Array> {
     }
   }
 
-  w.heading('Observations de visite (saisies par l’utilisateur)');
-  if (!d.visit) w.text('Aucune visite enregistrée.', { color: MUTED });
+  if (hidden.has('visit')) notShared('Observations de visite');
   else {
-    const p = visitProgress(d.visit.items);
-    w.text(
-      `Visite du ${fmtDate(d.visit.started_at)}${d.visit.completed_at ? `, terminée le ${fmtDate(d.visit.completed_at)}` : ' (en cours)'} — ${p.done}/${p.total} points vérifiés, ${p.issues} problème(s) signalé(s).`,
-      { gap: 4 },
-    );
-    for (const step of visitSteps(d.visit.items)) {
-      w.text(step, { bold: true, gap: 1 });
-      for (const i of d.visit.items.filter((x) => x.step === step))
-        w.bullet(
-          `${i.label} — ${VISIT_STATUS_LABEL[i.status]}${i.note ? ` : ${i.note}` : ''}${i.updated_at ? ` (${fmtDate(i.updated_at)})` : ''}`,
-          { color: i.status === 'issue_found' ? DANGER : undefined },
+    w.heading('Observations de visite (saisies par l’utilisateur)');
+    if (!d.visit) w.text('Aucune visite enregistrée.', { color: MUTED });
+    else {
+      const p = visitProgress(d.visit.items);
+      w.text(
+        `Visite du ${fmtDate(d.visit.started_at)}${d.visit.completed_at ? `, terminée le ${fmtDate(d.visit.completed_at)}` : ' (en cours)'} — ${p.done}/${p.total} points vérifiés, ${p.issues} problème(s) signalé(s).`,
+        { gap: 4 },
+      );
+      for (const step of visitSteps(d.visit.items)) {
+        w.text(step, { bold: true, gap: 1 });
+        for (const i of d.visit.items.filter((x) => x.step === step))
+          w.bullet(
+            `${i.label} — ${VISIT_STATUS_LABEL[i.status]}${i.note ? ` : ${i.note}` : ''}${i.updated_at ? ` (${fmtDate(i.updated_at)})` : ''}`,
+            { color: i.status === 'issue_found' ? DANGER : undefined },
+          );
+      }
+      if (needsProfessionalAdvice(d.visit.items))
+        w.text(
+          'Des problèmes ont été relevés sur des points importants : faites examiner le véhicule par un professionnel (garage, expert) avant de vous engager.',
+          { bold: true, color: DANGER },
         );
     }
-    if (needsProfessionalAdvice(d.visit.items))
-      w.text(
-        'Des problèmes ont été relevés sur des points importants : faites examiner le véhicule par un professionnel (garage, expert) avant de vous engager.',
-        { bold: true, color: DANGER },
-      );
   }
 
   w.heading('Avertissements');

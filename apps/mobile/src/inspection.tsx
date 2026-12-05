@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -8,6 +8,7 @@ import {
   deleteDocument,
   documentUrl,
   listDocuments,
+  setFavoriteNote,
   uploadDocument,
   type VehicleDocument,
 } from '@checkcar/api-client';
@@ -17,6 +18,8 @@ import {
   DOCUMENT_TYPES,
   errorMessage,
   type DocumentType,
+  similarSearch,
+  type CaseValues,
 } from '@checkcar/domain';
 import { Chips } from '@/cases';
 import { pickCleanImages, readFile } from '@/images';
@@ -201,5 +204,122 @@ export function DocumentsCard({ caseId, canWrite }: { caseId: string; canWrite: 
         </>
       )}
     </Card>
+  );
+}
+
+/** Note personnelle sur un favori (visible par vous seul, jamais partagée). */
+export function FavoriteNoteCard({ caseId, initial }: { caseId: string; initial: string | null }) {
+  const [note, setNote] = useState(initial ?? '');
+  const [saved, setSaved] = useState(initial ?? '');
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <Card style={{ gap: spacing[2] }}>
+      <Text style={{ color: colors.text, fontWeight: '600' }}>Ma note sur ce favori</Text>
+      <Muted style={{ fontSize: fontSize.xs }}>
+        Visible par vous seul, jamais incluse dans un partage.
+      </Muted>
+      <TextInput
+        value={note}
+        onChangeText={setNote}
+        onEndEditing={async () => {
+          if (!supabase || note.trim() === saved) return;
+          try {
+            await setFavoriteNote(supabase, caseId, note);
+            setSaved(note.trim());
+            setMsg('Note enregistrée');
+          } catch (e) {
+            setMsg(friendlyError(e));
+          }
+        }}
+        multiline
+        maxLength={1000}
+        placeholder="Ex. rappeler samedi…"
+        placeholderTextColor={colors.textMuted}
+        accessibilityLabel="Ma note sur ce favori"
+        style={{
+          minHeight: 56,
+          color: colors.text,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 8,
+          padding: spacing[3],
+        }}
+      />
+      {msg && <Muted style={{ fontSize: fontSize.xs }}>{msg}</Muted>}
+    </Card>
+  );
+}
+
+/** Liens de recherche pré-remplis vers les sites d'annonces + aperçu verrouillé de la future recherche IA. */
+export function SimilarListingsCard({ values }: { values: CaseValues }) {
+  const s = similarSearch(values);
+  return (
+    <>
+      <Card style={{ gap: spacing[3] }}>
+        <Text style={{ color: colors.text, fontWeight: '600', fontSize: fontSize.lg }}>
+          Annonces similaires moins chères
+        </Text>
+        {!s ? (
+          <Muted style={{ fontSize: fontSize.sm }}>
+            Renseignez au moins la marque et le modèle.
+          </Muted>
+        ) : (
+          <>
+            <Muted style={{ fontSize: fontSize.sm }}>{s.criteria.join(' · ')}</Muted>
+            {s.links.map((l) => (
+              <Button
+                key={l.site}
+                label={`Ouvrir ${l.label}`}
+                variant="secondary"
+                onPress={() => Linking.openURL(l.url)}
+              />
+            ))}
+            <Muted style={{ fontSize: fontSize.xs }}>
+              Filtres à ajuster si besoin sur le site. Une annonce vous plaît ? Collez-la dans
+              CheckCar puis comparez.
+            </Muted>
+          </>
+        )}
+      </Card>
+      <View
+        accessibilityState={{ disabled: true }}
+        accessibilityLabel="Recherche automatique par l’IA : bientôt disponible"
+      >
+        <Card style={{ gap: spacing[2], opacity: 0.45 }}>
+          <Text
+            style={{
+              color: colors.text,
+              fontWeight: '600',
+              fontSize: fontSize.lg,
+              textDecorationLine: 'line-through',
+            }}
+          >
+            ✨ Recherche automatique par l’IA
+          </Text>
+          <Text style={{ color: colors.textMuted, textDecorationLine: 'line-through' }}>
+            L’IA trouve les véhicules équivalents moins chers et les classe.
+          </Text>
+          <View style={{ height: 28, borderRadius: 6, backgroundColor: colors.surfaceHover }} />
+          <View style={{ height: 28, borderRadius: 6, backgroundColor: colors.surfaceHover }} />
+        </Card>
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0,
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: spacing[4],
+          }}
+        >
+          <Text style={{ color: colors.text, fontWeight: '700' }}>🔒 Bientôt</Text>
+          <Text style={{ color: colors.text, textAlign: 'center', fontSize: fontSize.sm }}>
+            Prévue plus tard, via des partenariats officiels.
+          </Text>
+        </View>
+      </View>
+    </>
   );
 }
