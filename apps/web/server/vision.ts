@@ -77,39 +77,36 @@ type Spec = {
   strictSchema: boolean;
 };
 
+/** Plusieurs clés possibles par fournisseur, séparées par virgule, espace ou retour à la ligne (rotation sur quota). */
+const keys = (v?: string) => (v ?? '').split(/[\s,;]+/).filter(Boolean);
+
 /** Fournisseurs connus. Les modèles par défaut sont modifiables par variable d'environnement. */
-function specs(env: NodeJS.ProcessEnv): Record<string, Spec | null> {
+function specs(env: NodeJS.ProcessEnv): Record<string, Spec[]> {
   return {
-    gemini: env.GEMINI_API_KEY
-      ? {
-          provider: 'gemini',
-          baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-          apiKey: env.GEMINI_API_KEY,
-          model: env.GEMINI_MODEL || 'gemini-flash-latest',
-          maxImages: 4,
-          strictSchema: false,
-        }
-      : null,
-    groq: env.GROQ_API_KEY
-      ? {
-          provider: 'groq',
-          baseUrl: 'https://api.groq.com/openai/v1',
-          apiKey: env.GROQ_API_KEY,
-          model: env.GROQ_MODEL || 'qwen/qwen3.6-27b',
-          maxImages: 3,
-          strictSchema: false,
-        }
-      : null,
-    openai: env.OPENAI_API_KEY
-      ? {
-          provider: 'openai',
-          baseUrl: 'https://api.openai.com/v1',
-          apiKey: env.OPENAI_API_KEY,
-          model: env.OPENAI_MODEL || 'gpt-4.1-mini',
-          maxImages: 4,
-          strictSchema: true,
-        }
-      : null,
+    gemini: keys(env.GEMINI_API_KEY).map((apiKey) => ({
+      provider: 'gemini',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      apiKey,
+      model: env.GEMINI_MODEL || 'gemini-flash-latest',
+      maxImages: 4,
+      strictSchema: false,
+    })),
+    groq: keys(env.GROQ_API_KEY).map((apiKey) => ({
+      provider: 'groq',
+      baseUrl: 'https://api.groq.com/openai/v1',
+      apiKey,
+      model: env.GROQ_MODEL || 'qwen/qwen3.6-27b',
+      maxImages: 3,
+      strictSchema: false,
+    })),
+    openai: keys(env.OPENAI_API_KEY).map((apiKey) => ({
+      provider: 'openai',
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey,
+      model: env.OPENAI_MODEL || 'gpt-4.1-mini',
+      maxImages: 4,
+      strictSchema: true,
+    })),
   };
 }
 
@@ -169,8 +166,5 @@ export function getVisionExtractors(env: NodeJS.ProcessEnv = process.env): Visio
     .split(',')
     .map((p) => p.trim().toLowerCase());
   if (wanted.includes('none')) return [];
-  return wanted
-    .map((p) => all[p])
-    .filter((s): s is Spec => !!s)
-    .map(extractor);
+  return wanted.flatMap((p) => all[p] ?? []).map(extractor);
 }

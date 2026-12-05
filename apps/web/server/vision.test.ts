@@ -15,6 +15,10 @@ describe('getVisionExtractors', () => {
       getVisionExtractors(env({ GROQ_API_KEY: 'g', GEMINI_API_KEY: 'k' })).map((x) => x.provider),
     ).toEqual(['gemini', 'groq']);
   });
+  it('plusieurs clés dans une variable : une tentative par clé, dans l’ordre', () => {
+    const r = getVisionExtractors(env({ GEMINI_API_KEY: 'k1, k2\nk3', GROQ_API_KEY: 'g' }));
+    expect(r.map((x) => x.provider)).toEqual(['gemini', 'gemini', 'gemini', 'groq']);
+  });
   it('ordre et modèle configurables', () => {
     const r = getVisionExtractors(
       env({ GROQ_API_KEY: 'g', GEMINI_API_KEY: 'k', AI_PROVIDER: 'groq', GROQ_MODEL: 'autre' }),
