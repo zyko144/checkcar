@@ -29,3 +29,7 @@ Les écrans fiche véhicule, checklist, comparateur et rapports reprendront la m
 - Logo : silhouette automobile et coche en vectoriel, chemins partagés dans `logoArt` pour web/mobile. Export autonome `apps/web/public/brand/checkcar-logo.svg` ; le wordmark reste du texte accessible dans le composant web.
 - La voiture SVG générique reste disponible pour le mobile. Le visuel généré ne doit pas servir de photo d'annonce ou de preuve d'état mécanique.
 - Validation locale : formatage des fichiers modifiés effectué. Installation réussie via Corepack et pnpm 10.28.0 (version du projet). Formatage, lint, typecheck, tests et build réussis après synchronisation avec main (phase 3).
+
+## Intégration du véhicule et appels de phare
+
+Le composant web utilise `checkcar-car-cutout.webp` : détourage IA à fond réellement transparent, sans le sol ni le fond studio. L'original est conservé. L'image et les optiques SVG utilisent le même repère 1536 × 1024, sans object-fit cover ni masque qui modifierait l'alignement. Les lentilles, traits LED et halos émettent deux appels synchronisés par cycle de 7 secondes ; la préférence `prefers-reduced-motion` désactive entièrement l'animation. L'image et l'effet sont décoratifs et ignorés des lecteurs d'écran. Vérification visuelle sur Chrome à 1280 et 390 px, préférence de mouvement réduit testée, format/lint/types/tests/build réussis.
