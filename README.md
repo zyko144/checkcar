@@ -6,11 +6,12 @@ Assistant d'achat et d'inspection de véhicules d'occasion (France) — web, iOS
 
 ## État
 
-| Phase                                               | Statut      |
-| --------------------------------------------------- | ----------- |
-| 1 — Cadrage                                         | ✅          |
-| 2 — Fondation (monorepo, design system, squelettes) | ✅          |
-| 3 — Comptes (auth, profils, organisations, RLS)     | ✅ en revue |
+| Phase                                                | Statut      |
+| ---------------------------------------------------- | ----------- |
+| 1 — Cadrage                                          | ✅          |
+| 2 — Fondation (monorepo, design system, squelettes)  | ✅          |
+| 3 — Comptes (auth, profils, organisations, RLS)      | ✅          |
+| 4 — Dossiers véhicules (provenance, photos, favoris) | ✅ en revue |
 
 ## Structure
 
@@ -19,7 +20,8 @@ apps/web            Next.js 16 (App Router) — site, espace particulier, espace
 apps/mobile         Expo SDK 58 + Expo Router — onboarding, connexion, onglets Accueil / Mes voitures / Favoris / Profil
 packages/design-tokens  couleurs, typo, espacements + illustrations SVG partagées (logo, voiture)
 packages/domain     enums métier, libellés FR, matrice de permissions
-packages/schemas    schémas Zod partagés (connexion, inscription…)
+packages/schemas    schémas Zod partagés (connexion, inscription, dossier…)
+packages/api-client accès aux données Supabase partagé web/mobile (dossiers, photos, favoris)
 packages/config     tsconfig et ESLint partagés
 docs/               PRD, parcours, architecture, modèle de données, sécurité, roadmap, risques, ADRs
 ```

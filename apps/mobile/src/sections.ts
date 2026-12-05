@@ -5,12 +5,6 @@ export const SECTIONS: Record<
   string,
   { title: string; icon: IconName; description: string; phase: number }
 > = {
-  analyze: {
-    title: 'Analyser une annonce',
-    icon: 'pulse',
-    description: 'Collez le lien d’une annonce ou saisissez les informations du véhicule.',
-    phase: 4,
-  },
   visits: {
     title: 'Checklist de visite',
     icon: 'shield-check',

@@ -16,7 +16,14 @@ test('validation du formulaire de connexion', async ({ page }) => {
 test('espace connecté protégé : redirection vers la connexion (Supabase non configuré)', async ({
   page,
 }) => {
-  for (const path of ['/dashboard', '/vehicles', '/pro/team', '/settings']) {
+  for (const path of [
+    '/dashboard',
+    '/vehicles',
+    '/analyze',
+    '/vehicles/00000000-0000-0000-0000-000000000000',
+    '/pro/team',
+    '/settings',
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login\?reason=not_configured/);
   }
