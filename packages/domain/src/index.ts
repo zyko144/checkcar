@@ -183,6 +183,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   document_too_large: 'Document trop lourd (10 Mo maximum).',
   visit_completed: 'Cette visite est terminée. Rouvrez-la pour la modifier.',
   offline: 'Hors ligne : vérifiez votre connexion, la modification n’a pas été enregistrée.',
+  no_photos:
+    'Ajoutez d’abord des photos du véhicule (photos de l’annonce enregistrées, captures ou vos propres photos).',
   quota_exceeded: 'Limite d’analyses atteinte pour aujourd’hui. Réessayez demain.',
   analysis_in_progress: 'Une analyse est déjà en cours pour ce dossier.',
   analysis_not_configured: 'L’analyse n’est pas encore activée sur ce serveur.',
