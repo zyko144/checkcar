@@ -104,6 +104,47 @@ export function AnalysisCard({ caseId, canWrite }: { caseId: string; canWrite: b
               <Muted style={{ fontSize: fontSize.sm }}>{c.explanation}</Muted>
             </View>
           ))}
+          {report.negotiation && (
+            <View
+              style={{
+                gap: spacing[2],
+                borderTopWidth: 1,
+                borderTopColor: colors.border,
+                paddingTop: spacing[3],
+              }}
+            >
+              <Text style={{ color: colors.success, fontWeight: '700', fontSize: fontSize.md }}>
+                💶 Négocier le prix
+              </Text>
+              {report.negotiation.points.length === 0 ? (
+                <Muted style={{ fontSize: fontSize.sm }}>
+                  Pas d’argument tiré du dossier : appuyez-vous sur la visite et les annonces
+                  comparables.
+                </Muted>
+              ) : (
+                report.negotiation.points.map((p) => (
+                  <View
+                    key={p.argument}
+                    style={{
+                      gap: 2,
+                      borderLeftWidth: 3,
+                      borderLeftColor: colors.success,
+                      paddingLeft: spacing[3],
+                    }}
+                  >
+                    <Text style={{ color: colors.text, fontWeight: '600' }}>{p.argument}</Text>
+                    <Muted style={{ fontSize: fontSize.xs }}>Fondé sur : {p.based_on}</Muted>
+                    <Text
+                      style={{ color: colors.text, fontStyle: 'italic', fontSize: fontSize.sm }}
+                    >
+                      « {p.how_to_say} »
+                    </Text>
+                  </View>
+                ))
+              )}
+              <Bullets title="Conseils" items={report.negotiation.tips} />
+            </View>
+          )}
           <Bullets title="Questions à poser au vendeur" items={report.questions_for_seller} />
           <Bullets title="Checklist de visite" items={report.visit_checklist} />
           <Bullets title="Éléments manquants" items={report.listing_completeness.missing_items} />

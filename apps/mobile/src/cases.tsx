@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
-import { listCases, type CaseListItem, type ListCasesOptions } from '@checkcar/api-client';
+import {
+  deleteCase,
+  listCases,
+  type CaseListItem,
+  type ListCasesOptions,
+} from '@checkcar/api-client';
 import {
   caseCompleteness,
   caseTitle,
@@ -109,11 +114,25 @@ export function CompletenessBar({ c }: { c: Completeness }) {
   );
 }
 
-export function CaseRow({ c }: { c: CaseListItem }) {
+export function CaseRow({ c, onDeleted }: { c: CaseListItem; onDeleted?: () => void }) {
   const comp = caseCompleteness(c, c.photoCount);
+  const askDelete = () =>
+    Alert.alert('Supprimer ce dossier ?', caseTitle(c), [
+      { text: 'Annuler', style: 'cancel' },
+      {
+        text: 'Supprimer',
+        style: 'destructive',
+        onPress: () =>
+          supabase &&
+          deleteCase(supabase, c.id).then(onDeleted, (e) =>
+            Alert.alert('Suppression impossible', errorMessage(e)),
+          ),
+      },
+    ]);
   return (
     <Card
       label={caseTitle(c)}
+      onLongPress={askDelete}
       onPress={() => router.push(`/vehicle/${c.id}`)}
       style={{ gap: spacing[2] }}
     >

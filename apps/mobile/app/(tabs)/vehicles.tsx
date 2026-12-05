@@ -136,14 +136,14 @@ export function CaseListScreen({
       <FlatList
         data={session && data ? data : []}
         keyExtractor={(c) => c.id}
-        renderItem={({ item }) => <CaseRow c={item} />}
+        renderItem={({ item }) => <CaseRow c={item} onDeleted={reload} />}
         ItemSeparatorComponent={() => <View style={{ height: spacing[3] }} />}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         ListFooterComponent={
           data && data.length > 0 && !favoritesOnly ? (
             <Muted style={{ textAlign: 'center', marginTop: spacing[4], fontSize: 12 }}>
-              {data.length} dossier(s)
+              {data.length} dossier(s) · appui long pour supprimer
             </Muted>
           ) : undefined
         }

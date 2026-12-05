@@ -4,6 +4,7 @@
 @theme inline {
   --color-bg: var(--cc-bg);
   --color-bg-elevated: var(--cc-bg-elevated);
+  --color-sidebar: var(--cc-sidebar);
   --color-surface: var(--cc-surface);
   --color-surface-hover: var(--cc-surface-hover);
   --color-border: var(--cc-border);
@@ -221,5 +222,49 @@
   }
   .lift:hover {
     transform: none;
+  }
+}
+
+/* Sections qui apparaissent en douceur au défilement (navigateurs compatibles ; sinon affichage normal). */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: cc-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+
+/* Onglet actif : fond noir et reflet bleu qui passe tout de suite au clic (une fois, rapide). */
+.tab-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tab-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -2px auto -2px -60%;
+  width: 55%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(31, 111, 235, 0.75), transparent);
+  transform: skewX(-20deg);
+  animation: cc-sheen-fast 0.55s ease-out both;
+}
+@keyframes cc-sheen-fast {
+  from {
+    left: -60%;
+  }
+  to {
+    left: 130%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-sheen::after {
+    display: none;
   }
 }

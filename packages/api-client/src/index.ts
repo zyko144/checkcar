@@ -884,3 +884,72 @@ export async function importCases(
   }
   return { imported: rows.length - failed.length, failed };
 }
+
+// ─── Vues transverses : toutes les visites / tous les documents visibles ───
+type CaseRef = {
+  id: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  organization_id: string | null;
+};
+
+export async function listAllVisits(sb: SupabaseClient, limit = 100) {
+  const { data, error } = await sb
+    .from('visits')
+    .select(
+      'id, case_id, started_at, completed_at, visit_items(status), vehicle_cases!inner(id, make, model, year, organization_id, deleted_at)',
+    )
+    .is('vehicle_cases.deleted_at', null)
+    .order('started_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as unknown as {
+    id: string;
+    case_id: string;
+    started_at: string;
+    completed_at: string | null;
+    visit_items: { status: VisitItemStatus }[];
+    vehicle_cases: CaseRef;
+  }[];
+}
+
+export async function listAllDocuments(sb: SupabaseClient, limit = 200) {
+  const { data, error } = await sb
+    .from('vehicle_documents')
+    .select(
+      'id, case_id, storage_path, document_type, file_name, mime, size_bytes, document_date, comment, status, warning, uploaded_by, created_at, vehicle_cases!inner(id, make, model, year, organization_id, deleted_at)',
+    )
+    .is('vehicle_cases.deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as unknown as (VehicleDocument & { vehicle_cases: CaseRef })[];
+}
+
+/** Photo de couverture de chaque dossier (première photo extérieure, sinon la première) : URL signée temporaire. */
+export async function caseCovers(
+  sb: SupabaseClient,
+  caseIds: string[],
+  expiresIn = 600,
+): Promise<Record<string, string>> {
+  if (!caseIds.length) return {};
+  const { data, error } = await sb
+    .from('case_photos')
+    .select('case_id, storage_path, kind, created_at')
+    .in('case_id', caseIds.slice(0, 200))
+    .order('created_at');
+  if (error || !data) return {};
+  const first = new Map<string, string>();
+  for (const p of data as { case_id: string; storage_path: string; kind: string }[]) {
+    if (!first.has(p.case_id) || p.kind === 'exterior') {
+      if (!(first.has(p.case_id) && p.kind !== 'exterior')) first.set(p.case_id, p.storage_path);
+    }
+  }
+  const urls = await signedPhotoUrls(sb, [...first.values()], expiresIn).catch(
+    () => ({}) as Record<string, string>,
+  );
+  return Object.fromEntries(
+    [...first].flatMap(([id, path]) => (urls[path] ? [[id, urls[path]]] : [])),
+  );
+}
