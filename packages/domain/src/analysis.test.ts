@@ -184,3 +184,26 @@ describe('négociation', () => {
     expect(r.negotiation!.tips.length).toBeGreaterThan(0);
   });
 });
+
+describe('script de négociation IA', () => {
+  it('accepté s’il est borné et sans montant ; refusé avec un prix', () => {
+    const base = buildAnalysis({
+      values: full,
+      provenance: {},
+      photoCount: 0,
+      documentCount: 0,
+      knowledge: [],
+      now,
+    });
+    const ok = mergeAiEnrichment(base, full, {
+      negotiation_script:
+        'Commencez par demander les factures d’entretien, puis appuyez-vous sur l’absence de contrôle technique récent.',
+    });
+    expect(ok.negotiation?.script).toMatch(/factures/);
+    const ko = mergeAiEnrichment(base, full, {
+      negotiation_script:
+        'Proposez 12 500 € directement, le vendeur acceptera sûrement cette offre.',
+    });
+    expect(ko.negotiation?.script).toBeUndefined();
+  });
+});

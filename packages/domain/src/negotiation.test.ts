@@ -28,3 +28,31 @@ describe('plan de négociation', () => {
     expect(negotiationPlan(2000, [5, -1, Number.NaN, 1900, 2100])).toBeNull();
   });
 });
+
+import { negotiationStrategy } from './negotiation';
+describe('stratégie de négociation', () => {
+  it('sans prix affiché : rien', () => expect(negotiationStrategy(null, [])).toBeNull());
+  it('marge selon les arguments, bornée 3–15 %', () => {
+    expect(negotiationStrategy(10000, [])!.discountPct).toBe(3);
+    const s = negotiationStrategy(10000, [
+      { strength: 'strong' },
+      { strength: 'strong' },
+      { strength: 'medium' },
+    ])!;
+    expect(s).toMatchObject({
+      discountPct: 10,
+      firstOffer: 8600,
+      zone: [9000, 9500],
+      basis: 'arguments',
+    });
+    expect(s.max).toBeLessThan(10000);
+    expect(negotiationStrategy(10000, Array(10).fill({ strength: 'strong' }))!.discountPct).toBe(
+      15,
+    );
+  });
+  it('annonces comparables prioritaires', () => {
+    expect(negotiationStrategy(2500, [], [1200, 1600, 1800, 2000, 2400])!.basis).toBe(
+      'comparables',
+    );
+  });
+});
