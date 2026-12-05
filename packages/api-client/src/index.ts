@@ -1183,3 +1183,206 @@ export type PublicGarage = Omit<
 export async function getPublicGarage(sb: SupabaseClient, slug: string) {
   return (check(await sb.rpc('public_garage', { p_slug: slug })) ?? null) as PublicGarage | null;
 }
+
+// ─── Notifications, support, signalements, administration (phase 11) ───
+export type AppNotification = {
+  id: string;
+  type: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+export async function listNotifications(sb: SupabaseClient, limit = 50) {
+  return (check(
+    await sb
+      .from('notifications')
+      .select('id, type, title, body, link, read_at, created_at')
+      .order('created_at', { ascending: false })
+      .limit(limit),
+  ) ?? []) as AppNotification[];
+}
+export async function unreadNotifications(sb: SupabaseClient) {
+  const { count } = await sb
+    .from('notifications')
+    .select('id', { count: 'exact', head: true })
+    .is('read_at', null);
+  return count ?? 0;
+}
+export async function markNotificationsRead(sb: SupabaseClient, ids?: string[]) {
+  let q = sb
+    .from('notifications')
+    .update({ read_at: new Date().toISOString() })
+    .is('read_at', null);
+  if (ids) q = q.in('id', ids);
+  check(await q);
+}
+
+export type Ticket = {
+  id: string;
+  user_id: string;
+  case_id: string | null;
+  category: string;
+  subject: string;
+  status: string;
+  priority: string;
+  created_at: string;
+  updated_at: string;
+};
+export type TicketMessage = {
+  id: string;
+  ticket_id: string;
+  author_id: string | null;
+  body: string;
+  internal: boolean;
+  from_staff: boolean;
+  created_at: string;
+};
+export async function listTickets(sb: SupabaseClient, o: { status?: string; limit?: number } = {}) {
+  let q = sb
+    .from('support_tickets')
+    .select('id, user_id, case_id, category, subject, status, priority, created_at, updated_at')
+    .order('updated_at', { ascending: false })
+    .limit(o.limit ?? 100);
+  if (o.status) q = q.eq('status', o.status);
+  return (check(await q) ?? []) as Ticket[];
+}
+export async function getTicket(sb: SupabaseClient, id: string) {
+  const t = check(
+    await sb
+      .from('support_tickets')
+      .select('id, user_id, case_id, category, subject, status, priority, created_at, updated_at')
+      .eq('id', id)
+      .maybeSingle(),
+  ) as Ticket | null;
+  if (!t) return null;
+  const messages = (check(
+    await sb
+      .from('support_messages')
+      .select('id, ticket_id, author_id, body, internal, from_staff, created_at')
+      .eq('ticket_id', id)
+      .order('created_at'),
+  ) ?? []) as TicketMessage[];
+  return { ticket: t, messages };
+}
+export async function createTicket(
+  sb: SupabaseClient,
+  input: { category: string; subject: string; body: string; caseId?: string | null },
+) {
+  return check(
+    await sb.rpc('create_ticket', {
+      p_category: input.category,
+      p_subject: input.subject,
+      p_body: input.body,
+      p_case: input.caseId ?? null,
+    }),
+  ) as string;
+}
+export async function replyTicket(sb: SupabaseClient, id: string, body: string, internal = false) {
+  check(await sb.rpc('reply_ticket', { p_ticket: id, p_body: body, p_internal: internal }));
+}
+export async function setTicketStatus(
+  sb: SupabaseClient,
+  id: string,
+  status: string,
+  priority?: string,
+) {
+  check(
+    await sb.rpc('set_ticket_status', {
+      p_ticket: id,
+      p_status: status,
+      p_priority: priority ?? null,
+    }),
+  );
+}
+export async function supportCaseMetadata(sb: SupabaseClient, caseId: string) {
+  return check(await sb.rpc('support_case_metadata', { p_case: caseId })) as Record<
+    string,
+    unknown
+  > | null;
+}
+
+export type Report = {
+  id: string;
+  target_type: string;
+  target_id: string | null;
+  reason: string;
+  message: string | null;
+  status: string;
+  resolution_note: string | null;
+  created_at: string;
+};
+export async function createReport(
+  sb: SupabaseClient,
+  r: { target_type: string; target_id?: string | null; reason: string; message?: string },
+) {
+  check(
+    await sb.from('reports').insert({
+      target_type: r.target_type,
+      target_id: r.target_id ?? null,
+      reason: r.reason,
+      message: r.message ?? null,
+    }),
+  );
+}
+export async function listReports(sb: SupabaseClient) {
+  return (check(
+    await sb
+      .from('reports')
+      .select('id, target_type, target_id, reason, message, status, resolution_note, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200),
+  ) ?? []) as Report[];
+}
+export async function handleReport(sb: SupabaseClient, id: string, status: string, note: string) {
+  check(await sb.rpc('handle_report', { p_report: id, p_status: status, p_note: note }));
+}
+
+export type AdminSearch = {
+  users: {
+    id: string;
+    email: string;
+    display_name: string | null;
+    created_at: string;
+    last_sign_in_at: string | null;
+    suspended_at: string | null;
+    suspension_reason: string | null;
+    roles: string[] | null;
+  }[];
+  organizations: {
+    id: string;
+    name: string;
+    status: string;
+    verification_status: string;
+    siret: string | null;
+    created_at: string;
+    members: number;
+  }[];
+};
+export const adminSearch = async (sb: SupabaseClient, q: string) =>
+  check(await sb.rpc('admin_search', { p_query: q })) as AdminSearch;
+export const adminHealth = async (sb: SupabaseClient) =>
+  check(await sb.rpc('admin_health')) as Record<string, unknown>;
+export const adminAuditLogs = async (sb: SupabaseClient, limit = 100) =>
+  (check(await sb.rpc('admin_audit_logs', { p_limit: limit })) ?? []) as {
+    id: number;
+    actor_id: string | null;
+    organization_id: string | null;
+    action: string;
+    target_type: string | null;
+    target_id: string | null;
+    metadata: Record<string, unknown>;
+    created_at: string;
+  }[];
+export async function adminCall(sb: SupabaseClient, fn: string, args: Record<string, unknown>) {
+  const allowed = [
+    'admin_set_user_suspension',
+    'admin_set_org_suspension',
+    'admin_set_platform_role',
+    'admin_update_plan',
+    'admin_set_adapter_status',
+  ];
+  if (!allowed.includes(fn)) throw new Error('forbidden');
+  check(await sb.rpc(fn, args));
+}

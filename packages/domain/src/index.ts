@@ -206,6 +206,10 @@ export const ERROR_MESSAGES: Record<string, string> = {
   not_pending: 'Cette demande a déjà été traitée.',
   org_not_verified:
     'Les offres Pro sont réservées aux entreprises vérifiées. Faites vérifier votre entreprise d’abord.',
+  account_suspended: 'Votre compte est suspendu. Contactez le support.',
+  cannot_target_self: 'Action impossible sur votre propre compte.',
+  last_admin: 'Impossible de retirer le dernier administrateur.',
+  ticket_closed: 'Ce ticket est fermé. Ouvrez une nouvelle demande.',
   quota_exceeded: 'Limite d’analyses atteinte pour aujourd’hui. Réessayez demain.',
   analysis_in_progress: 'Une analyse est déjà en cours pour ce dossier.',
   analysis_not_configured: 'L’analyse n’est pas encore activée sur ce serveur.',
@@ -276,3 +280,25 @@ export function siretValid(s: string): boolean {
     0
   );
 }
+
+export const TICKET_CATEGORY_LABEL: Record<string, string> = {
+  account: 'Compte',
+  analysis: 'Analyse',
+  billing: 'Abonnement',
+  pro: 'Espace Pro',
+  bug: 'Problème technique',
+  other: 'Autre',
+};
+export const TICKET_STATUS_LABEL: Record<string, string> = {
+  open: 'Ouvert',
+  waiting_user: 'Réponse reçue',
+  resolved: 'Résolu',
+  closed: 'Fermé',
+};
+export const REPORT_REASON_LABEL: Record<string, string> = {
+  inaccurate: 'Information inexacte',
+  fraud: 'Fraude / usurpation',
+  inappropriate: 'Contenu inapproprié',
+  privacy: 'Données personnelles',
+  other: 'Autre',
+};
