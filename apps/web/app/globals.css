@@ -28,6 +28,7 @@
 @layer base {
   html {
     color-scheme: dark;
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-bg text-text font-sans antialiased;
@@ -131,5 +132,94 @@
 @media (prefers-reduced-motion: reduce) {
   .car-perspective-visual {
     transition: none;
+  }
+}
+
+/* ─── Effets modernes (désactivés si « réduire les animations ») ───────────────── */
+
+/* Texte blanc traversé par un reflet bleu fluide : passage d'environ 0,8 s, puis pause (cycle 2 s). */
+.text-shimmer {
+  color: transparent;
+  background: linear-gradient(
+      100deg,
+      #fff 0%,
+      #fff 40%,
+      var(--cc-primary-light) 48%,
+      #7fb2ff 50%,
+      var(--cc-primary-light) 52%,
+      #fff 60%,
+      #fff 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: cc-shimmer 2s ease-in-out infinite;
+}
+@keyframes cc-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Bouton noir avec un reflet bleu foncé qui le traverse. */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -2px auto -2px -60%;
+  width: 45%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(31, 111, 235, 0.55), transparent);
+  transform: skewX(-20deg);
+  animation: cc-sheen 2.6s ease-in-out infinite;
+}
+@keyframes cc-sheen {
+  0% {
+    left: -60%;
+  }
+  55%,
+  100% {
+    left: 130%;
+  }
+}
+
+/* Cartes : léger relief au survol. */
+.lift {
+  transition:
+    transform 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -12px rgba(31, 111, 235, 0.35);
+}
+
+/* Zone de dépôt : bordure qui s'illumine pendant le glisser-déposer. */
+.dropzone[data-over='true'] {
+  border-color: var(--cc-primary-light);
+  background: color-mix(in srgb, var(--cc-primary) 10%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-shimmer {
+    animation: none;
+    color: #fff;
+    background: none;
+  }
+  .btn-sheen::after {
+    animation: none;
+    display: none;
+  }
+  .lift:hover {
+    transform: none;
   }
 }

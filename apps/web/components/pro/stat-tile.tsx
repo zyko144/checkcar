@@ -13,7 +13,7 @@ export function StatTile({
   href?: string;
 }) {
   const body = (
-    <Card className="h-full transition-colors hover:border-primary/50">
+    <Card className="lift h-full hover:border-primary/50">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}

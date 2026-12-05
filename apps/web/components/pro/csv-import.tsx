@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Download, Upload } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { importCases } from '@checkcar/api-client';
 import { caseTitle } from '@checkcar/domain';
 import { CSV_MAX_ROWS, CSV_TEMPLATE, parseCaseCsv, type CsvParseResult } from '@checkcar/schemas';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { Button } from '../ui/button';
+import { Dropzone } from '../ui/dropzone';
 import { Card } from '../ui/display';
 import { useToast } from '../ui/toast';
 
@@ -53,16 +54,13 @@ export function CsvImport({ orgId }: { orgId: string }) {
         >
           <Download className="size-4" aria-hidden /> Télécharger le modèle
         </a>
-        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md bg-action px-4 text-sm font-medium text-on-action hover:bg-action-hover">
-          <Upload className="size-4" aria-hidden /> Choisir un fichier CSV
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            className="sr-only"
-            onChange={(e) => onFile(e.target.files?.[0])}
-          />
-        </label>
       </div>
+      <Dropzone
+        title={file || 'Importer votre fichier CSV'}
+        hint="Glissez le fichier ici ou touchez pour le choisir."
+        accept=".csv,text/csv"
+        onFiles={(f) => onFile(f[0])}
+      />
       <p className="text-xs text-muted">
         Séparateur « ; » ou « , », {CSV_MAX_ROWS} lignes maximum. Les véhicules sont créés en
         brouillon ; rien n’est deviné ni complété automatiquement.

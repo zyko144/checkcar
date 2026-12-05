@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import {
+  ArrowRight,
   ClipboardCheck,
   FileQuestion,
+  Scale,
+  Share2,
   Heart,
   MessageCircleQuestion,
   ScanSearch,
@@ -24,11 +27,50 @@ export const metadata: Metadata = { title: 'Vue d’ensemble' };
 export default async function DashboardPage() {
   const [user, sb] = await Promise.all([getSessionUser(), getServerSupabase()]);
   const cases = sb ? await listCases(sb, { status: 'open' }).catch(() => []) : [];
-  // Les visites arrivent en phase 7 : pas de faux chiffre en attendant
   const stats = [
-    { label: 'Dossiers en cours', icon: ScanSearch, value: cases.length as number | null },
-    { label: 'Favoris', icon: Heart, value: cases.filter((c) => c.saved).length as number | null },
-    { label: 'Visites à venir', icon: ClipboardCheck, value: null },
+    { label: 'Dossiers en cours', icon: ScanSearch, value: cases.length, href: '/vehicles' },
+    {
+      label: 'Favoris',
+      icon: Heart,
+      value: cases.filter((c) => c.saved).length,
+      href: '/vehicles?fav=1',
+    },
+    {
+      label: 'Visites prévues',
+      icon: ClipboardCheck,
+      value: cases.filter((c) => c.tracking_status === 'visit_planned').length,
+      href: '/vehicles?track=visit_planned',
+    },
+  ];
+  const steps = [
+    {
+      n: 1,
+      icon: ScanSearch,
+      title: 'Ajoutez l’annonce',
+      text: 'Collez le lien ou des captures : les infos visibles sont lues pour vous.',
+      href: '/analyze',
+    },
+    {
+      n: 2,
+      icon: FileQuestion,
+      title: 'Analysez',
+      text: 'Cohérence, points de vigilance sourcés, questions à poser au vendeur.',
+      href: '/vehicles',
+    },
+    {
+      n: 3,
+      icon: ClipboardCheck,
+      title: 'Visitez',
+      text: 'Checklist pas à pas sur mobile, photos et notes sauvegardées.',
+      href: '/vehicles',
+    },
+    {
+      n: 4,
+      icon: Scale,
+      title: 'Comparez et partagez',
+      text: 'Comparez vos options, envoyez un rapport à un proche.',
+      href: '/compare',
+    },
   ];
   return (
     <>
@@ -38,30 +80,72 @@ export default async function DashboardPage() {
         actions={
           <>
             <LinkButton href="/analyze">+ Analyser une voiture</LinkButton>
-            <LinkButton href="/compare" variant="secondary">
-              Comparer des véhicules
+            <LinkButton href="/compare" variant="dark">
+              <Scale className="size-4" aria-hidden /> Comparer
             </LinkButton>
           </>
         }
       />
 
+      <Link
+        href="/analyze"
+        className="lift group mb-8 flex flex-col items-center gap-3 rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-surface to-surface px-6 py-10 text-center"
+      >
+        <span className="grid size-14 place-items-center rounded-full bg-primary/20 text-primary-light">
+          <ScanSearch className="size-7" aria-hidden />
+        </span>
+        <span className="text-shimmer text-xl font-semibold sm:text-2xl">
+          Analyser une nouvelle voiture
+        </span>
+        <span className="max-w-md text-sm text-muted">
+          Lien Leboncoin, La Centrale ou captures d’écran : on s’occupe de remplir le dossier.
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm font-medium text-primary-light">
+          Commencer{' '}
+          <ArrowRight
+            className="size-4 transition-transform group-hover:translate-x-1"
+            aria-hidden
+          />
+        </span>
+      </Link>
+
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((s) => (
-          <Card key={s.label} className="flex items-center gap-4">
-            <div className="rounded-lg bg-primary/15 p-3 text-primary">
-              <s.icon className="size-5" aria-hidden />
-            </div>
-            <div>
-              <p className="text-sm text-muted">{s.label}</p>
-              <p className="text-2xl font-semibold tabular-nums">
-                {s.value ?? <span aria-label="Disponible en phase 7">—</span>}
-              </p>
-            </div>
-          </Card>
+          <Link key={s.label} href={s.href} className="block rounded-lg focus-visible:outline-2">
+            <Card className="lift flex items-center gap-4">
+              <div className="rounded-lg bg-primary/15 p-3 text-primary">
+                <s.icon className="size-5" aria-hidden />
+              </div>
+              <div>
+                <p className="text-sm text-muted">{s.label}</p>
+                <p className="text-2xl font-semibold tabular-nums">{s.value}</p>
+              </div>
+            </Card>
+          </Link>
         ))}
       </div>
 
-      <h2 className="mb-3 mt-10 text-lg font-semibold">Vos derniers dossiers</h2>
+      <h2 className="mb-4 mt-12 text-lg font-semibold">Comment ça marche</h2>
+      <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {steps.map((st) => (
+          <li key={st.n}>
+            <Link href={st.href} className="block h-full rounded-lg focus-visible:outline-2">
+              <Card className="lift h-full space-y-2">
+                <span className="flex items-center gap-2">
+                  <span className="grid size-7 place-items-center rounded-full bg-action text-xs font-bold text-on-action">
+                    {st.n}
+                  </span>
+                  <st.icon className="size-5 text-primary-light" aria-hidden />
+                </span>
+                <p className="font-medium">{st.title}</p>
+                <p className="text-sm text-muted">{st.text}</p>
+              </Card>
+            </Link>
+          </li>
+        ))}
+      </ol>
+
+      <h2 className="mb-4 mt-12 text-lg font-semibold">Vos derniers dossiers</h2>
       <Table
         caption="Derniers dossiers"
         head={['Véhicule', 'Prix', 'Kilométrage', 'Complétude', 'Mis à jour']}
@@ -88,7 +172,10 @@ export default async function DashboardPage() {
         }
       />
 
-      <h2 className="mb-3 mt-10 text-lg font-semibold">Conseils pour votre prochain achat</h2>
+      <h2 className="mb-4 mt-12 flex items-center gap-2 text-lg font-semibold">
+        <Share2 className="size-5 text-primary-light" aria-hidden /> Conseils pour votre prochain
+        achat
+      </h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
           <FileQuestion className="mb-2 size-5 text-primary" aria-hidden />

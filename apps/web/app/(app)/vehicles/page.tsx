@@ -68,7 +68,7 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
         description="Vos dossiers, leur complétude et leur statut de suivi."
         actions={
           <>
-            <LinkButton href="/compare" variant="secondary">
+            <LinkButton href="/compare" variant="dark">
               Comparer
             </LinkButton>
             <LinkButton href="/analyze">+ Analyser une voiture</LinkButton>

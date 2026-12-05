@@ -47,7 +47,7 @@ export default async function ProHome() {
         actions={
           canOrg(active.role, 'case.create') && (
             <>
-              <LinkButton href="/pro/import" variant="secondary">
+              <LinkButton href="/pro/import" variant="dark">
                 <Upload className="size-4" aria-hidden /> Importer un CSV
               </LinkButton>
               <LinkButton href={`/analyze?org=${active.id}`}>+ Ajouter un véhicule</LinkButton>

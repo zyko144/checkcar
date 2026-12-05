@@ -71,7 +71,7 @@ export function CaseCard({ c }: { c: CaseListItem }) {
   const comp = caseCompleteness(c, c.photoCount);
   return (
     <Link href={`/vehicles/${c.id}`} className="block rounded-lg focus-visible:outline-2">
-      <Card className="h-full transition-colors hover:border-primary/50">
+      <Card className="lift h-full hover:border-primary/50">
         <div className="mb-3 flex items-start justify-between gap-2">
           <h3 className="font-semibold leading-snug">{caseTitle(c)}</h3>
           {c.saved && (

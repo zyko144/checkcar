@@ -67,7 +67,7 @@ export default async function FleetPage({ searchParams }: { searchParams: Promis
         actions={
           canOrg(active.role, 'case.create') && (
             <>
-              <LinkButton href="/pro/import" variant="secondary">
+              <LinkButton href="/pro/import" variant="dark">
                 <Upload className="size-4" aria-hidden /> Importer
               </LinkButton>
               <LinkButton href={`/analyze?org=${active.id}`}>+ Ajouter</LinkButton>

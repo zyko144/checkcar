@@ -19,6 +19,7 @@ import {
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { sanitizeImage } from '@/lib/images';
 import { Button } from '../ui/button';
+import { Dropzone } from '../ui/dropzone';
 import { Badge, Card, EmptyState } from '../ui/display';
 import { Input, Select } from '../ui/form';
 import { useToast } from '../ui/toast';
@@ -63,7 +64,6 @@ export function DocumentManager({
       setFile(null);
       setComment('');
       setDate('');
-      (e.target as HTMLFormElement).reset();
       router.refresh();
     } catch (err) {
       toast(errorMessage(err), 'danger');
@@ -153,13 +153,15 @@ export function DocumentManager({
           onSubmit={upload}
           className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2"
         >
-          <Input
-            label="Fichier (PDF, JPG, PNG, 10 Mo max)"
-            type="file"
-            accept="application/pdf,image/jpeg,image/png"
-            required
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
+          <div className="sm:col-span-2">
+            <Dropzone
+              title={file ? file.name : 'Importer un document'}
+              hint="Contrôle technique, facture, carnet, HistoVec partagé… PDF, JPG ou PNG, 10 Mo maximum."
+              accept="application/pdf,image/jpeg,image/png"
+              icon={FileText}
+              onFiles={(f) => setFile(f[0] ?? null)}
+            />
+          </div>
           <Select
             label="Catégorie"
             options={TYPE_OPTIONS}
@@ -179,7 +181,7 @@ export function DocumentManager({
             onChange={(e) => setComment(e.target.value)}
           />
           <div className="sm:col-span-2">
-            <Button type="submit" loading={busy} disabled={!file}>
+            <Button type="submit" variant="dark" loading={busy} disabled={!file}>
               <Upload className="size-4" aria-hidden /> Ajouter le document
             </Button>
           </div>

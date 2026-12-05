@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-type Variant = 'primary' | 'secondary' | 'tertiary' | 'danger';
+type Variant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'dark';
 type Size = 'sm' | 'md' | 'lg';
 
 const base =
@@ -12,10 +12,11 @@ const variants: Record<Variant, string> = {
   secondary: 'bg-surface text-text border border-border hover:border-primary/60',
   tertiary: 'text-primary-light hover:bg-surface',
   danger: 'bg-transparent text-danger border border-danger/50 hover:bg-danger/10',
+  dark: 'btn-sheen bg-black text-white border border-white/10 hover:border-primary/60 shadow-[0_8px_24px_-12px_rgba(31,111,235,0.6)]',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
+  md: 'h-11 px-5 text-sm',
   lg: 'h-12 px-6 text-base',
 };
 

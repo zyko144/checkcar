@@ -115,7 +115,7 @@ export function ShareManager({ caseId, links }: { caseId: string; links: ShareLi
           onChange={(e) => setLabel(e.target.value)}
         />
       </div>
-      <Button onClick={create} loading={busy} disabled={!sections.length}>
+      <Button variant="dark" onClick={create} loading={busy} disabled={!sections.length}>
         <Link2 className="size-4" aria-hidden /> Créer le lien
       </Button>
       {url && (
