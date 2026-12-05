@@ -4,6 +4,7 @@
 @theme inline {
   --color-bg: var(--cc-bg);
   --color-bg-elevated: var(--cc-bg-elevated);
+  --color-sidebar: var(--cc-sidebar);
   --color-surface: var(--cc-surface);
   --color-surface-hover: var(--cc-surface-hover);
   --color-border: var(--cc-border);

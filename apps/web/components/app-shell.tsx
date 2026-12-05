@@ -115,7 +115,7 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
-      <aside className="hidden border-r border-border bg-bg-elevated p-4 lg:flex lg:flex-col lg:gap-6">
+      <aside className="hidden border-r border-border bg-sidebar p-4 lg:flex lg:flex-col lg:gap-6">
         <Link href="/" className="px-2 pt-1">
           <Logo />
           {badge && (
@@ -133,7 +133,7 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
           aria-label="Menu"
         >
           <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
-          <aside className="animate-in absolute inset-y-0 left-0 flex w-72 flex-col gap-6 border-r border-border bg-bg-elevated p-4">
+          <aside className="animate-in absolute inset-y-0 left-0 flex w-72 flex-col gap-6 border-r border-border bg-sidebar p-4">
             <div className="flex items-center justify-between">
               <Logo />
               <button

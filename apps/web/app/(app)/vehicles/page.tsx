@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Car, Search } from 'lucide-react';
 import { listCases, type CaseScope, type ListCasesOptions } from '@checkcar/api-client';
 import { TRACKING_STATUS, TRACKING_STATUS_LABEL, type TrackingStatus } from '@checkcar/domain';
-import { CaseCard } from '@/components/cases/bits';
+import { CaseGrid } from '@/components/cases/case-grid';
 import { LinkButton } from '@/components/ui/button';
 import { EmptyState, PageHeader } from '@/components/ui/display';
 import { getServerSupabase } from '@/lib/supabase/server';
@@ -163,11 +163,12 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {cases.map((c) => (
-            <CaseCard key={c.id} c={c} />
-          ))}
-        </div>
+        <>
+          <CaseGrid cases={cases} />
+          <p className="mt-4 text-center text-xs text-muted">
+            Astuce : clic droit sur un dossier pour l’ouvrir ou le supprimer.
+          </p>
+        </>
       )}
     </>
   );

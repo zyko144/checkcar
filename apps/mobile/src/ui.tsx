@@ -105,11 +105,13 @@ export function Card({
   children,
   style,
   onPress,
+  onLongPress,
   label,
 }: {
   children: React.ReactNode;
   style?: ViewStyle;
   onPress?: () => void;
+  onLongPress?: () => void;
   label?: string;
 }) {
   if (!onPress) return <View style={[s.card, style]}>{children}</View>;
@@ -118,6 +120,7 @@ export function Card({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
+      onLongPress={onLongPress}
       style={({ pressed }) => [s.card, style, pressed && { borderColor: colors.primary }]}
     >
       {children}
