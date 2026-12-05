@@ -1,0 +1,119 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Car, Search } from 'lucide-react';
+import { listCases, type CaseScope } from '@checkcar/api-client';
+import { CaseCard } from '@/components/cases/bits';
+import { LinkButton } from '@/components/ui/button';
+import { EmptyState, PageHeader } from '@/components/ui/display';
+import { getServerSupabase } from '@/lib/supabase/server';
+import { cn } from '@/lib/cn';
+
+export const metadata: Metadata = { title: 'Mes véhicules' };
+
+type SP = { q?: string; fav?: string; scope?: string; archived?: string };
+
+export default async function VehiclesPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const sp = await searchParams;
+  const sb = await getServerSupabase();
+  const scope: CaseScope = sp.scope === 'personal' ? { kind: 'personal' } : { kind: 'all' };
+  let error = false;
+  const cases = sb
+    ? await listCases(sb, {
+        scope,
+        search: sp.q,
+        favoritesOnly: sp.fav === '1',
+        status: sp.archived === '1' ? 'archived' : 'open',
+      }).catch(() => ((error = true), []))
+    : [];
+  const filtered = !!(sp.q || sp.fav || sp.archived);
+  const link = (patch: Partial<SP>) => {
+    const p = new URLSearchParams(
+      Object.entries({ ...sp, ...patch }).filter(([, v]) => v) as [string, string][],
+    );
+    return `/vehicles${p.size ? `?${p}` : ''}`;
+  };
+  const chip = (active: boolean) =>
+    cn(
+      'rounded-full border px-3 py-1.5 text-sm',
+      active
+        ? 'border-primary bg-primary/15 text-text'
+        : 'border-border text-muted hover:text-text',
+    );
+
+  return (
+    <>
+      <PageHeader
+        title="Mes véhicules"
+        description="Vos dossiers, leur complétude et leur statut de suivi."
+        actions={<LinkButton href="/analyze">+ Analyser une voiture</LinkButton>}
+      />
+
+      <form className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center" action="/vehicles">
+        <label className="relative flex-1">
+          <span className="sr-only">Rechercher un véhicule</span>
+          <Search
+            className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
+          <input
+            name="q"
+            defaultValue={sp.q}
+            placeholder="Marque, modèle, version…"
+            className="h-10 w-full rounded-full border border-border bg-surface pl-9 pr-4 text-sm focus:border-primary focus:outline-none"
+          />
+          {sp.fav && <input type="hidden" name="fav" value={sp.fav} />}
+        </label>
+        <nav aria-label="Filtres" className="flex flex-wrap gap-2">
+          <Link
+            href={link({ fav: undefined, archived: undefined })}
+            className={chip(!sp.fav && !sp.archived)}
+          >
+            En cours
+          </Link>
+          <Link href={link({ fav: '1', archived: undefined })} className={chip(sp.fav === '1')}>
+            Favoris
+          </Link>
+          <Link
+            href={link({ archived: '1', fav: undefined })}
+            className={chip(sp.archived === '1')}
+          >
+            Archivés
+          </Link>
+        </nav>
+      </form>
+
+      {error ? (
+        <EmptyState
+          icon={Car}
+          title="Impossible de charger vos dossiers"
+          description="Vérifiez votre connexion puis rechargez la page."
+        />
+      ) : cases.length === 0 ? (
+        <EmptyState
+          icon={Car}
+          title={filtered ? 'Aucun dossier ne correspond' : 'Aucun véhicule pour l’instant'}
+          description={
+            filtered
+              ? 'Modifiez la recherche ou les filtres.'
+              : 'Ajoutez une annonce pour créer votre premier dossier.'
+          }
+          action={
+            filtered ? (
+              <LinkButton href="/vehicles" variant="secondary">
+                Réinitialiser
+              </LinkButton>
+            ) : (
+              <LinkButton href="/analyze">Analyser une voiture</LinkButton>
+            )
+          }
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {cases.map((c) => (
+            <CaseCard key={c.id} c={c} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

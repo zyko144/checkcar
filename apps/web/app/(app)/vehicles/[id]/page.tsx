@@ -1,0 +1,84 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { getCase, signedPhotoUrls } from '@checkcar/api-client';
+import { canOrg, caseTitle, formatKm, formatPrice } from '@checkcar/domain';
+import { CaseEditor } from '@/components/cases/case-editor';
+import { PhotoManager } from '@/components/cases/photo-manager';
+import { Badge } from '@/components/ui/display';
+import { getOrgContext, getServerSupabase, getSessionUser } from '@/lib/supabase/server';
+
+export const metadata: Metadata = { title: 'Dossier véhicule' };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+  const [sb, user] = await Promise.all([getServerSupabase(), getSessionUser()]);
+  if (!sb || !user) notFound();
+  const detail = await getCase(sb, id);
+  if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
+  const c = detail.case;
+  const [urls, ctx] = await Promise.all([
+    signedPhotoUrls(
+      sb,
+      detail.photos.map((p) => p.storage_path),
+    ),
+    getOrgContext(user.id),
+  ]);
+  const role = c.organization_id
+    ? ctx.orgs.find((o) => o.id === c.organization_id)?.role
+    : undefined;
+  const canDelete = c.owner_id === user.id || (!!role && canOrg(role, 'case.delete'));
+
+  return (
+    <>
+      <Link
+        href="/vehicles"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-text"
+      >
+        <ArrowLeft className="size-4" aria-hidden /> Mes véhicules
+      </Link>
+      <div className="mb-8 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{caseTitle(c)}</h1>
+          {c.status === 'draft' && <Badge tone="neutral">Brouillon</Badge>}
+          {role && (
+            <Badge tone="info">{ctx.orgs.find((o) => o.id === c.organization_id)?.name}</Badge>
+          )}
+        </div>
+        <p className="text-muted">
+          <span className="text-lg font-semibold text-text tabular-nums">
+            {formatPrice(c.price_eur)}
+          </span>{' '}
+          · {formatKm(c.mileage_km)} · ajouté le{' '}
+          {new Date(c.created_at).toLocaleDateString('fr-FR')}
+          {c.source_url && (
+            <>
+              {' · '}
+              <a
+                href={c.source_url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="inline-flex items-center gap-1 text-primary-light hover:underline"
+              >
+                Voir l’annonce <ExternalLink className="size-3.5" aria-hidden />
+              </a>
+            </>
+          )}
+        </p>
+        <p className="text-xs text-muted">
+          Les informations ci-dessous sont à confirmer avant toute décision. CheckCar n’est pas une
+          expertise mécanique.
+        </p>
+      </div>
+
+      <div className="space-y-6">
+        <CaseEditor detail={detail} canDelete={canDelete} />
+        <PhotoManager caseId={c.id} photos={detail.photos} urls={urls} canWrite={detail.canWrite} />
+      </div>
+    </>
+  );
+}

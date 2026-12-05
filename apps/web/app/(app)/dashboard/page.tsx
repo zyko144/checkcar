@@ -8,18 +8,28 @@ import {
 } from 'lucide-react';
 import { LinkButton } from '@/components/ui/button';
 import { Card, EmptyState, PageHeader, Table } from '@/components/ui/display';
-import { getSessionUser } from '@/lib/supabase/server';
+import {
+  caseCompleteness,
+  caseTitle,
+  COMPLETENESS_LABEL,
+  formatKm,
+  formatPrice,
+} from '@checkcar/domain';
+import { listCases } from '@checkcar/api-client';
+import Link from 'next/link';
+import { getServerSupabase, getSessionUser } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Vue d’ensemble' };
 
-const stats = [
-  { label: 'Analyses', icon: ScanSearch },
-  { label: 'Favoris', icon: Heart },
-  { label: 'Visites à venir', icon: ClipboardCheck },
-];
-
 export default async function DashboardPage() {
-  const user = await getSessionUser();
+  const [user, sb] = await Promise.all([getSessionUser(), getServerSupabase()]);
+  const cases = sb ? await listCases(sb, { status: 'open' }).catch(() => []) : [];
+  // Les visites arrivent en phase 7 : pas de faux chiffre en attendant
+  const stats = [
+    { label: 'Dossiers en cours', icon: ScanSearch, value: cases.length as number | null },
+    { label: 'Favoris', icon: Heart, value: cases.filter((c) => c.saved).length as number | null },
+    { label: 'Visites à venir', icon: ClipboardCheck, value: null },
+  ];
   return (
     <>
       <PageHeader
@@ -43,24 +53,35 @@ export default async function DashboardPage() {
             </div>
             <div>
               <p className="text-sm text-muted">{s.label}</p>
-              {/* Aucune donnée tant que les dossiers ne sont pas branchés (phase 4) : pas de faux chiffres. */}
-              <p className="text-2xl font-semibold tabular-nums" aria-label="Aucune donnée">
-                —
+              <p className="text-2xl font-semibold tabular-nums">
+                {s.value ?? <span aria-label="Disponible en phase 7">—</span>}
               </p>
             </div>
           </Card>
         ))}
       </div>
 
-      <h2 className="mb-3 mt-10 text-lg font-semibold">Vos dernières analyses</h2>
+      <h2 className="mb-3 mt-10 text-lg font-semibold">Vos derniers dossiers</h2>
       <Table
-        caption="Dernières analyses"
-        head={['Véhicule', 'Prix', 'Date', 'Complétude', '']}
-        rows={[]}
+        caption="Derniers dossiers"
+        head={['Véhicule', 'Prix', 'Kilométrage', 'Complétude', 'Mis à jour']}
+        rows={cases.slice(0, 5).map((c) => [
+          <Link
+            key="t"
+            href={`/vehicles/${c.id}`}
+            className="font-medium text-primary-light hover:underline"
+          >
+            {caseTitle(c)}
+          </Link>,
+          formatPrice(c.price_eur),
+          formatKm(c.mileage_km),
+          `${COMPLETENESS_LABEL[caseCompleteness(c, c.photoCount).level]} (${caseCompleteness(c, c.photoCount).percent} %)`,
+          new Date(c.updated_at).toLocaleDateString('fr-FR'),
+        ])}
         empty={
           <EmptyState
             icon={ScanSearch}
-            title="Aucune analyse pour l’instant"
+            title="Aucun dossier pour l’instant"
             description="Collez le lien d’une annonce ou saisissez les informations d’un véhicule."
             action={<LinkButton href="/analyze">Analyser une voiture</LinkButton>}
           />
