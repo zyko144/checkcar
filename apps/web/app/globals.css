@@ -136,6 +136,22 @@
   }
 }
 
+/* Mot important : blanc avec une lueur bleue qui respire doucement. */
+.text-glow {
+  color: #fff;
+  text-shadow:
+    0 0 10px rgb(47 128 255 / 0.75),
+    0 0 2px rgb(103 166 255 / 0.9);
+  animation: cc-glow 2.4s ease-in-out infinite;
+}
+@keyframes cc-glow {
+  50% {
+    text-shadow:
+      0 0 16px rgb(47 128 255 / 0.95),
+      0 0 3px rgb(127 178 255 / 1);
+  }
+}
+
 /* ─── Effets modernes (désactivés si « réduire les animations ») ───────────────── */
 
 /* Texte blanc traversé par un reflet bleu fluide : passage d'environ 0,8 s, puis pause (cycle 2 s). */
@@ -313,5 +329,19 @@
   .ambient::before,
   .ambient::after {
     animation: none;
+  }
+}
+
+/* ─── Téléphone ────────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  /* 16 px minimum : évite le zoom automatique d'iOS au focus d'un champ */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  /* Pas de débordement horizontal accidentel (longues URL, mots longs) */
+  main {
+    overflow-wrap: break-word;
   }
 }
