@@ -10,7 +10,13 @@ import { CaseCard } from './bits';
 import { useToast } from '../ui/toast';
 
 /** Grille de dossiers avec menu contextuel (clic droit, ou touche Menu au clavier) : ouvrir, supprimer. */
-export function CaseGrid({ cases }: { cases: CaseListItem[] }) {
+export function CaseGrid({
+  cases,
+  covers = {},
+}: {
+  cases: CaseListItem[];
+  covers?: Record<string, string>;
+}) {
   const router = useRouter();
   const toast = useToast();
   const [menu, setMenu] = useState<{ x: number; y: number; c: CaseListItem } | null>(null);
@@ -65,7 +71,7 @@ export function CaseGrid({ cases }: { cases: CaseListItem[] }) {
                 setMenu({ x: e.clientX || r.left + 24, y: e.clientY || r.top + 24, c });
               }}
             >
-              <CaseCard c={c} />
+              <CaseCard c={c} cover={covers[c.id]} />
             </div>
           ))}
       </div>

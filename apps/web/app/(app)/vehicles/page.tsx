@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Dropdown } from '@/components/ui/dropdown';
 import Link from 'next/link';
 import { Car, Search } from 'lucide-react';
-import { listCases, type CaseScope, type ListCasesOptions } from '@checkcar/api-client';
+import { caseCovers, listCases, type CaseScope, type ListCasesOptions } from '@checkcar/api-client';
 import { TRACKING_STATUS, TRACKING_STATUS_LABEL, type TrackingStatus } from '@checkcar/domain';
 import { CaseGrid } from '@/components/cases/case-grid';
 import { LinkButton } from '@/components/ui/button';
@@ -47,6 +47,13 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
           : undefined,
       }).catch(() => ((error = true), []))
     : [];
+  const covers =
+    sb && cases.length
+      ? await caseCovers(
+          sb,
+          cases.map((c) => c.id),
+        )
+      : {};
   const filtered = !!(sp.q || sp.fav || sp.archived || sp.track);
   const link = (patch: Partial<SP>) => {
     const p = new URLSearchParams(
@@ -164,7 +171,7 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
         />
       ) : (
         <>
-          <CaseGrid cases={cases} />
+          <CaseGrid cases={cases} covers={covers} />
           <p className="mt-4 text-center text-xs text-muted">
             Astuce : clic droit sur un dossier pour l’ouvrir ou le supprimer.
           </p>

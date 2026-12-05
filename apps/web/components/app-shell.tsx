@@ -49,6 +49,9 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // lien cliqué, tant que la page affichée n'a pas encore changé
+  const [pending, setPending] = useState<{ to: string; from: string } | null>(null);
+  const clicked = pending && pending.from === pathname ? pending.to : null;
   const href = (s: Section) => (s.slug ? `${base}/${s.slug}`.replace('//', '/') : base || '/');
 
   function switchOrg(id: string) {
@@ -77,17 +80,21 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
       )}
       {sections.map((s) => {
         const h = href(s);
-        const active = pathname === h;
+        // surbrillance immédiate au clic, sans attendre la fin du chargement de la page
+        const active = (clicked ?? pathname) === h;
         return (
           <Link
-            key={h}
+            key={active ? `${h}-on` : h}
             href={h}
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              setPending({ to: h, from: pathname });
+              setOpen(false);
+            }}
             aria-current={active ? 'page' : undefined}
             className={cn(
               'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
               active
-                ? 'bg-primary/15 text-text shadow-[inset_2px_0_0_var(--cc-primary)]'
+                ? 'tab-sheen bg-black text-white shadow-[inset_2px_0_0_var(--cc-primary),0_0_0_1px_rgba(255,255,255,0.06)]'
                 : 'text-muted hover:bg-surface hover:text-text',
             )}
           >

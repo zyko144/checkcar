@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ClipboardCheck, FileText, Info, Share2, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -15,9 +15,11 @@ export const CASE_SECTIONS = [
 /** Menu collant qui suit la section affichée. */
 export function SectionNav() {
   const [active, setActive] = useState<string>('analyse');
+  const lock = useRef(0);
   useEffect(() => {
     const obs = new IntersectionObserver(
       (entries) => {
+        if (Date.now() < lock.current) return; // défilement lancé par un clic : on garde l'onglet choisi
         const top = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];

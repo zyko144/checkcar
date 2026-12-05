@@ -238,3 +238,33 @@
     animation: none;
   }
 }
+
+/* Onglet actif : fond noir et reflet bleu qui passe tout de suite au clic (une fois, rapide). */
+.tab-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tab-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -2px auto -2px -60%;
+  width: 55%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(31, 111, 235, 0.75), transparent);
+  transform: skewX(-20deg);
+  animation: cc-sheen-fast 0.55s ease-out both;
+}
+@keyframes cc-sheen-fast {
+  from {
+    left: -60%;
+  }
+  to {
+    left: 130%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-sheen::after {
+    display: none;
+  }
+}

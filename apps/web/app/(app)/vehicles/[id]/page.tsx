@@ -31,6 +31,8 @@ import { ShareManager } from '@/components/share/share-manager';
 import { FavoriteNote } from '@/components/cases/favorite-note';
 import { SimilarListings } from '@/components/cases/similar-listings';
 import { PhotoInspectionPanel } from '@/components/analysis/photo-inspection';
+import { NegotiationPlanCard } from '@/components/analysis/negotiation-plan';
+import { listCases } from '@checkcar/api-client';
 import { DocumentManager } from '@/components/documents/document-manager';
 import { VisitRunner } from '@/components/visit/visit-runner';
 import { AnalysisPanel } from '@/components/analysis/analysis-panel';
@@ -140,6 +142,19 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   ]);
   if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
   const c = detail.case;
+  // Vos autres dossiers du même modèle avec un prix : annonces comparables pour le plan de négociation
+  const peers =
+    c.make && c.model
+      ? (await listCases(sb, { search: `${c.make} ${c.model}`, limit: 30 }).catch(() => []))
+          .filter(
+            (x) =>
+              x.id !== c.id &&
+              x.price_eur != null &&
+              x.make?.toLowerCase() === c.make!.toLowerCase() &&
+              x.model?.toLowerCase() === c.model!.toLowerCase(),
+          )
+          .map((x) => ({ id: x.id, title: caseTitle(x), price: x.price_eur! }))
+      : [];
   const urls = await signedPhotoUrls(sb, [
     ...detail.photos.map((p) => p.storage_path),
     ...(visit?.visit_items.flatMap((i) => (i.photo_path ? [i.photo_path] : [])) ?? []),
@@ -238,6 +253,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           {detail.canWrite && (
             <PhotoInspectionPanel caseId={c.id} photos={detail.photos} urls={urls} />
           )}
+          <NegotiationPlanCard caseId={c.id} asking={c.price_eur ?? null} peers={peers} />
           <WatchPoints items={watch} engineKnown={!!c.engine} />
           <SimilarListings values={c} />
         </Group>
