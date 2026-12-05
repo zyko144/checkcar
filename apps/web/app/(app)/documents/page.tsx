@@ -21,7 +21,7 @@ export default async function DocumentsPage() {
     <>
       <PageHeader
         title="Documents"
-        description="Tous les documents ajoutés à vos dossiers. Ils sont privés et ne sont jamais présentés comme vérifiés par CheckCar."
+        description="Tous les documents ajoutés à vos dossiers. Ils sont privés et ne sont jamais présentés comme vérifiés par Veyro."
       />
       <div className="space-y-8">
         <Card className="space-y-2">

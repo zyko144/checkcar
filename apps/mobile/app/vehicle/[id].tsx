@@ -172,7 +172,7 @@ export default function VehicleScreen() {
           {c.organization_id ? ' · Dossier pro' : ''}
         </Muted>
         <Muted style={{ fontSize: fontSize.xs }}>
-          À confirmer avant toute décision. CheckCar n’est pas une expertise mécanique.
+          À confirmer avant toute décision. Veyro n’est pas une expertise mécanique.
         </Muted>
       </View>
 

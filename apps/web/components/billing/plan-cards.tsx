@@ -5,6 +5,7 @@ import { formatPlanPrice } from '@checkcar/domain';
 import { cn } from '@/lib/cn';
 import { buttonClass } from '../ui/button';
 import { PlanButton } from './plan-button';
+import { paymentsEnabled } from '@/lib/beta';
 
 /** Cartes d'offres, alimentées par la table `plans` (aucun prix en dur). */
 export function PlanCards({
@@ -67,6 +68,12 @@ export function PlanCards({
               >
                 {loggedIn ? 'Inclus' : 'Commencer gratuitement'}
               </Link>
+            ) : !paymentsEnabled() ? (
+              <span
+                className={buttonClass('secondary', 'md', 'pointer-events-none w-full opacity-70')}
+              >
+                Bientôt — gratuit pendant la bêta
+              </span>
             ) : loggedIn ? (
               <PlanButton
                 planId={p.id}

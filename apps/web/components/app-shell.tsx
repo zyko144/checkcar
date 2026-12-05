@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Bell, Building2, CircleHelp, LogOut, Menu, Settings, X } from 'lucide-react';
 import { ORG_ROLE_LABEL, type OrgRole } from '@checkcar/domain';
 import { Logo } from './logo';
+import { paymentsEnabled } from '@/lib/beta';
 import { cn } from '@/lib/cn';
 import { APP_SECTIONS, PRO_SECTIONS, type Section } from '@/lib/nav';
 import { ACTIVE_ORG_COOKIE } from '@/lib/supabase/config';
@@ -171,6 +172,11 @@ export function AppShell({
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Ouvrir le menu">
             <Menu className="size-5" />
           </button>
+          {!paymentsEnabled() && (
+            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary-light">
+              Bêta gratuite
+            </span>
+          )}
           <input
             type="search"
             placeholder="Rechercher…"
@@ -178,6 +184,12 @@ export function AppShell({
             className="h-9 w-full max-w-sm rounded-full border border-border bg-surface px-4 text-sm placeholder:text-muted focus:border-primary focus:outline-none"
           />
           <div className="ml-auto flex items-center gap-1">
+            <Link
+              href="/support?avis=1"
+              className="hidden rounded-md px-2.5 py-1.5 text-sm text-muted hover:bg-surface hover:text-text sm:inline"
+            >
+              Donner mon avis
+            </Link>
             <Link
               href="/support"
               aria-label="Aide et support"

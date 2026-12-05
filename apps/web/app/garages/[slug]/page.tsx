@@ -45,7 +45,7 @@ export default async function GaragePage({ params }: { params: Promise<{ slug: s
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent" />
           <div className="absolute bottom-4 left-5 right-5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-success/20 px-3 py-1 text-xs font-semibold text-success">
-              <BadgeCheck className="size-4" aria-hidden /> Professionnel vérifié par CheckCar
+              <BadgeCheck className="size-4" aria-hidden /> Professionnel vérifié par Veyro
             </span>
             <h1 className="mt-2 text-3xl font-bold text-white">{g.name}</h1>
           </div>

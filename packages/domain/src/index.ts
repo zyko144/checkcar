@@ -1,6 +1,6 @@
-/** Modèles métier partagés CheckCar (enums, libellés FR, règles pures). */
+/** Modèles métier partagés Veyro (enums, libellés FR, règles pures). */
 
-export const APP_NAME = 'CheckCar';
+export const APP_NAME = 'Veyro';
 
 /** Provenance d'une donnée (ADR-0008). `unknown` = jamais converti en indicateur positif. */
 export const PROVENANCE = [
@@ -206,6 +206,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   not_pending: 'Cette demande a déjà été traitée.',
   org_not_verified:
     'Les offres Pro sont réservées aux entreprises vérifiées. Faites vérifier votre entreprise d’abord.',
+  payments_disabled:
+    'Les abonnements ne sont pas encore ouverts : Veyro est gratuit pendant la bêta.',
   account_suspended: 'Votre compte est suspendu. Contactez le support.',
   cannot_target_self: 'Action impossible sur votre propre compte.',
   last_admin: 'Impossible de retirer le dernier administrateur.',

@@ -103,7 +103,7 @@ export function VerificationForm({
             {org.verification_status === 'verified' &&
               'Votre fiche publique est visible et les offres Pro sont accessibles.'}
             {org.verification_status === 'pending' &&
-              'L’équipe CheckCar examine vos justificatifs. Vous serez prévenu dès la décision.'}
+              'L’équipe Veyro examine vos justificatifs. Vous serez prévenu dès la décision.'}
             {org.verification_status === 'unverified' &&
               'Renseignez votre entreprise et ajoutez un Kbis pour obtenir le badge « Professionnel vérifié ».'}
             {org.verification_status === 'rejected' &&
@@ -249,8 +249,7 @@ export function VerificationForm({
           <FileText className="size-5 text-primary-light" aria-hidden /> Justificatifs
         </h2>
         <p className="text-sm text-muted">
-          Privés : visibles uniquement par les administrateurs de l’organisation et l’équipe
-          CheckCar.
+          Privés : visibles uniquement par les administrateurs de l’organisation et l’équipe Veyro.
         </p>
         {docs.length > 0 && (
           <ul className="divide-y divide-white/5 text-sm">

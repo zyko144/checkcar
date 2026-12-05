@@ -99,7 +99,7 @@ export function DocumentManager({
         <h2 className="text-lg font-semibold">Documents</h2>
         <p className="text-sm text-muted">
           Contrôle technique, factures, carnet, HistoVec partagé par le vendeur… Stockés en privé.
-          Un document ajouté n’est pas vérifié par CheckCar.
+          Un document ajouté n’est pas vérifié par Veyro.
         </p>
       </div>
       {documents.length === 0 ? (

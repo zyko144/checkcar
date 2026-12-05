@@ -51,13 +51,13 @@ export function renderEmail(
         : siteUrl();
   const content: Record<Template, [string, string, string]> = {
     welcome: [
-      'Bienvenue sur CheckCar',
+      'Bienvenue sur Veyro',
       'Votre compte est prêt. Collez le lien d’une annonce pour créer votre premier dossier.',
       'Analyser une voiture',
     ],
     invitation: [
-      'Invitation à rejoindre une équipe CheckCar',
-      `Vous êtes invité à rejoindre ${esc(String(payload.org ?? 'une organisation'))} sur CheckCar.`,
+      'Invitation à rejoindre une équipe Veyro',
+      `Vous êtes invité à rejoindre ${esc(String(payload.org ?? 'une organisation'))} sur Veyro.`,
       'Accepter l’invitation',
     ],
     report_ready: [
@@ -73,7 +73,7 @@ export function renderEmail(
     security: [
       'Information de sécurité sur votre compte',
       esc(String(payload.title ?? 'Une modification a été apportée à votre compte.')),
-      'Ouvrir CheckCar',
+      'Ouvrir Veyro',
     ],
     verification_decision: [
       payload.decision === 'verified'
@@ -85,12 +85,12 @@ export function renderEmail(
       'Voir le détail',
     ],
     inactivity_warning: [
-      'Votre compte CheckCar sera supprimé',
+      'Votre compte Veyro sera supprimé',
       `Vous ne vous êtes pas connecté depuis plus de 3 ans. Sans connexion avant le ${esc(String(payload.delete_on ?? ''))}, votre compte, vos dossiers et vos documents seront supprimés définitivement. Une simple connexion suffit pour le conserver.`,
       'Me connecter',
     ],
     ticket_reply: [
-      'Réponse du support CheckCar',
+      'Réponse du support Veyro',
       `Nouvelle réponse sur : ${esc(String(payload.title ?? 'votre demande'))}.`,
       'Lire la réponse',
     ],
@@ -98,11 +98,11 @@ export function renderEmail(
   const [subject, text, cta] = content[t];
   const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#000;font-family:system-ui,sans-serif;color:#F4F7FB">
 <div style="max-width:520px;margin:0 auto;padding:32px 24px">
-<p style="font-weight:700;font-size:18px;margin:0 0 24px">CheckCar</p>
+<p style="font-weight:700;font-size:18px;margin:0 0 24px">Veyro</p>
 <h1 style="font-size:22px;margin:0 0 12px">${esc(subject)}</h1>
 <p style="color:#9AA8BA;line-height:1.6;margin:0 0 24px">${text}</p>
 <a href="${esc(link)}" style="display:inline-block;background:#1F6FEB;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600">${esc(cta)}</a>
-${unsubscribeUrl ? `<p style="color:#9AA8BA;font-size:12px;margin-top:32px">Vous recevez cet e-mail car vous avez un compte CheckCar. <a href="${esc(unsubscribeUrl)}" style="color:#67A6FF">Ne plus recevoir ces e-mails</a>.</p>` : ''}
+${unsubscribeUrl ? `<p style="color:#9AA8BA;font-size:12px;margin-top:32px">Vous recevez cet e-mail car vous avez un compte Veyro. <a href="${esc(unsubscribeUrl)}" style="color:#67A6FF">Ne plus recevoir ces e-mails</a>.</p>` : ''}
 </div></body></html>`;
   return { subject, html, text: `${subject}\n\n${text.replace(/<[^>]+>/g, '')}\n\n${link}` };
 }
@@ -117,7 +117,7 @@ async function send(to: string, mail: { subject: string; html: string; text: str
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.EMAIL_FROM || 'CheckCar <onboarding@resend.dev>',
+      from: process.env.EMAIL_FROM || 'Veyro <onboarding@resend.dev>',
       to,
       subject: mail.subject,
       html: mail.html,

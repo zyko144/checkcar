@@ -1,4 +1,6 @@
-# CheckCar — préparation au lancement (phase 12)
+# Veyro (ex-CheckCar) — préparation au lancement (phase 12)
+
+> Mise à jour 2026-12-05 : bêta gratuite éditée par un particulier, paiements coupés (ADR-0019). Les blocages « paiement », « médiateur » et « CGV » ne concernent que l'ouverture des abonnements.
 
 Audit du 2026-12-05, branche `claude/p12-release`. Légende : **PASS** vérifié avec preuve · **FAIL** défaut ouvert · **BLOCKED** dépend d'une action manuelle ou d'un service non configuré.
 

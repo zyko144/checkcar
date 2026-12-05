@@ -76,10 +76,17 @@ export function KnowledgeBody({ k }: { k: KnowledgeItem }) {
   );
   return (
     <div className="space-y-6">
+      {k.ai_generated && (
+        <p className="text-xs text-muted">
+          Fiche rédigée avec l’aide de l’IA à partir des sources citées, puis relue avant
+          publication.
+        </p>
+      )}
       <p className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-        Point de vigilance documenté pour certaines versions : ce n’est pas un diagnostic du
-        véhicule. En cas de doute, faites inspecter la voiture par un professionnel.
+        {k.knowledge_item_scopes?.length
+          ? 'Point de vigilance documenté pour certaines versions : ce n’est pas un diagnostic du véhicule. En cas de doute, faites inspecter la voiture par un professionnel.'
+          : 'Information générale, avec ses sources : ce n’est ni un conseil juridique personnalisé ni un diagnostic du véhicule.'}
       </p>
       {k.summary && <Section title="En résumé">{text(k.summary)}</Section>}
       {k.symptoms && <Section title="Symptômes possibles">{text(k.symptoms)}</Section>}

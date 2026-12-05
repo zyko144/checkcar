@@ -45,7 +45,7 @@ export default function ShareScreen() {
       const l = await createShareLink(supabase, id, sections, Number(days));
       load();
       await Share.share({
-        message: `Rapport CheckCar (valable ${DUR_LABEL[days]}) : ${WEB_URL}/s/${l.token}`,
+        message: `Rapport Veyro (valable ${DUR_LABEL[days]}) : ${WEB_URL}/s/${l.token}`,
       });
     } catch (e) {
       setError(friendlyError(e));

@@ -20,7 +20,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
   if (!d) notFound();
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <Link href="/" aria-label="Accueil CheckCar">
+      <Link href="/" aria-label="Accueil Veyro">
         <Logo />
       </Link>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">{d.title}</h1>

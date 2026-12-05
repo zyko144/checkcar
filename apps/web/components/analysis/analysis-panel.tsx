@@ -290,8 +290,8 @@ export function AnalysisPanel({
             <p className="mt-3 text-xs text-muted">
               Moteur {report.engine_version}
               {ai ? ' · rédaction assistée par IA' : ''} · généré le{' '}
-              {new Date(report.generated_at).toLocaleString('fr-FR')}. CheckCar ne certifie pas
-              l’état mécanique.
+              {new Date(report.generated_at).toLocaleString('fr-FR')}. Veyro ne certifie pas l’état
+              mécanique.
             </p>
           </details>
         </>

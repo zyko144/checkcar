@@ -233,7 +233,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           />
         </div>
         <p className="text-xs text-muted">
-          Les informations ci-dessous sont à confirmer avant toute décision. CheckCar n’est pas une
+          Les informations ci-dessous sont à confirmer avant toute décision. Veyro n’est pas une
           expertise mécanique.
         </p>
       </div>

@@ -183,11 +183,13 @@ function extractor(s: Spec): VisionExtractor {
  * Fournisseurs configurés, dans l'ordre d'essai.
  * AI_PROVIDER = none (désactivé) | gemini | groq | openai | liste « gemini,groq » ; absent = tous les fournisseurs ayant une clé.
  */
+/** Ordre des fournisseurs : Groq d'abord, puis Gemini, puis OpenAI (surchargeable par AI_PROVIDER). Un fournisseur sans clé est ignoré. */
+export const providerOrder = (env: NodeJS.ProcessEnv) =>
+  (env.AI_PROVIDER || 'groq,gemini,openai').split(',').map((p) => p.trim().toLowerCase());
+
 export function getVisionExtractors(env: NodeJS.ProcessEnv = process.env): VisionExtractor[] {
   const all = specs(env);
-  const wanted = (env.AI_PROVIDER || 'gemini,groq,openai')
-    .split(',')
-    .map((p) => p.trim().toLowerCase());
+  const wanted = providerOrder(env);
   if (wanted.includes('none')) return [];
   return wanted.flatMap((p) => all[p] ?? []).map(extractor);
 }
@@ -201,9 +203,7 @@ export type TextProvider = {
 /** Mêmes fournisseurs et même ordre que la lecture de captures, pour des réponses JSON texte (analyse). */
 export function getTextProviders(env: NodeJS.ProcessEnv = process.env): TextProvider[] {
   const all = specs(env);
-  const wanted = (env.AI_PROVIDER || 'gemini,groq,openai')
-    .split(',')
-    .map((p) => p.trim().toLowerCase());
+  const wanted = providerOrder(env);
   if (wanted.includes('none')) return [];
   return wanted
     .flatMap((p) => all[p] ?? [])
@@ -250,9 +250,7 @@ export type VisionAsker = {
 /** Mêmes fournisseurs (ordre, rotation de clés), avec une consigne libre : réponse JSON attendue. */
 export function getVisionAskers(env: NodeJS.ProcessEnv = process.env): VisionAsker[] {
   const all = specs(env);
-  const wanted = (env.AI_PROVIDER || 'gemini,groq,openai')
-    .split(',')
-    .map((p) => p.trim().toLowerCase());
+  const wanted = providerOrder(env);
   if (wanted.includes('none')) return [];
   return wanted
     .flatMap((p) => all[p] ?? [])

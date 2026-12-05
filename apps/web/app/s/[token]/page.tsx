@@ -61,13 +61,13 @@ export default async function SharedPage({ params }: { params: Promise<{ token: 
       </header>
       <div>
         <p className="text-sm text-muted">
-          Rapport partagé via CheckCar · valable jusqu’au{' '}
+          Rapport partagé via Veyro · valable jusqu’au{' '}
           {new Date(r.expires_at).toLocaleDateString('fr-FR')}
         </p>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{caseTitle(values)}</h1>
         <p className="mt-1 text-xs text-muted">
-          Informations fournies par l’auteur du dossier, à confirmer. CheckCar ne certifie pas
-          l’état mécanique du véhicule.
+          Informations fournies par l’auteur du dossier, à confirmer. Veyro ne certifie pas l’état
+          mécanique du véhicule.
         </p>
       </div>
 
@@ -163,8 +163,7 @@ export default async function SharedPage({ params }: { params: Promise<{ token: 
             <p className="text-sm text-muted">Aucun document fourni.</p>
           )}
           <p className="text-xs text-muted">
-            Liste seulement : les fichiers ne sont pas partagés et ne sont pas vérifiés par
-            CheckCar.
+            Liste seulement : les fichiers ne sont pas partagés et ne sont pas vérifiés par Veyro.
           </p>
         </Section>
       )}

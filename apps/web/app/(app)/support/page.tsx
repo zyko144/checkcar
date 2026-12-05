@@ -8,19 +8,31 @@ import { getServerSupabase } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Support' };
 
-export default async function SupportPage() {
+export default async function SupportPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ avis?: string }>;
+}) {
+  const feedback = (await searchParams).avis === '1';
   const sb = await getServerSupabase();
   const tickets = sb ? await listTickets(sb).catch(() => []) : [];
   return (
     <>
       <PageHeader
         title="Support"
-        description="Une question, un problème ? L’équipe CheckCar vous répond ici."
+        description="Une question, un problème ? L’équipe Veyro vous répond ici."
       />
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <section className="space-y-4 rounded-2xl border border-white/5 bg-surface/70 p-5">
-          <h2 className="text-lg font-semibold">Nouvelle demande</h2>
-          <NewTicketForm />
+          <h2 className="text-lg font-semibold">
+            {feedback ? 'Votre avis compte' : 'Nouvelle demande'}
+          </h2>
+          {feedback && (
+            <p className="text-sm text-muted">
+              Ce qui vous plaît, ce qui bloque, ce qui manque : tout aide à améliorer la bêta.
+            </p>
+          )}
+          <NewTicketForm feedback={feedback} />
         </section>
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">Mes demandes</h2>

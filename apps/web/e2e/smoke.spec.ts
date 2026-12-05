@@ -66,6 +66,7 @@ for (const path of [
   '/pricing',
   '/forgot-password',
   '/legal/confidentialite',
+  '/guides',
 ]) {
   test(`a11y de base + pas de débordement : ${path}`, async ({ page }) => {
     await page.goto(path);

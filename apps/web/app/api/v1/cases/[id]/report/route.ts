@@ -50,7 +50,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       items: visit.visit_items,
     },
   });
-  const name = `checkcar-${
+  const name = `veyro-${
     caseTitle(values)
       .normalize('NFD')
       .replace(/[^\w]+/g, '-')

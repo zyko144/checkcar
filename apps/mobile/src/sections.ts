@@ -18,7 +18,7 @@ export const SECTIONS: Record<
     phase: 8,
   },
   premium: {
-    title: 'CheckCar Premium',
+    title: 'Veyro Premium',
     icon: 'crown',
     description: 'Plus d’analyses, rapports PDF, comparateur avancé et historique.',
     phase: 10,

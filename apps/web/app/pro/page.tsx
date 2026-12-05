@@ -9,7 +9,7 @@ import { LinkButton } from '@/components/ui/button';
 import { Card, PageHeader } from '@/components/ui/display';
 import { proContext } from '@/lib/pro';
 
-export const metadata: Metadata = { title: 'CheckCar Pro' };
+export const metadata: Metadata = { title: 'Veyro Pro' };
 
 export default async function ProHome() {
   const ctx = await proContext();
@@ -17,7 +17,7 @@ export default async function ProHome() {
     return (
       <>
         <PageHeader
-          title="Bienvenue sur CheckCar Pro"
+          title="Bienvenue sur Veyro Pro"
           description="Créez votre organisation pour gérer votre parc et votre équipe."
         />
         <Card className="max-w-2xl">
@@ -119,7 +119,7 @@ export default async function ProHome() {
                 ))}
               </ul>
               <p className="text-xs text-muted">
-                Comptes d’actions dans CheckCar, pas une mesure de performance commerciale.
+                Comptes d’actions dans Veyro, pas une mesure de performance commerciale.
               </p>
             </Card>
           </div>

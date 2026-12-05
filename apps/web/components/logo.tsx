@@ -6,7 +6,7 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
   return (
     <span
       className={cn('inline-flex items-center gap-2 font-semibold tracking-tight', className)}
-      aria-label={compact ? 'CheckCar' : undefined}
+      aria-label={compact ? 'Veyro' : undefined}
     >
       <svg viewBox={logoArt.viewBox} className="h-7 w-auto text-primary-light" aria-hidden>
         <path
@@ -29,7 +29,7 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
       </svg>
       {!compact && (
         <span className="text-lg">
-          Check<span className="text-primary-light">Car</span>
+          Vey<span className="text-primary-light">ro</span>
         </span>
       )}
     </span>

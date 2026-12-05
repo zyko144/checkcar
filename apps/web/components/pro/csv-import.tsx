@@ -49,7 +49,7 @@ export function CsvImport({ orgId }: { orgId: string }) {
       <div className="flex flex-wrap gap-2">
         <a
           href={template}
-          download="checkcar-modele-import.csv"
+          download="veyro-modele-import.csv"
           className="inline-flex h-10 items-center gap-2 rounded-md border border-border px-4 text-sm hover:border-primary/60"
         >
           <Download className="size-4" aria-hidden /> Télécharger le modèle
