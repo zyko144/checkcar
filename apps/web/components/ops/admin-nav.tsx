@@ -8,6 +8,7 @@ const LINKS = [
   ['/admin/organizations', 'Vérifications pro'],
   ['/admin/knowledge', 'Connaissances'],
   ['/admin/plans', 'Offres & adaptateurs'],
+  ['/admin/data-requests', 'RGPD'],
   ['/admin/audit', 'Journal'],
 ] as const;
 

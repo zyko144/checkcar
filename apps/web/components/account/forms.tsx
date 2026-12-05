@@ -141,16 +141,15 @@ export function DataRights({
         <Download className="mb-2 size-5 text-primary" aria-hidden />
         <p className="font-medium">Exporter mes données</p>
         <p className="mt-1 text-sm text-muted">
-          Recevez une copie de vos données personnelles et de vos dossiers.
+          Copie immédiate de votre profil, de vos dossiers personnels et de votre historique.
         </p>
         <div className="mt-4">
-          {pending('export') ? (
-            <Badge tone="info">{REQUEST_STATUS[pending('export')!.status]}</Badge>
-          ) : (
-            <Button variant="secondary" loading={loading} onClick={() => request('export')}>
-              Demander l’export
-            </Button>
-          )}
+          <a
+            href="/api/v1/me/export"
+            className="inline-flex h-10 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-surface"
+          >
+            Télécharger mes données (JSON)
+          </a>
         </div>
       </Card>
       <Card className="border-danger/30">
