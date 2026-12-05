@@ -136,19 +136,46 @@
   }
 }
 
-/* Mot important : blanc avec une lueur bleue qui respire doucement. */
-.text-glow {
-  color: #fff;
-  text-shadow:
-    0 0 10px rgb(47 128 255 / 0.75),
-    0 0 2px rgb(103 166 255 / 0.9);
-  animation: cc-glow 2.4s ease-in-out infinite;
+/* Champ détecté automatiquement : contour néon bleu, une lueur bleu foncé tourne autour de la bulle. */
+.neon-field {
+  position: relative;
+  border-radius: 0.375rem;
+  padding: 1.5px;
+  box-shadow:
+    0 0 10px rgb(47 128 255 / 0.35),
+    inset 0 0 0 1px rgb(47 128 255 / 0.55);
 }
-@keyframes cc-glow {
-  50% {
-    text-shadow:
-      0 0 16px rgb(47 128 255 / 0.95),
-      0 0 3px rgb(127 178 255 / 1);
+/* Couche à part, découpée à la forme du champ : le menu des listes déroulantes n'est pas coupé. */
+.neon-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.neon-ring::before {
+  content: '';
+  position: absolute;
+  inset: -150%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 55%,
+    #0a2a66 65%,
+    #2f80ff 78%,
+    #9cc4ff 82%,
+    #2f80ff 86%,
+    transparent 95%
+  );
+  animation: cc-neon-spin 3s linear infinite;
+}
+.neon-field > :not(.neon-ring) {
+  position: relative;
+  z-index: 1;
+  border-radius: calc(0.375rem - 1.5px);
+}
+@keyframes cc-neon-spin {
+  to {
+    transform: rotate(1turn);
   }
 }
 

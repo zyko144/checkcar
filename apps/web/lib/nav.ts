@@ -31,6 +31,14 @@ export type Section = {
 export const APP_SECTIONS: Section[] = [
   { slug: 'dashboard', label: 'Vue d’ensemble', icon: LayoutDashboard, description: '', phase: 2 },
   {
+    slug: 'histovec',
+    label: 'HistoVec',
+    icon: FileClock,
+    description: 'Comparez le rapport HistoVec du vendeur avec l’annonce.',
+    phase: 12,
+    highlight: true,
+  },
+  {
     slug: 'analyze',
     label: 'Analyser un véhicule',
     icon: ScanSearch,
@@ -43,14 +51,6 @@ export const APP_SECTIONS: Section[] = [
     icon: Car,
     description: 'Retrouvez vos dossiers, favoris et leur statut de suivi.',
     phase: 4,
-  },
-  {
-    slug: 'histovec',
-    label: 'HistoVec',
-    icon: FileClock,
-    description: 'Comparez le rapport HistoVec du vendeur avec l’annonce.',
-    phase: 12,
-    highlight: true,
   },
   {
     slug: 'compare',
