@@ -92,13 +92,13 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
             }}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
+              '-ml-4 flex items-center gap-3 rounded-r-full py-2.5 pl-7 pr-4 text-[15px] font-medium transition-colors',
               active
-                ? 'tab-sheen bg-black text-white shadow-[inset_2px_0_0_var(--cc-primary),0_0_0_1px_rgba(255,255,255,0.06)]'
+                ? 'tab-sheen bg-black text-white ring-1 ring-white/10'
                 : 'text-muted hover:bg-surface hover:text-text',
             )}
           >
-            <s.icon className={cn('size-4', active && 'text-primary')} aria-hidden />
+            <s.icon className={cn('size-5', active && 'text-primary-light')} aria-hidden />
             {s.label}
           </Link>
         );
@@ -122,6 +122,7 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
+      <div className="ambient" aria-hidden />
       <aside className="hidden border-r border-border bg-sidebar p-4 lg:flex lg:flex-col lg:gap-6">
         <Link href="/" className="px-2 pt-1">
           <Logo />

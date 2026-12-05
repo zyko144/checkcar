@@ -31,7 +31,6 @@ import { ShareManager } from '@/components/share/share-manager';
 import { FavoriteNote } from '@/components/cases/favorite-note';
 import { SimilarListings } from '@/components/cases/similar-listings';
 import { PhotoInspectionPanel } from '@/components/analysis/photo-inspection';
-import { NegotiationPlanCard } from '@/components/analysis/negotiation-plan';
 import { listCases } from '@checkcar/api-client';
 import { DocumentManager } from '@/components/documents/document-manager';
 import { VisitRunner } from '@/components/visit/visit-runner';
@@ -247,14 +246,19 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           icon={Sparkles}
           tone="primary"
           title="Analyse"
-          hint="Ce que disent les informations fournies, les photos et les fiches sourcées."
+          hint="Cohérence, négociation, vigilance."
         >
-          <AnalysisPanel caseId={c.id} last={last} canWrite={detail.canWrite} />
+          <AnalysisPanel
+            caseId={c.id}
+            last={last}
+            canWrite={detail.canWrite}
+            asking={c.price_eur ?? null}
+            peers={peers}
+          />
           {detail.canWrite && (
             <PhotoInspectionPanel caseId={c.id} photos={detail.photos} urls={urls} />
           )}
-          <NegotiationPlanCard caseId={c.id} asking={c.price_eur ?? null} peers={peers} />
-          <WatchPoints items={watch} engineKnown={!!c.engine} />
+          {last?.status !== 'succeeded' && <WatchPoints items={watch} engineKnown={!!c.engine} />}
           <SimilarListings values={c} />
         </Group>
         <Group
@@ -262,7 +266,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           icon={Info}
           tone="info"
           title="Informations du véhicule"
-          hint="Chaque valeur indique sa provenance : saisie, document ou IA."
+          hint="Avec la provenance de chaque valeur."
         >
           <CaseEditor detail={detail} canDelete={canDelete} />
         </Group>
@@ -271,7 +275,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           icon={ClipboardCheck}
           tone="success"
           title="Visite"
-          hint="Checklist pas à pas, pensée pour le téléphone."
+          hint="Pas à pas, sur téléphone."
         >
           <VisitRunner
             key={visit ? `${visit.id}-${visit.completed_at ?? ''}` : 'none'}
@@ -287,7 +291,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           icon={FileText}
           tone="warning"
           title="Documents et photos"
-          hint="Privés, visibles uniquement par les personnes ayant accès au dossier."
+          hint="Privés."
         >
           <DocumentManager caseId={c.id} documents={documents} canWrite={detail.canWrite} />
           <PhotoManager

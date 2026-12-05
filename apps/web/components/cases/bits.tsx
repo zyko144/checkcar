@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Camera, Car, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import {
   caseCompleteness,
   caseTitle,
@@ -76,7 +76,7 @@ const TRACK_TONE: Record<string, string> = {
   dropped: 'bg-surface-hover text-muted',
 };
 
-export function CaseCard({ c, cover }: { c: CaseListItem; cover?: string }) {
+export function CaseCard({ c }: { c: CaseListItem }) {
   const comp = caseCompleteness(c, c.photoCount);
   return (
     <Link
@@ -84,45 +84,26 @@ export function CaseCard({ c, cover }: { c: CaseListItem; cover?: string }) {
       className="group block h-full rounded-xl focus-visible:outline-2"
     >
       <article className="lift flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface hover:border-primary/50">
-        <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-primary/25 via-bg-elevated to-bg">
-          {cover ? (
-            // eslint-disable-next-line @next/next/no-img-element -- URL signée temporaire
-            <img
-              src={cover}
-              alt=""
-              loading="lazy"
-              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          ) : (
-            <div className="grid size-full place-items-center">
-              <Car
-                className="size-12 text-primary-light/60 transition-transform duration-500 group-hover:scale-110"
-                aria-hidden
-              />
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+        <div className="relative flex aspect-[16/9] flex-col justify-end overflow-hidden bg-black p-4">
+          <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-action/25 blur-3xl transition-opacity duration-500 group-hover:opacity-100 sm:opacity-60" />
           <span
-            className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur ${TRACK_TONE[c.tracking_status] ?? ''}`}
+            className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-medium ${TRACK_TONE[c.tracking_status] ?? ''}`}
           >
             {TRACKING_STATUS_LABEL[c.tracking_status]}
           </span>
           {c.saved && (
-            <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-black/60 backdrop-blur">
+            <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-white/10">
               <Heart className="size-4 fill-primary text-primary" aria-label="Favori" />
             </span>
           )}
-          <p className="absolute bottom-3 left-3 text-2xl font-bold tabular-nums text-white drop-shadow">
+          <h3 className="relative text-xl font-bold leading-tight text-white sm:text-2xl">
+            {caseTitle(c)}
+          </h3>
+          <p className="relative mt-1 text-lg font-semibold tabular-nums text-primary-light">
             {formatPrice(c.price_eur)}
           </p>
-          {c.photoCount > 0 && (
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white backdrop-blur">
-              <Camera className="size-3.5" aria-hidden /> {c.photoCount}
-            </span>
-          )}
         </div>
         <div className="flex flex-1 flex-col gap-2 p-4">
-          <h3 className="font-semibold leading-snug">{caseTitle(c)}</h3>
           <div className="flex flex-wrap gap-1.5 text-xs">
             <span className="rounded-md bg-bg-elevated px-2 py-1">{c.year ?? 'Année ?'}</span>
             <span className="rounded-md bg-bg-elevated px-2 py-1">{formatKm(c.mileage_km)}</span>
