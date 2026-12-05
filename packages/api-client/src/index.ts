@@ -884,3 +884,45 @@ export async function importCases(
   }
   return { imported: rows.length - failed.length, failed };
 }
+
+// ─── Vues transverses : toutes les visites / tous les documents visibles ───
+type CaseRef = {
+  id: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  organization_id: string | null;
+};
+
+export async function listAllVisits(sb: SupabaseClient, limit = 100) {
+  const { data, error } = await sb
+    .from('visits')
+    .select(
+      'id, case_id, started_at, completed_at, visit_items(status), vehicle_cases!inner(id, make, model, year, organization_id, deleted_at)',
+    )
+    .is('vehicle_cases.deleted_at', null)
+    .order('started_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as unknown as {
+    id: string;
+    case_id: string;
+    started_at: string;
+    completed_at: string | null;
+    visit_items: { status: VisitItemStatus }[];
+    vehicle_cases: CaseRef;
+  }[];
+}
+
+export async function listAllDocuments(sb: SupabaseClient, limit = 200) {
+  const { data, error } = await sb
+    .from('vehicle_documents')
+    .select(
+      'id, case_id, storage_path, document_type, file_name, mime, size_bytes, document_date, comment, status, warning, uploaded_by, created_at, vehicle_cases!inner(id, make, model, year, organization_id, deleted_at)',
+    )
+    .is('vehicle_cases.deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as unknown as (VehicleDocument & { vehicle_cases: CaseRef })[];
+}
