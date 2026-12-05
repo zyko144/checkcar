@@ -61,6 +61,12 @@ export function TeamManager({
     );
     if (res?.data) {
       setLink(`${window.location.origin}/invite/${res.data}`);
+      // e-mail d'invitation (le lien reste aussi affiché, au cas où l'e-mail n'arriverait pas)
+      void fetch('/api/v1/emails/invitation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: res.data }),
+      }).catch(() => {});
       form.reset();
       router.refresh();
     }

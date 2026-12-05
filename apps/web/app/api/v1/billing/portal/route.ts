@@ -1,3 +1,4 @@
+import { log, reason } from '@/server/log';
 import { NextResponse, type NextRequest } from 'next/server';
 import { requestSupabase, serviceSupabase } from '@/server/auth';
 import { getBillingProvider } from '@/server/billing';
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ url: r?.url });
   } catch (e) {
-    console.error('portal failed', { reason: e instanceof Error ? e.message : 'unknown' });
+    log('error', 'billing.portal_failed', { reason: reason(e) });
     return fail('billing_failed', 502);
   }
 }

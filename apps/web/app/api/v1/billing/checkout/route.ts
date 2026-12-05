@@ -1,3 +1,4 @@
+import { log, reason } from '@/server/log';
 import { NextResponse, type NextRequest } from 'next/server';
 import { requestSupabase, serviceSupabase } from '@/server/auth';
 import { billingMode, getBillingProvider } from '@/server/billing';
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ url });
   } catch (e) {
-    console.error('checkout failed', { reason: e instanceof Error ? e.message : 'unknown' });
+    log('error', 'billing.checkout_failed', { reason: reason(e) });
     return fail((e as { code?: string }).code ?? 'billing_failed', 502);
   }
 }

@@ -8,6 +8,8 @@ import {
   PHOTO_INSPECTION_PROMPT_VERSION,
 } from '@checkcar/schemas';
 import { requestSupabase } from '@/server/auth';
+import { recordAiUsage } from '@/server/ai-usage';
+import { reason } from '@/server/log';
 import { attemptSignal, getVisionAskers } from '@/server/vision';
 
 export const runtime = 'nodejs';
@@ -77,9 +79,18 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const text = `Véhicule : ${caseTitle(detail.case)}. ${images.length} photo(s) jointe(s), numérotées dans l'ordre.\nÉquipements annoncés : ${declared ? `\n<<<\n${declared}\n>>>` : 'non fournis'}`;
   const deadline = AbortSignal.timeout(27_000);
   for (const a of askers) {
+    const started = Date.now();
     try {
       const n = Math.min(images.length, a.maxImages);
       const raw = await a.ask(SYSTEM, text, images.slice(0, n), attemptSignal(deadline));
+      void recordAiUsage({
+        feature: 'photo_inspection',
+        provider: a.provider,
+        model: a.model,
+        ok: true,
+        started,
+        userId: caller.userId,
+      });
       return NextResponse.json({
         inspection: cleanPhotoInspection(raw, n, !!declared),
         photo_ids: images.slice(0, n).map((i) => i.id),
@@ -88,10 +99,14 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
         prompt_version: PHOTO_INSPECTION_PROMPT_VERSION,
       });
     } catch (e) {
-      console.error('inspect-photos provider failed', {
-        caseId: id,
+      void recordAiUsage({
+        feature: 'photo_inspection',
         provider: a.provider,
-        reason: e instanceof Error ? e.message : 'unknown',
+        model: a.model,
+        ok: false,
+        started,
+        error: reason(e),
+        userId: caller.userId,
       });
       if (deadline.aborted) break;
     }

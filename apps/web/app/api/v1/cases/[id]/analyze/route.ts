@@ -9,6 +9,9 @@ import {
 } from '@checkcar/domain';
 import { fieldProvenance, getCase, knowledgeForCase } from '@checkcar/api-client';
 import { requestSupabase, serviceSupabase } from '@/server/auth';
+import { recordAiUsage } from '@/server/ai-usage';
+import { log, reason } from '@/server/log';
+import { flushEmails } from '@/server/email';
 import { attemptSignal, getTextProviders } from '@/server/vision';
 
 export const runtime = 'nodejs';
@@ -122,6 +125,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       });
       const deadline = AbortSignal.timeout(22_000);
       for (const p of providers) {
+        const started = Date.now();
         try {
           report = mergeAiEnrichment(
             report,
@@ -129,12 +133,24 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
             (await p.complete(SYSTEM, prompt, attemptSignal(deadline))) as never,
           );
           used = { provider: p.provider, model: p.model };
+          void recordAiUsage({
+            feature: 'analysis',
+            provider: p.provider,
+            model: p.model,
+            ok: true,
+            started,
+            userId: caller.userId,
+          });
           break;
         } catch (e) {
-          console.error('analysis provider failed', {
-            runId,
+          void recordAiUsage({
+            feature: 'analysis',
             provider: p.provider,
-            reason: e instanceof Error ? e.message : 'unknown',
+            model: p.model,
+            ok: false,
+            started,
+            error: reason(e),
+            userId: caller.userId,
           });
           if (deadline.aborted) break;
         }
@@ -157,9 +173,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       p_error: null,
     });
     if (done.error) throw new Error(done.error.message);
+    void flushEmails(5); // « rapport prêt » envoyé sans attendre la tâche planifiée
     return NextResponse.json({ run_id: runId, report, ai: !!used });
   } catch (e) {
-    console.error('analysis failed', { runId, reason: e instanceof Error ? e.message : 'unknown' });
+    log('error', 'analysis.failed', { runId, reason: reason(e) });
     await admin.rpc('complete_analysis', {
       p_run: runId,
       p_status: 'failed',

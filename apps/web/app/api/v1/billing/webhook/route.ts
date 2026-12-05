@@ -1,3 +1,4 @@
+import { log } from '@/server/log';
 import { NextResponse, type NextRequest } from 'next/server';
 import { serviceSupabase } from '@/server/auth';
 import { getBillingProvider } from '@/server/billing';
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
   try {
     evt = await provider.verifyWebhook(raw, req.headers);
   } catch (e) {
-    console.warn('webhook rejected', { reason: (e as { code?: string }).code ?? 'invalid' });
+    log('warn', 'billing.webhook_rejected', { reason: (e as { code?: string }).code ?? 'invalid' });
     return NextResponse.json({ error: 'invalid_signature' }, { status: 400 });
   }
   if (!evt.data) return NextResponse.json({ received: true, outcome: 'ignored' });
@@ -26,7 +27,11 @@ export async function POST(req: NextRequest) {
     p_data: evt.data,
   });
   if (error) {
-    console.error('webhook apply failed', { event: evt.id, type: evt.type, reason: error.message });
+    log('error', 'billing.webhook_apply_failed', {
+      event: evt.id,
+      type: evt.type,
+      reason: error.message,
+    });
     return NextResponse.json({ error: 'apply_failed' }, { status: 500 }); // Stripe réessaiera
   }
   return NextResponse.json({ received: true, outcome: data });
