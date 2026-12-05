@@ -14,6 +14,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm run ci
+      # e2e : parcours publics, protections, a11y de base, petits écrans (Chrome du runner, Supabase non configuré)
+      - run: pnpm --filter @checkcar/web e2e
+        env: { PW_CHANNEL: chrome }
 
   db-rls:
     runs-on: ubuntu-latest

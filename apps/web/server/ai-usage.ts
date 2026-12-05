@@ -36,3 +36,21 @@ export async function recordAiUsage(u: {
       () => {},
     );
 }
+
+/** Quota persistant (toutes instances) : appels IA réussis d’N utilisateur sur la dernière heure (les replis en échec ne comptent pas). */
+export async function aiQuotaExceeded(
+  userId: string,
+  feature: 'listing_extract' | 'photo_inspection',
+  perHour: number,
+) {
+  const admin = serviceSupabase();
+  if (!admin) return false; // la limite en mémoire reste active
+  const { count } = await admin
+    .from('ai_usage')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('feature', feature)
+    .eq('ok', true)
+    .gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
+  return (count ?? 0) >= perHour;
+}

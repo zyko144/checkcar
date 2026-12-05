@@ -9,7 +9,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 11** (PR ouverte) : back-office, support, notifications, e-mails, supervision. Prochaine : phase 12 (finitions, lancement).
+**Phase 12** (PR ouverte) : audit de lancement, voir `docs/release-readiness.md` (bêta privée possible ; actions manuelles avant commercialisation).
 
 ## En cours
 
@@ -36,6 +36,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Date       | Agent  | Résumé                                                                                                                                                                                                                                                                                                                                                            |
 | ---------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-05 | Claude | Phase 12 : audit sécurité/qualité/fonctionnel, `docs/release-readiness.md`. Correctifs : quota IA persistant, limite de signalements, routes protégées manquantes au proxy, e2e (a11y de base, 390 px) ajoutés en CI                                                                                                                                              |
 | 2026-12-05 | Claude | Phase 11 : back-office /admin (santé, utilisateurs/orgs avec suspension motivée, rôles, offres, adaptateurs, signalements, support avec notes internes, journal), support utilisateur, notifications in-app, e-mails en file (Resend, désinscription signée, cron), suivi IA, journaux masqués. Correctif : fonctions serveur fermées à `authenticated`. ADR-0018 |
 | 2026-12-05 | Claude | Comptes pro vérifiés : SIRET + Kbis, examen par l'équipe CheckCar (/admin/organizations), fiche publique /garages/:slug avec photo, site et infos, offres Pro réservées aux vérifiés. ADR-0017                                                                                                                                                                    |
 | 2026-12-05 | Claude | Phase 10 : plans en base (Free, Premium, Pro, Pro Plus + org_free), droits calculés côté serveur, limites véhicules/membres/analyses appliquées, Stripe derrière un adaptateur (checkout, portail, webhook signé, événements idempotents), pages tarifs/abonnement/factures web, mobile renvoie au web. ADR-0016, docs/billing.md                                 |

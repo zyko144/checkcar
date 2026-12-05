@@ -63,6 +63,8 @@ select tests.throws($q$select public.save_case(null, null, '{"make":"X"}')$q$, '
 select tests.login('b0000000-0000-0000-0000-00000000000b');
 select tests.ok((select not public.is_org_member('11111111-0000-0000-0000-000000000001')), 'organisation suspendue : accès coupé');
 select tests.ok((select count(*) = 1 from public.platform_roles where user_id = auth.uid()), 'rôle accordé visible');
+insert into public.reports (target_type, reason) select 'other', 'other' from generate_series(1, 20 - (select count(*)::int from public.reports where reporter_id = auth.uid()));
+select tests.throws($q$insert into public.reports (target_type, reason) values ('other', 'other')$q$, 'quota_exceeded', 'signalements limités à 20 par jour');
 
 rollback;
 \echo '✔ backoffice_rls : tous les tests passent'

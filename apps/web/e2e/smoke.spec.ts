@@ -23,6 +23,11 @@ test('espace connecté protégé : redirection vers la connexion (Supabase non c
     '/vehicles/00000000-0000-0000-0000-000000000000',
     '/pro/team',
     '/settings',
+    '/admin',
+    '/admin/users',
+    '/support',
+    '/notifications',
+    '/pro/fleet',
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login\?reason=not_configured/);
@@ -51,4 +56,63 @@ test('page 404', async ({ page }) => {
   const res = await page.goto('/route-inexistante');
   expect(res?.status()).toBe(404);
   await expect(page.getByText('Page introuvable')).toBeVisible();
+});
+
+// Accessibilité de base et petits écrans sur les pages publiques essentielles.
+for (const path of ['/', '/login', '/signup', '/pricing', '/forgot-password']) {
+  test(`a11y de base + pas de débordement : ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const r = await page.evaluate(() => ({
+      lang: document.documentElement.lang,
+      h1: document.querySelectorAll('h1').length,
+      imgNoAlt: [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).length,
+      unlabeled: [
+        ...document.querySelectorAll('input:not([type=hidden]), select, textarea'),
+      ].filter(
+        (el) =>
+          !(el as HTMLInputElement).labels?.length &&
+          !el.getAttribute('aria-label') &&
+          !el.getAttribute('aria-labelledby'),
+      ).length,
+      buttonsNoName: [...document.querySelectorAll('button, a[href]')].filter(
+        (b) =>
+          !(b.textContent ?? '').trim() &&
+          !b.getAttribute('aria-label') &&
+          !b.querySelector('img[alt]:not([alt=""])'),
+      ).length,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    }));
+    expect(r.lang).toBe('fr');
+    expect(r.h1).toBeGreaterThanOrEqual(1);
+    expect(r.imgNoAlt).toBe(0);
+    expect(r.unlabeled).toBe(0);
+    expect(r.buttonsNoName).toBe(0);
+    expect(r.overflow).toBeLessThanOrEqual(1);
+  });
+}
+
+test('navigation clavier : le formulaire de connexion est atteignable à la tabulation', async ({
+  page,
+}) => {
+  await page.goto('/login');
+  const seen = new Set<string>();
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press('Tab');
+    seen.add(
+      await page.evaluate(
+        () =>
+          document.activeElement?.getAttribute('name') ??
+          document.activeElement?.textContent?.trim() ??
+          '',
+      ),
+    );
+  }
+  expect([...seen].some((v) => /email/i.test(v))).toBe(true);
+  expect([...seen].some((v) => /password/i.test(v))).toBe(true);
+});
+
+test('page de partage invalide : erreur propre, aucune donnée', async ({ page }) => {
+  const res = await page.goto('/s/jeton-invalide');
+  expect(res?.status()).toBeLessThan(500);
+  await expect(page.locator('body')).not.toContainText('undefined');
 });
