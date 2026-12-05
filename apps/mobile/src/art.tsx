@@ -1,4 +1,5 @@
 import Svg, {
+  Circle,
   Defs,
   Ellipse,
   G,
@@ -7,47 +8,98 @@ import Svg, {
   RadialGradient,
   Stop,
 } from 'react-native-svg';
-import { carFrontArt as a, colors, logoArt } from '@checkcar/design-tokens';
-import { Text, View } from 'react-native';
+import { carFrontArt as a, colors } from '@checkcar/design-tokens';
+import { AccessibilityInfo, Animated, Easing, Image, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import brandSymbol from '../assets/veyro-logo.png';
 
-/** Logo : silhouette en trait bleu + wordmark (cf. maquette). */
+/** Symbole identique au web avec arc lumineux discret et mouvement réduit respecté. */
 export function Logo({ size = 28 }: { size?: number }) {
+  const dimension = size * 1.8;
+  const spin = useRef(new Animated.Value(0)).current;
+  const [reduceMotion, setReduceMotion] = useState(true);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
+      if (mounted) setReduceMotion(value);
+    });
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
+  }, []);
+  useEffect(() => {
+    if (reduceMotion) {
+      spin.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.timing(spin, {
+        toValue: 1,
+        duration: 8000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+        isInteraction: false,
+      }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [reduceMotion, spin]);
   return (
-    <View accessibilityRole="header" accessibilityLabel="Veyro">
-      <Svg width={size * 2.6} height={size * 1.05} viewBox={logoArt.viewBox}>
-        <Defs>
-          <LinearGradient id="lg" x1="0" x2="1" y1="0" y2="0">
-            <Stop offset="0" stopColor={colors.primaryLight} />
-            <Stop offset="1" stopColor={colors.primary} />
-          </LinearGradient>
-        </Defs>
-        <Path
-          d={logoArt.roof}
-          fill="none"
-          stroke="url(#lg)"
-          strokeWidth={4.5}
-          strokeLinecap="round"
-        />
-        <Path
-          d={logoArt.window}
-          fill="none"
-          stroke={colors.primary}
-          strokeWidth={3}
-          strokeLinecap="round"
-          opacity={0.7}
-        />
-      </Svg>
-      <Text
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="Veyro"
+      style={{
+        width: dimension,
+        height: dimension,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Image
+        source={brandSymbol}
+        style={{ width: dimension * 0.8, height: dimension * 0.8 }}
+        resizeMode="contain"
+      />
+      <Animated.View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         style={{
-          color: colors.text,
-          fontSize: size * 1.25,
-          fontWeight: '700',
-          marginTop: -size * 0.35,
-          letterSpacing: -0.5,
+          position: 'absolute',
+          inset: 0,
+          opacity: 0.45,
+          transform: [
+            { rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
+          ],
         }}
       >
-        Vey<Text style={{ color: colors.primaryLight }}>ro</Text>
-      </Text>
+        <Svg width={dimension} height={dimension} viewBox="0 0 64 64">
+          <Circle
+            cx={32}
+            cy={32}
+            r={29}
+            fill="none"
+            stroke={colors.primary}
+            strokeWidth={4}
+            strokeDasharray={[33, 149]}
+            strokeLinecap="round"
+            opacity={0.12}
+          />
+          <Circle
+            cx={32}
+            cy={32}
+            r={29}
+            fill="none"
+            stroke={colors.primaryLight}
+            strokeWidth={1.2}
+            strokeDasharray={[33, 149]}
+            strokeLinecap="round"
+          />
+        </Svg>
+      </Animated.View>
     </View>
   );
 }
