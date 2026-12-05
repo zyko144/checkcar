@@ -13,7 +13,7 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
-      - run: pnpm ci
+      - run: pnpm run ci
 
   db-rls:
     runs-on: ubuntu-latest
