@@ -5,7 +5,18 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, spacing } from '@checkcar/design-tokens';
 import { useAuth } from '@/auth';
-import { CaseRow, useCases } from '@/cases';
+import { CaseRow, Chips, useCases } from '@/cases';
+import { TRACKING_STATUS, TRACKING_STATUS_LABEL, type TrackingStatus } from '@checkcar/domain';
+import type { ListCasesOptions } from '@checkcar/api-client';
+
+const SORTS = ['updated', 'price_asc', 'mileage_asc', 'year_desc'] as const;
+type Sort = (typeof SORTS)[number] & NonNullable<ListCasesOptions['sort']>;
+const SORT_LABEL: Record<(typeof SORTS)[number], string> = {
+  updated: 'Récents',
+  price_asc: 'Prix ↑',
+  mileage_asc: 'Km ↑',
+  year_desc: 'Année ↓',
+};
 import { Button, EmptyState, H1, Muted, s } from '@/ui';
 
 export function CaseListScreen({
@@ -18,14 +29,37 @@ export function CaseListScreen({
   const { session } = useAuth();
   const [q, setQ] = useState('');
   const [search, setSearch] = useState('');
+  const [tracking, setTracking] = useState<TrackingStatus | ''>('');
+  const [sort, setSort] = useState<Sort>('updated');
   const { data, error, loading, reload } = useCases(
-    { search, favoritesOnly, status: 'open' },
+    { search, favoritesOnly, status: 'open', tracking: tracking || undefined, sort },
     !!session,
   );
 
   const header = (
     <View style={{ gap: spacing[4], marginBottom: spacing[4] }}>
-      <H1>{title}</H1>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <H1>{title}</H1>
+        {session && (
+          <Button label="Comparer" variant="tertiary" onPress={() => router.push('/compare')} />
+        )}
+      </View>
+      {session && (
+        <View style={{ gap: spacing[2] }}>
+          <Chips
+            value={tracking}
+            options={TRACKING_STATUS}
+            labels={TRACKING_STATUS_LABEL}
+            onChange={setTracking}
+          />
+          <Chips
+            value={sort}
+            options={SORTS}
+            labels={SORT_LABEL}
+            onChange={(v) => setSort((v || 'updated') as Sort)}
+          />
+        </View>
+      )}
       {session && (
         <View
           style={{

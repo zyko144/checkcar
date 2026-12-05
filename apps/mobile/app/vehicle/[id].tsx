@@ -40,7 +40,7 @@ import { Chips, CompletenessBar, ProvenancePill } from '@/cases';
 import { pickCleanImages, readFile } from '@/images';
 import { WatchPointsCard } from '@/knowledge';
 import { AnalysisCard } from '@/analysis';
-import { DocumentsCard, friendlyError, shareReport } from '@/inspection';
+import { DocumentsCard, FavoriteNoteCard, friendlyError, shareReport } from '@/inspection';
 import { useAuth } from '@/auth';
 import { supabase } from '@/supabase';
 import { Button, Card, EmptyState, H1, Muted, Screen } from '@/ui';
@@ -198,6 +198,15 @@ export default function VehicleScreen() {
         <View style={{ flex: 1 }}>
           <Button label="Visite" onPress={() => router.push(`/visit/${c.id}`)} />
         </View>
+        {d.canWrite && (
+          <View style={{ flex: 1 }}>
+            <Button
+              label="Partager"
+              variant="secondary"
+              onPress={() => router.push(`/share/${c.id}`)}
+            />
+          </View>
+        )}
         <View style={{ flex: 1 }}>
           <Button
             label="Rapport PDF"
@@ -220,6 +229,7 @@ export default function VehicleScreen() {
       <AnalysisCard caseId={c.id} canWrite={d.canWrite} />
       <WatchPointsCard items={watch} engineKnown={!!c.engine} />
       <DocumentsCard caseId={c.id} canWrite={d.canWrite} />
+      {d.saved && <FavoriteNoteCard caseId={c.id} initial={d.favoriteNote} />}
 
       <Text style={{ color: colors.text, fontWeight: '600' }}>Suivi</Text>
       {d.canWrite ? (

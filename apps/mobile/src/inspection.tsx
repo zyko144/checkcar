@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -8,6 +8,7 @@ import {
   deleteDocument,
   documentUrl,
   listDocuments,
+  setFavoriteNote,
   uploadDocument,
   type VehicleDocument,
 } from '@checkcar/api-client';
@@ -200,6 +201,49 @@ export function DocumentsCard({ caseId, canWrite }: { caseId: string; canWrite: 
           )}
         </>
       )}
+    </Card>
+  );
+}
+
+/** Note personnelle sur un favori (visible par vous seul, jamais partagée). */
+export function FavoriteNoteCard({ caseId, initial }: { caseId: string; initial: string | null }) {
+  const [note, setNote] = useState(initial ?? '');
+  const [saved, setSaved] = useState(initial ?? '');
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <Card style={{ gap: spacing[2] }}>
+      <Text style={{ color: colors.text, fontWeight: '600' }}>Ma note sur ce favori</Text>
+      <Muted style={{ fontSize: fontSize.xs }}>
+        Visible par vous seul, jamais incluse dans un partage.
+      </Muted>
+      <TextInput
+        value={note}
+        onChangeText={setNote}
+        onEndEditing={async () => {
+          if (!supabase || note.trim() === saved) return;
+          try {
+            await setFavoriteNote(supabase, caseId, note);
+            setSaved(note.trim());
+            setMsg('Note enregistrée');
+          } catch (e) {
+            setMsg(friendlyError(e));
+          }
+        }}
+        multiline
+        maxLength={1000}
+        placeholder="Ex. rappeler samedi…"
+        placeholderTextColor={colors.textMuted}
+        accessibilityLabel="Ma note sur ce favori"
+        style={{
+          minHeight: 56,
+          color: colors.text,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 8,
+          padding: spacing[3],
+        }}
+      />
+      {msg && <Muted style={{ fontSize: fontSize.xs }}>{msg}</Muted>}
     </Card>
   );
 }
