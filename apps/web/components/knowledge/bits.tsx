@@ -28,7 +28,7 @@ export function KnowledgeCard({
 }) {
   return (
     <Link href={href} className="block rounded-lg focus-visible:outline-2">
-      <Card className="h-full transition-colors hover:border-primary/50">
+      <Card className="lift h-full hover:border-primary/50">
         <div className="mb-2 flex flex-wrap gap-1.5">
           <SeverityBadge s={k.severity} />
           {showStatus && (

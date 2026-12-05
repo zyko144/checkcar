@@ -125,7 +125,7 @@ export function VisitRunner({
           technique réglementaire.
         </p>
         {canWrite ? (
-          <Button onClick={start} loading={busy === 'start'}>
+          <Button variant="dark" size="lg" onClick={start} loading={busy === 'start'}>
             Commencer la visite
           </Button>
         ) : (

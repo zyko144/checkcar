@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { Dropdown } from '../ui/dropdown';
 import { useState } from 'react';
 import { Copy, UserPlus } from 'lucide-react';
 import { canOrg, ORG_ROLE_LABEL, ORG_ROLES, type OrgRole } from '@checkcar/domain';
@@ -106,20 +107,16 @@ export function TeamManager({
                 {m.user_id === me && <span className="text-xs text-muted">(vous)</span>}
               </span>,
               editable ? (
-                <select
+                <Dropdown
                   key="r"
                   aria-label={`Rôle de ${m.display_name}`}
+                  size="sm"
+                  className="min-w-36"
                   defaultValue={m.role}
                   disabled={loading}
                   onChange={(e) => changeRole(m.user_id, e.target.value as OrgRole)}
-                  className="h-8 rounded-md border border-border bg-bg-elevated px-2 text-sm"
-                >
-                  {roleOptions(isOwner).map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                  options={roleOptions(isOwner)}
+                />
               ) : (
                 <Badge key="r" tone={m.role === 'owner' ? 'info' : 'neutral'}>
                   {ORG_ROLE_LABEL[m.role]}

@@ -1,13 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { Dropdown } from '../ui/dropdown';
+import { useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { deleteCasePhoto, uploadCasePhoto, type CasePhoto } from '@checkcar/api-client';
 import { errorMessage, PHOTO_KIND_LABEL, PHOTO_KINDS, type PhotoKind } from '@checkcar/domain';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { sanitizeImage } from '@/lib/images';
-import { Button } from '../ui/button';
+import { Dropzone } from '../ui/dropzone';
 import { Card, EmptyState } from '../ui/display';
 import { useToast } from '../ui/toast';
 
@@ -24,11 +25,10 @@ export function PhotoManager({
 }) {
   const router = useRouter();
   const toast = useToast();
-  const input = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<PhotoKind>('exterior');
   const [busy, setBusy] = useState(false);
 
-  async function onFiles(files: FileList | null) {
+  async function onFiles(files: File[] | FileList | null) {
     const sb = getBrowserSupabase();
     if (!sb || !files?.length) return;
     setBusy(true);
@@ -44,7 +44,6 @@ export function PhotoManager({
       }
     }
     setBusy(false);
-    if (input.current) input.current.value = '';
     if (ok) toast(`${ok} photo(s) ajoutée(s)`, 'success');
     router.refresh();
   }
@@ -66,38 +65,37 @@ export function PhotoManager({
         <h2 className="font-semibold">Photos ({photos.length})</h2>
         {canWrite && (
           <div className="flex items-center gap-2">
-            <select
+            <Dropdown
               aria-label="Type de photo"
+              size="sm"
+              className="min-w-40"
               value={kind}
               onChange={(e) => setKind(e.target.value as PhotoKind)}
-              className="h-9 rounded-md border border-border bg-bg-elevated px-2 text-sm"
-            >
-              {PHOTO_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {PHOTO_KIND_LABEL[k]}
-                </option>
-              ))}
-            </select>
-            <input
-              ref={input}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/heic"
-              multiple
-              hidden
-              onChange={(e) => onFiles(e.target.files)}
+              options={PHOTO_KINDS.map((k) => ({ value: k, label: PHOTO_KIND_LABEL[k] }))}
             />
-            <Button size="sm" loading={busy} onClick={() => input.current?.click()}>
-              <ImagePlus className="size-4" aria-hidden /> Ajouter
-            </Button>
           </div>
         )}
       </div>
-      {photos.length === 0 ? (
-        <EmptyState
+      {canWrite && (
+        <Dropzone
+          className="mb-4"
+          title="Importer des photos du véhicule"
+          hint="Glissez vos photos ici ou touchez pour les choisir. Position GPS et métadonnées supprimées avant l’envoi."
+          accept="image/jpeg,image/png,image/webp,image/heic"
+          multiple
+          busy={busy}
           icon={ImagePlus}
-          title="Aucune photo"
-          description="Ajoutez les photos de l’annonce ou prises pendant la visite. Elles restent privées."
+          onFiles={onFiles}
         />
+      )}
+      {photos.length === 0 ? (
+        !canWrite && (
+          <EmptyState
+            icon={ImagePlus}
+            title="Aucune photo"
+            description="Aucune photo pour ce dossier."
+          />
+        )
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((p) => (

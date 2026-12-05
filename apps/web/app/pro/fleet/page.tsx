@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Dropdown } from '@/components/ui/dropdown';
 import Link from 'next/link';
 import { Upload, Warehouse } from 'lucide-react';
 import { listCases, orgStats } from '@checkcar/api-client';
@@ -67,7 +68,7 @@ export default async function FleetPage({ searchParams }: { searchParams: Promis
         actions={
           canOrg(active.role, 'case.create') && (
             <>
-              <LinkButton href="/pro/import" variant="secondary">
+              <LinkButton href="/pro/import" variant="dark">
                 <Upload className="size-4" aria-hidden /> Importer
               </LinkButton>
               <LinkButton href={`/analyze?org=${active.id}`}>+ Ajouter</LinkButton>
@@ -83,35 +84,40 @@ export default async function FleetPage({ searchParams }: { searchParams: Promis
           aria-label="Rechercher"
           className={`${sel} min-w-48 flex-1`}
         />
-        <select name="status" defaultValue={status} aria-label="Statut du dossier" className={sel}>
-          <option value="open">En cours</option>
-          <option value="active">Actifs</option>
-          <option value="draft">Brouillons</option>
-          <option value="archived">Archivés</option>
-        </select>
-        <select name="track" defaultValue={sp.track ?? ''} aria-label="Suivi" className={sel}>
-          <option value="">Tous suivis</option>
-          {TRACKING_STATUS.map((t) => (
-            <option key={t} value={t}>
-              {TRACKING_STATUS_LABEL[t]}
-            </option>
-          ))}
-        </select>
-        <select
+        <Dropdown
+          name="status"
+          defaultValue={status}
+          aria-label="Statut du dossier"
+          className="min-w-36"
+          options={[
+            { value: 'open', label: 'En cours' },
+            { value: 'active', label: 'Actifs' },
+            { value: 'draft', label: 'Brouillons' },
+            { value: 'archived', label: 'Archivés' },
+          ]}
+        />
+        <Dropdown
+          name="track"
+          defaultValue={sp.track ?? ''}
+          aria-label="Suivi"
+          className="min-w-40"
+          options={[
+            { value: '', label: 'Tous suivis' },
+            ...TRACKING_STATUS.map((t) => ({ value: t, label: TRACKING_STATUS_LABEL[t] })),
+          ]}
+        />
+        <Dropdown
           name="assignee"
           defaultValue={sp.assignee ?? ''}
           aria-label="Affectation"
-          className={sel}
-        >
-          <option value="">Toute l’équipe</option>
-          <option value="me">Mes dossiers</option>
-          <option value="none">Non affectés</option>
-          {members.map((m) => (
-            <option key={m.user_id} value={m.user_id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
+          className="min-w-40"
+          options={[
+            { value: '', label: 'Toute l’équipe' },
+            { value: 'me', label: 'Mes dossiers' },
+            { value: 'none', label: 'Non affectés' },
+            ...members.map((m) => ({ value: m.user_id, label: m.name })),
+          ]}
+        />
         <label className={`${sel} inline-flex items-center gap-2`}>
           <input type="checkbox" name="incomplete" value="1" defaultChecked={!!sp.incomplete} />{' '}
           Incomplets

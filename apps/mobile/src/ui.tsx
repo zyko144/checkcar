@@ -1,7 +1,11 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
+import { useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
+  Animated,
+  Easing,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,6 +13,7 @@ import {
   TextInput,
   View,
   type TextInputProps,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -51,7 +56,7 @@ export function Muted({ children, style }: { children: React.ReactNode; style?: 
 type ButtonProps = {
   label: string;
   onPress?: () => void;
-  variant?: 'primary' | 'secondary' | 'tertiary';
+  variant?: 'primary' | 'secondary' | 'tertiary' | 'dark';
   loading?: boolean;
   disabled?: boolean;
 };
@@ -72,6 +77,7 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled 
         off && { opacity: 0.5 },
       ]}
     >
+      {variant === 'dark' && !off && <Sheen />}
       {loading ? (
         <ActivityIndicator color={colors.onAction} />
       ) : (
@@ -79,7 +85,12 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled 
           style={[
             s.btnText,
             variant !== 'primary' && {
-              color: variant === 'tertiary' ? colors.primaryLight : colors.text,
+              color:
+                variant === 'tertiary'
+                  ? colors.primaryLight
+                  : variant === 'dark'
+                    ? '#FFFFFF'
+                    : colors.text,
             },
           ]}
         >
@@ -187,6 +198,12 @@ export const s = StyleSheet.create({
   btn_primary: { backgroundColor: colors.action },
   btn_secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   btn_tertiary: { backgroundColor: 'transparent' },
+  btn_dark: {
+    backgroundColor: '#000000',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    overflow: 'hidden',
+  },
   btnText: { color: colors.onAction, fontSize: fontSize.md, fontWeight: '600' },
   card: {
     backgroundColor: colors.surface,
@@ -212,3 +229,157 @@ export const s = StyleSheet.create({
   },
   emptyTitle: { color: colors.text, fontSize: fontSize.lg, fontWeight: '600', textAlign: 'center' },
 });
+
+/** Respecte le réglage système « réduire les animations ». */
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setReduced)
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
+    return () => sub.remove();
+  }, []);
+  return reduced;
+}
+
+/** Reflet bleu foncé qui traverse un bouton noir. */
+function Sheen() {
+  const x = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (reduced) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(x, {
+          toValue: 1,
+          duration: 1400,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.delay(1200),
+        Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [x, reduced]);
+  if (reduced) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: -10,
+        bottom: -10,
+        width: 70,
+        backgroundColor: 'rgba(31,111,235,0.45)',
+        transform: [
+          { translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-120, 420] }) },
+          { skewX: '-20deg' },
+        ],
+      }}
+    />
+  );
+}
+
+/** Texte blanc qui s'illumine en bleu, de façon fluide, toutes les 2 secondes. */
+export function ShimmerText({ children, style }: { children: React.ReactNode; style?: TextStyle }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (reduced) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, {
+          toValue: 1,
+          duration: 500,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: false,
+        }),
+        Animated.timing(v, {
+          toValue: 0,
+          duration: 500,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: false,
+        }),
+        Animated.delay(1000),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [v, reduced]);
+  const color = reduced
+    ? '#FFFFFF'
+    : v.interpolate({ inputRange: [0, 1], outputRange: ['#FFFFFF', '#7FB2FF'] });
+  return (
+    <Animated.Text
+      style={[{ color, fontWeight: '700', fontSize: fontSize.md, textAlign: 'center' }, style]}
+    >
+      {children}
+    </Animated.Text>
+  );
+}
+
+/** Tuile d'import centrée (photos, documents, captures). */
+export function ImportTile({
+  title,
+  hint,
+  icon,
+  onPress,
+  loading,
+  disabled,
+}: {
+  title: string;
+  hint?: string;
+  icon: IconName;
+  onPress: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+}) {
+  const off = disabled || loading;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: off, busy: loading }}
+      onPress={onPress}
+      disabled={off}
+      style={({ pressed }) => ({
+        alignItems: 'center',
+        gap: spacing[2],
+        paddingVertical: spacing[6],
+        paddingHorizontal: spacing[4],
+        borderRadius: radius.lg,
+        borderWidth: 2,
+        borderStyle: 'dashed',
+        borderColor: pressed ? colors.primaryLight : colors.border,
+        backgroundColor: colors.bgElevated,
+        opacity: off ? 0.6 : 1,
+      })}
+    >
+      <View
+        style={{
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'rgba(47,128,255,0.15)',
+        }}
+      >
+        {loading ? (
+          <ActivityIndicator color={colors.primaryLight} />
+        ) : (
+          <MaterialCommunityIcons name={icon} size={26} color={colors.primaryLight} />
+        )}
+      </View>
+      <ShimmerText>{loading ? 'Envoi en cours…' : title}</ShimmerText>
+      {hint ? (
+        <Text style={{ color: colors.textMuted, fontSize: fontSize.sm, textAlign: 'center' }}>
+          {hint}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}

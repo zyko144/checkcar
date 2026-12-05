@@ -81,7 +81,7 @@ export function AnalysisPanel({
           </p>
         </div>
         {canWrite && (
-          <Button onClick={run} loading={busy} variant={report ? 'secondary' : 'primary'}>
+          <Button onClick={run} loading={busy} variant={report ? 'dark' : 'primary'}>
             {report ? 'Relancer l’analyse' : 'Analyser ce véhicule'}
           </Button>
         )}

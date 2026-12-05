@@ -1,8 +1,8 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { Check, ImagePlus, Info, Loader2, Sparkles, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, ImagePlus, Info, Sparkles, X } from 'lucide-react';
 import {
   extractListingFromScreenshots,
   saveCase,
@@ -22,6 +22,7 @@ import { caseDraftSchema, fieldErrors } from '@checkcar/schemas';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { sanitizeImage } from '@/lib/images';
 import { Button } from '../ui/button';
+import { Dropzone } from '../ui/dropzone';
 import { Card } from '../ui/display';
 import { Select } from '../ui/form';
 import { useToast } from '../ui/toast';
@@ -49,7 +50,6 @@ export function AnalyzeWizard({
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
-  const fileInput = useRef<HTMLInputElement>(null);
   const [paste, setPaste] = useState('');
   const [site, setSite] = useState<string | null>(null);
   const [values, setValues] = useState<FormValues>({});
@@ -102,7 +102,7 @@ export function AnalyzeWizard({
     } catch {}
   }, [values]);
 
-  async function onShots(list: FileList | null) {
+  async function onShots(list: File[] | FileList | null) {
     if (!list?.length) return;
     const picked = Array.from(list).slice(0, MAX_SHOTS - shots.length);
     setReading(true);
@@ -124,7 +124,6 @@ export function AnalyzeWizard({
       setReadMsg(errorMessage(e));
     } finally {
       setReading(false);
-      if (fileInput.current) fileInput.current.value = '';
     }
   }
 
@@ -213,32 +212,16 @@ export function AnalyzeWizard({
             </p>
           )}
 
-          <div>
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/*"
-              multiple
-              hidden
-              onChange={(e) => onShots(e.target.files)}
-            />
-            <Button
-              variant="secondary"
-              onClick={() => fileInput.current?.click()}
-              disabled={reading || shots.length >= MAX_SHOTS}
-            >
-              {reading ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : (
-                <ImagePlus className="size-4" aria-hidden />
-              )}
-              {reading ? 'Lecture des captures…' : 'Ajouter des captures d’écran'}
-            </Button>
-            <p className="mt-1.5 text-xs text-muted">
-              Jusqu’à 4 captures de l’annonce (photos, prix, caractéristiques). Elles seront jointes
-              au dossier.
-            </p>
-          </div>
+          <Dropzone
+            title={reading ? 'Lecture des captures…' : 'Importer des captures de l’annonce'}
+            hint={`Jusqu’à ${MAX_SHOTS} captures (photos, prix, caractéristiques) : les informations visibles sont lues pour vous, puis jointes au dossier.`}
+            accept="image/*"
+            multiple
+            busy={reading}
+            disabled={shots.length >= MAX_SHOTS}
+            icon={ImagePlus}
+            onFiles={onShots}
+          />
           {shots.length > 0 && (
             <ul className="flex gap-2">
               {shots.map((s, i) => (

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Dropdown } from '../ui/dropdown';
 import { useRouter } from 'next/navigation';
 import { Copy, Link2, Share2 } from 'lucide-react';
 import { createShareLink, revokeShareLink, type ShareLink } from '@checkcar/api-client';
@@ -94,20 +95,18 @@ export function ShareManager({ caseId, links }: { caseId: string; links: ShareLi
         ))}
       </fieldset>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1 text-sm">
+        <div className="space-y-1 text-sm">
           <span className="font-medium">Durée de validité</span>
-          <select
-            value={days}
+          <Dropdown
+            aria-label="Durée de validité"
+            value={String(days)}
             onChange={(e) => setDays(Number(e.target.value))}
-            className="h-10 w-full rounded-md border border-border bg-bg px-3"
-          >
-            {SHARE_DURATIONS.map((d) => (
-              <option key={d} value={d}>
-                {d === 1 ? '24 heures' : `${d} jours`}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={SHARE_DURATIONS.map((d) => ({
+              value: String(d),
+              label: d === 1 ? '24 heures' : `${d} jours`,
+            }))}
+          />
+        </div>
         <Input
           label="Pour qui ? (facultatif, visible par vous)"
           maxLength={80}
@@ -115,7 +114,7 @@ export function ShareManager({ caseId, links }: { caseId: string; links: ShareLi
           onChange={(e) => setLabel(e.target.value)}
         />
       </div>
-      <Button onClick={create} loading={busy} disabled={!sections.length}>
+      <Button variant="dark" onClick={create} loading={busy} disabled={!sections.length}>
         <Link2 className="size-4" aria-hidden /> Créer le lien
       </Button>
       {url && (

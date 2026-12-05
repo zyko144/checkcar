@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { cn } from '@/lib/cn';
+import { Dropdown } from './dropdown';
 
 const control =
   'w-full rounded-md border bg-bg-elevated px-3 h-10 text-sm text-text placeholder:text-muted/70 transition-colors focus:border-primary focus:outline-none aria-[invalid=true]:border-danger';
@@ -56,29 +57,42 @@ export function Input({ label, error, hint, className, ...props }: InputProps) {
   );
 }
 
-type SelectProps = React.SelectHTMLAttributes<HTMLSelectElement> & {
+type SelectProps = {
   label: string;
   error?: string;
   options: ReadonlyArray<{ value: string; label: string }>;
+  name?: string;
+  value?: string | number;
+  defaultValue?: string | number;
+  disabled?: boolean;
+  required?: boolean;
+  className?: string;
+  onChange?: (e: { target: { value: string; name?: string } }) => void;
 };
 
-export function Select({ label, error, options, className, ...props }: SelectProps) {
+/** Liste de choix aux couleurs de l'app (voir Dropdown). */
+export function Select({
+  label,
+  error,
+  options,
+  className,
+  value,
+  defaultValue,
+  ...props
+}: SelectProps) {
   return (
     <Field label={label} error={error}>
       {(id, describedBy) => (
-        <select
+        <Dropdown
           id={id}
           aria-invalid={!!error}
           aria-describedby={describedBy}
-          className={cn(control, 'border-border', className)}
+          className={className}
+          options={options}
+          value={value === undefined ? undefined : String(value)}
+          defaultValue={defaultValue === undefined ? undefined : String(defaultValue)}
           {...props}
-        >
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        />
       )}
     </Field>
   );

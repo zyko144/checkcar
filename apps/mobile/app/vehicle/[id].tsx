@@ -49,7 +49,7 @@ import {
 } from '@/inspection';
 import { useAuth } from '@/auth';
 import { supabase } from '@/supabase';
-import { Button, Card, EmptyState, H1, Muted, Screen } from '@/ui';
+import { Button, Card, EmptyState, H1, ImportTile, Muted, Screen } from '@/ui';
 
 export default function VehicleScreen() {
   const { session } = useAuth();
@@ -202,7 +202,7 @@ export default function VehicleScreen() {
 
       <View style={{ flexDirection: 'row', gap: spacing[2] }}>
         <View style={{ flex: 1 }}>
-          <Button label="Visite" onPress={() => router.push(`/visit/${c.id}`)} />
+          <Button label="Visite" variant="dark" onPress={() => router.push(`/visit/${c.id}`)} />
         </View>
         {d.canWrite && (
           <View style={{ flex: 1 }}>
@@ -322,9 +322,10 @@ export default function VehicleScreen() {
           </ScrollView>
         )}
         {d.canWrite && (
-          <Button
-            label="Ajouter des photos"
-            variant="secondary"
+          <ImportTile
+            title="Importer des photos du véhicule"
+            hint="Depuis votre galerie"
+            icon="image-plus"
             loading={uploading}
             onPress={addPhotos}
           />
