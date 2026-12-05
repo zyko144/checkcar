@@ -79,7 +79,7 @@ export default async function Landing() {
         <span className="flex items-center gap-2">
           <Logo className="text-xl" />
           {!paymentsEnabled() && (
-            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary-light">
+            <span className="hidden rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary-light sm:inline-flex">
               Bêta gratuite
             </span>
           )}
