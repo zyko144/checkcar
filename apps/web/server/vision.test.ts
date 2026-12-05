@@ -1,23 +1,25 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getVisionExtractor } from './vision';
+import { describe, expect, it } from 'vitest';
+import { getVisionExtractors } from './vision';
 
-afterEach(() => vi.unstubAllEnvs());
+const env = (e: Record<string, string>) => e as unknown as NodeJS.ProcessEnv;
 
-describe('getVisionExtractor', () => {
+describe('getVisionExtractors', () => {
   it('sans clé : fonctionnalité désactivée, jamais simulée', () => {
-    vi.stubEnv('OPENAI_API_KEY', '');
-    vi.stubEnv('AI_PROVIDER', '');
-    expect(getVisionExtractor()).toBeNull();
+    expect(getVisionExtractors(env({}))).toEqual([]);
   });
-  it('AI_PROVIDER=none désactive même avec une clé', () => {
-    vi.stubEnv('OPENAI_API_KEY', 'sk-test');
-    vi.stubEnv('AI_PROVIDER', 'none');
-    expect(getVisionExtractor()).toBeNull();
+  it('AI_PROVIDER=none désactive même avec des clés', () => {
+    expect(getVisionExtractors(env({ GEMINI_API_KEY: 'k', AI_PROVIDER: 'none' }))).toEqual([]);
   });
-  it('clé présente : OpenAI avec modèle configurable', () => {
-    vi.stubEnv('OPENAI_API_KEY', 'sk-test');
-    vi.stubEnv('AI_PROVIDER', 'openai');
-    vi.stubEnv('OPENAI_MODEL', 'mon-modele');
-    expect(getVisionExtractor()).toMatchObject({ provider: 'openai', model: 'mon-modele' });
+  it('ordre par défaut : Gemini puis Groq (repli gratuit)', () => {
+    expect(
+      getVisionExtractors(env({ GROQ_API_KEY: 'g', GEMINI_API_KEY: 'k' })).map((x) => x.provider),
+    ).toEqual(['gemini', 'groq']);
+  });
+  it('ordre et modèle configurables', () => {
+    const r = getVisionExtractors(
+      env({ GROQ_API_KEY: 'g', GEMINI_API_KEY: 'k', AI_PROVIDER: 'groq', GROQ_MODEL: 'autre' }),
+    );
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ provider: 'groq', model: 'autre', maxImages: 3 });
   });
 });

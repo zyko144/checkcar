@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { cleanExtraction } from '@checkcar/schemas';
 import { getServerSupabase } from '@/lib/supabase/server';
 import { supabaseConfig } from '@/lib/supabase/config';
-import { EXTRACT_PROMPT_VERSION, getVisionExtractor } from '@/server/vision';
+import { EXTRACT_PROMPT_VERSION, getVisionExtractors } from '@/server/vision';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -45,8 +45,8 @@ export async function POST(req: NextRequest) {
   if (!userId) return fail('not_authenticated', 401);
   if (rateLimited(userId)) return fail('over_request_rate_limit', 429);
 
-  const extractor = getVisionExtractor();
-  if (!extractor) return fail('ai_not_configured', 503);
+  const extractors = getVisionExtractors();
+  if (!extractors.length) return fail('ai_not_configured', 503);
 
   let files: File[];
   try {
@@ -61,26 +61,32 @@ export async function POST(req: NextRequest) {
   )
     return fail('image_invalid', 400);
 
-  try {
-    const images = await Promise.all(
-      files.map(async (f) => ({
-        mime: f.type,
-        base64: Buffer.from(await f.arrayBuffer()).toString('base64'),
-      })),
-    );
-    const raw = await extractor.extract(images, AbortSignal.timeout(25_000));
-    // Les images ne sont ni stockées ni journalisées ici ; seule la sortie validée est renvoyée.
-    return NextResponse.json({
-      suggestions: cleanExtraction(raw),
-      provider: extractor.provider,
-      model: extractor.model,
-      prompt_version: EXTRACT_PROMPT_VERSION,
-    });
-  } catch (e) {
-    console.error('listing-extract failed', {
-      userId,
-      reason: e instanceof Error ? e.message : 'unknown',
-    });
-    return fail('ai_failed', 502);
+  const images = await Promise.all(
+    files.map(async (f) => ({
+      mime: f.type,
+      base64: Buffer.from(await f.arrayBuffer()).toString('base64'),
+    })),
+  );
+  const deadline = AbortSignal.timeout(27_000);
+  // Fournisseurs essayés dans l'ordre : un quota gratuit atteint bascule sur le suivant.
+  for (const ex of extractors) {
+    try {
+      const raw = await ex.extract(images, deadline);
+      // Les images ne sont ni stockées ni journalisées ici ; seule la sortie validée est renvoyée.
+      return NextResponse.json({
+        suggestions: cleanExtraction(raw),
+        provider: ex.provider,
+        model: ex.model,
+        prompt_version: EXTRACT_PROMPT_VERSION,
+      });
+    } catch (e) {
+      console.error('listing-extract provider failed', {
+        userId,
+        provider: ex.provider,
+        reason: e instanceof Error ? e.message : 'unknown',
+      });
+      if (deadline.aborted) break;
+    }
   }
+  return fail('ai_failed', 502);
 }

@@ -15,3 +15,5 @@
 **Alternatives.** Scraping serveur ou via un service tiers (refusé : risque juridique, blocages, contraire au cahier). OCR local (tesseract) : écarté pour l'instant (dépendance lourde, double implémentation web/mobile).
 
 **Conséquences.** Les images ne sont ni stockées ni journalisées par la route de lecture ; seule la sortie validée est renvoyée. Limite de débit en mémoire (20 lectures/heure/utilisateur et par instance) en attendant les quotas persistants (phase 6). Coût IA par lecture à suivre (phase 11).
+
+**Mise à jour (2026-12-05).** Adaptateur multi-fournisseurs compatible « chat completions » : Gemini (gratuit, recommandé), Groq (gratuit, repli), OpenAI (payant). Ordre d'essai configurable (`AI_PROVIDER`), repli automatique en cas d'échec ou de quota. Les niveaux gratuits peuvent réutiliser les données pour l'entraînement : réservés au développement ; passage au payant avant ouverture publique.

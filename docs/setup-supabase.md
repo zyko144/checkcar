@@ -61,10 +61,14 @@ insert into public.platform_roles (user_id, role) values ('<uuid>', 'admin');
 
 Sans clé, le bouton « Ajouter des captures » joint les images au dossier mais n'en lit pas le contenu (message clair à l'utilisateur).
 
-Pour l'activer (ADR-0010) : dans Vercel → projet `checkcar` → Settings → Environment Variables, ajouter **en type Secret** :
+Fournisseurs gratuits recommandés (ADR-0010), essayés dans cet ordre, avec repli automatique si un quota est atteint :
 
-- `OPENAI_API_KEY` = votre clé OpenAI (jamais dans Git ni dans l'app mobile)
-- `AI_PROVIDER` = `openai`
-- `OPENAI_MODEL` (facultatif) = modèle vision à utiliser, défaut `gpt-4.1-mini`
+| Fournisseur                 | Clé gratuite                         | Variable         | Modèle par défaut                 |
+| --------------------------- | ------------------------------------ | ---------------- | --------------------------------- |
+| Google Gemini (recommandé)  | https://aistudio.google.com/apikey   | `GEMINI_API_KEY` | `gemini-flash-latest`             |
+| Groq (repli)                | https://console.groq.com/keys        | `GROQ_API_KEY`   | `qwen/qwen3.6-27b` (3 images max) |
+| OpenAI (payant, facultatif) | https://platform.openai.com/api-keys | `OPENAI_API_KEY` | `gpt-4.1-mini`                    |
 
-puis redéployer. Le mobile appelle la même route via `EXPO_PUBLIC_API_URL`.
+Ajouter la ou les clés dans Vercel → projet `checkcar` → Settings → Environment Variables, **en type Secret**, puis redéployer. Jamais dans Git ni dans l'app mobile (le mobile appelle la même route via `EXPO_PUBLIC_API_URL`).
+
+> ⚠️ Offres gratuites : les requêtes peuvent être utilisées par le fournisseur pour améliorer ses modèles (c'est le cas du niveau gratuit Gemini). Parfait pour développer et tester ; **avant d'ouvrir l'app au public**, passer au niveau payant (coût de l'ordre de la fraction de centime par lecture) et le mentionner dans la politique de confidentialité / registre des sous-traitants.
