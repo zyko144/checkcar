@@ -1,5 +1,5 @@
 create schema tests;
-grant usage on schema tests to anon, authenticated;
+grant usage on schema tests to anon, authenticated, service_role;
 
 create function tests.ok(cond boolean, label text) returns void language plpgsql as $$
 begin
@@ -23,6 +23,6 @@ end $$;
 create function tests.login(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
 $$;
-grant execute on all functions in schema tests to anon, authenticated;
+grant execute on all functions in schema tests to anon, authenticated, service_role;
 create table tests.vars (k text primary key, v text);
-grant all on tests.vars to authenticated;
+grant all on tests.vars to authenticated, service_role;
