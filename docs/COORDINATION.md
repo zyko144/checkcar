@@ -81,3 +81,5 @@ _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, 
 - (ChatGPT, 2026-12-05) Ajustement demandé : appels de phare deux fois plus rapides (cycle 3,5 s), légende sous la voiture masquée visuellement, instructions lecteur d’écran conservées. CI : 16 tâches réussies après build séquentiel (course des types Next générés lors du premier passage).
 
 - (ChatGPT, 2026-12-06) Identité web livrée selon le choix final du porteur : symbole V/route seul, bleu plus clair uniforme et léger verre satiné, sans wordmark visible. Favicons/PWA harmonisés. Vérification Chrome 1280/390 px : image chargée, aucun texte dans le logo, en-tête sans débordement ; 19 tâches CI réussies.
+
+- (ChatGPT, 2026-12-06) Choix final : logo web/mobile bleu profond #000988 selon échantillon, reflets discrets, symbole seul sans néon ni animation. Icônes harmonisées. CI 19/19 et export Android validés ; pas de test sur appareil physique. Publication web Vercel demandée par le porteur.

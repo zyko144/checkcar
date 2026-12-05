@@ -7,47 +7,20 @@ import Svg, {
   RadialGradient,
   Stop,
 } from 'react-native-svg';
-import { carFrontArt as a, colors, logoArt } from '@checkcar/design-tokens';
-import { Text, View } from 'react-native';
+import { carFrontArt as a, colors } from '@checkcar/design-tokens';
+import { Image, View } from 'react-native';
+import brandSymbol from '../assets/veyro-logo.png';
 
-/** Logo : silhouette en trait bleu + wordmark (cf. maquette). */
+/** Symbole seul, identique au site, sans halo ni animation. */
 export function Logo({ size = 28 }: { size?: number }) {
+  const dimension = size * 1.8;
   return (
-    <View accessibilityRole="header" accessibilityLabel="Veyro">
-      <Svg width={size * 2.6} height={size * 1.05} viewBox={logoArt.viewBox}>
-        <Defs>
-          <LinearGradient id="lg" x1="0" x2="1" y1="0" y2="0">
-            <Stop offset="0" stopColor={colors.primaryLight} />
-            <Stop offset="1" stopColor={colors.primary} />
-          </LinearGradient>
-        </Defs>
-        <Path
-          d={logoArt.roof}
-          fill="none"
-          stroke="url(#lg)"
-          strokeWidth={4.5}
-          strokeLinecap="round"
-        />
-        <Path
-          d={logoArt.window}
-          fill="none"
-          stroke={colors.primary}
-          strokeWidth={3}
-          strokeLinecap="round"
-          opacity={0.7}
-        />
-      </Svg>
-      <Text
-        style={{
-          color: colors.text,
-          fontSize: size * 1.25,
-          fontWeight: '700',
-          marginTop: -size * 0.35,
-          letterSpacing: -0.5,
-        }}
-      >
-        Vey<Text style={{ color: colors.primaryLight }}>ro</Text>
-      </Text>
+    <View accessible accessibilityRole="image" accessibilityLabel="Veyro">
+      <Image
+        source={brandSymbol}
+        style={{ width: dimension, height: dimension }}
+        resizeMode="contain"
+      />
     </View>
   );
 }

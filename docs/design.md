@@ -56,3 +56,9 @@ Ajustement final du porteur : cycle des appels de phare réduit de 7 à 3,5 seco
 - Icônes navigateur, Apple et PWA régénérées depuis le même symbole. Badge bêta affiché à partir de `sm` dans l'en-tête public pour conserver les actions à 390 px.
 - Identité mobile native historique conservée ; ce changement concerne le site web.
 - Validation : Chrome à 1280 et 390 px, symbole seul et image décodée, en-tête sans débordement ; format, lint, types, tests et build validés (19 tâches CI).
+
+## Bleu de référence — web/mobile
+
+Choix final du porteur : échantillon de bleu profond #000988, reflets discrets, symbole seul sans wordmark et sans néon ni animation. Le logo final est `apps/web/public/brand/veyro-deep-blue.png`, copié dans `apps/mobile/assets/veyro-logo.png`. Les icônes web, Apple, PWA et Expo reprennent le symbole. Le nom accessible reste Veyro.
+
+Validation : 19 tâches CI réussies et export Android Expo. Pas de validation sur appareil physique ni de publication d'une nouvelle application native ; une nouvelle compilation native est nécessaire pour les icônes de lancement.
