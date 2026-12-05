@@ -304,3 +304,4 @@ export const REPORT_REASON_LABEL: Record<string, string> = {
   privacy: 'Données personnelles',
   other: 'Autre',
 };
+export * from './histovec';

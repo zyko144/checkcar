@@ -250,3 +250,4 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 }
 export * from './csv';
 export * from './photo-inspection';
+export * from './histovec';
