@@ -1,14 +1,24 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { getCase, knowledgeForCase, latestAnalysis, signedPhotoUrls } from '@checkcar/api-client';
+import { ArrowLeft, ExternalLink, FileDown } from 'lucide-react';
+import {
+  getCase,
+  knowledgeForCase,
+  latestAnalysis,
+  latestVisit,
+  listDocuments,
+  signedPhotoUrls,
+} from '@checkcar/api-client';
+import { DocumentManager } from '@/components/documents/document-manager';
+import { VisitRunner } from '@/components/visit/visit-runner';
 import { AnalysisPanel } from '@/components/analysis/analysis-panel';
 import { canOrg, caseTitle, formatKm, formatPrice } from '@checkcar/domain';
 import { CaseEditor } from '@/components/cases/case-editor';
 import { PhotoManager } from '@/components/cases/photo-manager';
 import { WatchPoints } from '@/components/knowledge/bits';
 import { Badge } from '@/components/ui/display';
+import { buttonClass } from '@/components/ui/button';
 import { getOrgContext, getServerSupabase, getSessionUser } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Dossier véhicule' };
@@ -23,11 +33,15 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const detail = await getCase(sb, id);
   if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
   const c = detail.case;
+  const [documents, visit] = await Promise.all([
+    listDocuments(sb, id).catch(() => []),
+    latestVisit(sb, id).catch(() => null),
+  ]);
   const [urls, ctx, watch, last] = await Promise.all([
-    signedPhotoUrls(
-      sb,
-      detail.photos.map((p) => p.storage_path),
-    ),
+    signedPhotoUrls(sb, [
+      ...detail.photos.map((p) => p.storage_path),
+      ...(visit?.visit_items.flatMap((i) => (i.photo_path ? [i.photo_path] : [])) ?? []),
+    ]),
     getOrgContext(user.id),
     knowledgeForCase(sb, c.id).catch(() => []),
     latestAnalysis(sb, c.id).catch(() => null),
@@ -73,6 +87,11 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
             </>
           )}
         </p>
+        <div>
+          <a href={`/api/v1/cases/${c.id}/report`} className={buttonClass('secondary', 'sm')}>
+            <FileDown className="size-4" aria-hidden /> Télécharger le rapport PDF
+          </a>
+        </div>
         <p className="text-xs text-muted">
           Les informations ci-dessous sont à confirmer avant toute décision. CheckCar n’est pas une
           expertise mécanique.
@@ -83,6 +102,15 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         <AnalysisPanel caseId={c.id} last={last} canWrite={detail.canWrite} />
         <WatchPoints items={watch} engineKnown={!!c.engine} />
         <CaseEditor detail={detail} canDelete={canDelete} />
+        <VisitRunner
+          key={visit ? `${visit.id}-${visit.completed_at ?? ''}` : 'none'}
+          caseId={c.id}
+          visit={visit}
+          photoUrls={urls}
+          knowledge={watch.map((k) => ({ id: k.id, checks: k.checks }))}
+          canWrite={detail.canWrite}
+        />
+        <DocumentManager caseId={c.id} documents={documents} canWrite={detail.canWrite} />
         <PhotoManager caseId={c.id} photos={detail.photos} urls={urls} canWrite={detail.canWrite} />
       </div>
     </>
