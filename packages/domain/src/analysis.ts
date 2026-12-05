@@ -110,6 +110,61 @@ const GENERIC_CHECKLIST = [
   'Faire un essai routier (freinage, embrayage/boîte, direction)',
 ];
 
+/**
+ * Questions adaptées à CE véhicule, déduites de ses caractéristiques (kilométrage, âge, carburant, boîte, vendeur…).
+ * Elles passent avant les questions génériques.
+ */
+export function contextualQuestions(v: CaseValues, now = new Date()): string[] {
+  const q: string[] = [];
+  const age = v.year ? Math.max(0, now.getFullYear() - v.year) : null;
+  const perYear = v.mileage_km != null && age != null ? v.mileage_km / Math.max(1, age) : null;
+  if (perYear != null && perYear > 25000) {
+    q.push(
+      'Pourquoi le véhicule a-t-il autant roulé ? Plutôt autoroute (moins usant) ou ville / courts trajets ?',
+    );
+    q.push('Était-ce un véhicule de société, de VTC ou de location ?');
+    q.push(
+      'Quelles pièces d’usure ont été changées récemment (embrayage, freins, amortisseurs, distribution) ?',
+    );
+  } else if (perYear != null && age != null && age >= 3 && perYear < 5000) {
+    q.push(
+      'Pourquoi a-t-il si peu roulé ? Est-il resté longtemps immobilisé, et où était-il stationné ?',
+    );
+    q.push(
+      'A-t-il été entretenu chaque année malgré le faible kilométrage (vidange, batterie, pneus) ?',
+    );
+  }
+  if (v.mileage_km != null && v.mileage_km >= 100000)
+    q.push(
+      'La courroie ou chaîne de distribution a-t-elle été remplacée ? À quel kilométrage, avec facture ?',
+    );
+  if (age != null && age >= 10)
+    q.push(
+      'Y a-t-il de la corrosion sur le soubassement ou les bas de caisse ? Le véhicule a-t-il dormi dehors ?',
+    );
+  if (v.fuel === 'diesel')
+    q.push(
+      'Le véhicule fait-il surtout des trajets courts ? Des soucis de filtre à particules ou de vanne EGR ?',
+    );
+  if (v.fuel === 'electric' || v.fuel === 'plugin_hybrid')
+    q.push(
+      'Pouvez-vous fournir un certificat de santé de la batterie (SOH) ? Comment était-il rechargé (prise, borne rapide) ?',
+    );
+  if (v.fuel === 'hybrid') q.push('La batterie hybride a-t-elle déjà été contrôlée ou remplacée ?');
+  if (v.fuel === 'lpg')
+    q.push('L’installation GPL est-elle d’origine ou montée après coup ? Avec quel certificat ?');
+  if (v.gearbox === 'automatic')
+    q.push(
+      'La vidange de la boîte automatique a-t-elle été faite ? Y a-t-il des à-coups au passage des rapports ?',
+    );
+  if (v.power_hp != null && v.power_hp >= 200)
+    q.push('Le véhicule a-t-il été reprogrammé ou utilisé sur circuit ?');
+  if (v.seller_type === 'professional')
+    q.push('Quelle garantie proposez-vous, et que couvre-t-elle exactement ?');
+  if (v.seller_type === 'private') q.push('Depuis quand l’avez-vous, et pourquoi le vendez-vous ?');
+  return q;
+}
+
 /** Contrôles de cohérence fondés uniquement sur les champs du dossier. */
 export function consistencyChecks(v: CaseValues, now = new Date()): ConsistencyCheck[] {
   const out: ConsistencyCheck[] = [];
@@ -300,6 +355,7 @@ export function buildAnalysis(input: AnalysisInput): AnalysisReport {
     consistency_checks: checks,
     known_watch_points: watch,
     questions_for_seller: uniq([
+      ...contextualQuestions(v, now),
       ...watch.flatMap((w) => w.what_to_ask),
       ...GENERIC_QUESTIONS,
     ]).slice(0, 15),

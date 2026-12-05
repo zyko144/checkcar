@@ -207,3 +207,31 @@ describe('script de négociation IA', () => {
     expect(ko.negotiation?.script).toBeUndefined();
   });
 });
+
+describe('questions adaptées au véhicule', () => {
+  it('beaucoup de km : demander pourquoi, en premier', () => {
+    const r = buildAnalysis({
+      values: { ...full, year: 2021, mileage_km: 180000, fuel: 'diesel', seller_type: 'private' },
+      provenance: {},
+      photoCount: 0,
+      documentCount: 0,
+      knowledge: [],
+      now,
+    });
+    expect(r.questions_for_seller[0]).toMatch(/autant roulé/);
+    expect(r.questions_for_seller.join(' ')).toMatch(/distribution/);
+    expect(r.questions_for_seller.join(' ')).toMatch(/filtre à particules/);
+    expect(r.questions_for_seller.join(' ')).toMatch(/pourquoi le vendez-vous/);
+  });
+  it('très peu de km : demander pourquoi si peu', () => {
+    const r = buildAnalysis({
+      values: { ...full, year: 2015, mileage_km: 20000 },
+      provenance: {},
+      photoCount: 0,
+      documentCount: 0,
+      knowledge: [],
+      now,
+    });
+    expect(r.questions_for_seller[0]).toMatch(/si peu roulé/);
+  });
+});
