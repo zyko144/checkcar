@@ -13,11 +13,24 @@ describe('getVisionExtractors', () => {
   it('ordre par défaut : Gemini puis Groq (repli gratuit)', () => {
     expect(
       getVisionExtractors(env({ GROQ_API_KEY: 'g', GEMINI_API_KEY: 'k' })).map((x) => x.provider),
-    ).toEqual(['gemini', 'groq']);
+    ).toEqual(['gemini', 'gemini', 'gemini', 'groq']);
   });
-  it('plusieurs clés dans une variable : une tentative par clé, dans l’ordre', () => {
-    const r = getVisionExtractors(env({ GEMINI_API_KEY: 'k1, k2\nk3', GROQ_API_KEY: 'g' }));
-    expect(r.map((x) => x.provider)).toEqual(['gemini', 'gemini', 'gemini', 'groq']);
+  it('plusieurs clés : chaque modèle rapide est essayé sur chaque clé, puis le repli', () => {
+    const r = getVisionExtractors(env({ GEMINI_API_KEY: 'k1, k2', GROQ_API_KEY: 'g' }));
+    expect(r.map((x) => x.model)).toEqual([
+      'gemini-3.1-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash-lite',
+      'gemini-flash-latest',
+      'gemini-flash-latest',
+      expect.any(String),
+    ]);
+  });
+  it('GEMINI_MODEL passe en premier', () => {
+    expect(
+      getVisionExtractors(env({ GEMINI_API_KEY: 'k', GEMINI_MODEL: 'mon-modele' }))[0]!.model,
+    ).toBe('mon-modele');
   });
   it('ordre et modèle configurables', () => {
     const r = getVisionExtractors(

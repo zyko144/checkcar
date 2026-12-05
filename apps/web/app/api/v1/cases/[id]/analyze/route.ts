@@ -18,9 +18,10 @@ const ANALYSIS_PROMPT_VERSION = 'analysis-summary@1';
 const DAILY_LIMIT = Number(process.env.ANALYSIS_DAILY_LIMIT) || 10;
 
 const SYSTEM = `Tu aides un acheteur de voiture d'occasion en France. On te donne les informations saisies sur une annonce et le rapport calculé par CheckCar.
-Réponds UNIQUEMENT en JSON : {"summary": string, "extra_checks": [{"label": string, "explanation": string, "evidence_refs": [string]}]}.
+Réponds UNIQUEMENT en JSON : {"summary": string, "extra_checks": [{"label": string, "explanation": string, "evidence_refs": [string]}], "negotiation_script": string}.
 Règles :
 - summary : 2 à 4 phrases neutres, en français, au plus 600 caractères, fondées uniquement sur les données fournies.
+- negotiation_script : 3 à 5 phrases, en tutoyant l'acheteur, sur COMMENT négocier ce véhicule : par quoi commencer, quels arguments du rapport utiliser et pourquoi, quoi dire. Aucun montant chiffré, aucun fait absent du rapport.
 - extra_checks : au plus 3 points À VÉRIFIER auprès du vendeur, chacun relié (evidence_refs) aux noms de champs fournis qui le justifient.
 - N'invente aucun fait : ni fiabilité, ni rappel constructeur, ni panne connue, ni prix de marché, ni historique.
 - Ne certifie jamais l'état du véhicule, ne donne aucune note globale, ne dis pas « bonne affaire » ni « à éviter ».
@@ -105,9 +106,13 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
             explanation,
           })),
           watch_points: report.known_watch_points.map((w) => w.title),
+          negotiation_arguments: report.negotiation?.points.map((p) => ({
+            argument: p.argument,
+            based_on: p.based_on,
+          })),
         },
       });
-      const deadline = AbortSignal.timeout(15_000);
+      const deadline = AbortSignal.timeout(22_000);
       for (const p of providers) {
         try {
           report = mergeAiEnrichment(
