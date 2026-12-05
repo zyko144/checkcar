@@ -177,6 +177,7 @@ export function EmptyState({
 }
 
 export const s = StyleSheet.create({
+  h2: { color: colors.text, fontSize: fontSize.lg, fontWeight: '700' },
   screen: { flex: 1, backgroundColor: colors.bg },
   h1: { color: colors.text, fontSize: fontSize['2xl'], fontWeight: '700', letterSpacing: -0.5 },
   muted: { color: colors.textMuted, fontSize: fontSize.md, lineHeight: 22 },

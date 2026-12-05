@@ -87,7 +87,7 @@ export const LEGAL: Record<string, LegalDoc> = {
         h: 'Durées de conservation',
         p: [
           'Compte et dossiers : tant que le compte est actif ; suppression définitive sur demande (au plus tard sous 30 jours).',
-          `Compte inactif : ${TBD} (proposition : suppression après 3 ans d’inactivité, après e-mail de prévenance).`,
+          'Compte inactif : après 3 ans sans connexion, un e-mail vous prévient ; sans connexion dans les 30 jours, le compte et ses données sont supprimés (sauf abonnement en cours).',
           'Liens de partage : jusqu’à leur expiration ou révocation.',
           'Factures : 10 ans (obligation comptable).',
           'Journaux techniques : 12 mois au plus.',
