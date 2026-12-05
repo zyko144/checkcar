@@ -40,7 +40,13 @@ import { Chips, CompletenessBar, ProvenancePill } from '@/cases';
 import { pickCleanImages, readFile } from '@/images';
 import { WatchPointsCard } from '@/knowledge';
 import { AnalysisCard } from '@/analysis';
-import { DocumentsCard, FavoriteNoteCard, friendlyError, shareReport } from '@/inspection';
+import {
+  DocumentsCard,
+  FavoriteNoteCard,
+  friendlyError,
+  shareReport,
+  SimilarListingsCard,
+} from '@/inspection';
 import { useAuth } from '@/auth';
 import { supabase } from '@/supabase';
 import { Button, Card, EmptyState, H1, Muted, Screen } from '@/ui';
@@ -228,6 +234,7 @@ export default function VehicleScreen() {
 
       <AnalysisCard caseId={c.id} canWrite={d.canWrite} />
       <WatchPointsCard items={watch} engineKnown={!!c.engine} />
+      <SimilarListingsCard values={c} />
       <DocumentsCard caseId={c.id} canWrite={d.canWrite} />
       {d.saved && <FavoriteNoteCard caseId={c.id} initial={d.favoriteNote} />}
 
