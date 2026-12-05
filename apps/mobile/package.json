@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@checkcar/api-client": "workspace:*",
     "@checkcar/design-tokens": "workspace:*",
     "@checkcar/domain": "workspace:*",
     "@checkcar/schemas": "workspace:*",

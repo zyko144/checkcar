@@ -172,6 +172,9 @@ export const ERROR_MESSAGES: Record<string, string> = {
   not_found: 'Élément introuvable.',
   network: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
   not_configured: 'Le service d’authentification n’est pas encore configuré.',
+  photo_type: 'Format de photo non accepté (JPEG, PNG ou WebP).',
+  photo_too_large: 'Photo trop lourde (10 Mo maximum).',
+  '23514': 'Une valeur est hors des limites autorisées.',
 };
 
 /** Traduit une erreur (Supabase, Postgres, réseau) en message lisible ; jamais de détail technique brut. */

@@ -20,6 +20,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@checkcar/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@checkcar/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
@@ -96,6 +99,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@checkcar/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@checkcar/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
@@ -151,6 +157,22 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4))
+
+  packages/api-client:
+    dependencies:
+      '@checkcar/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      '@checkcar/config':
+        specifier: workspace:*
+        version: link:../config
+      '@supabase/supabase-js':
+        specifier: ^2.120.0
+        version: 2.120.0
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4))
