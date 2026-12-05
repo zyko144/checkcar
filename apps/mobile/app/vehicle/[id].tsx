@@ -40,10 +40,14 @@ import { Chips, CompletenessBar, ProvenancePill } from '@/cases';
 import { pickCleanImages, readFile } from '@/images';
 import { WatchPointsCard } from '@/knowledge';
 import { AnalysisCard } from '@/analysis';
+import { DocumentsCard, friendlyError, shareReport } from '@/inspection';
+import { useAuth } from '@/auth';
 import { supabase } from '@/supabase';
 import { Button, Card, EmptyState, H1, Muted, Screen } from '@/ui';
 
 export default function VehicleScreen() {
+  const { session } = useAuth();
+  const [sharing, setSharing] = useState(false);
   const { id } = useLocalSearchParams<{ id: string }>();
   const [d, setD] = useState<CaseDetail | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
@@ -190,8 +194,32 @@ export default function VehicleScreen() {
         )}
       </View>
 
+      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+        <View style={{ flex: 1 }}>
+          <Button label="Visite" onPress={() => router.push(`/visit/${c.id}`)} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            label="Rapport PDF"
+            variant="secondary"
+            loading={sharing}
+            onPress={async () => {
+              setSharing(true);
+              try {
+                await shareReport(c.id, session?.access_token);
+              } catch (e) {
+                Alert.alert('Rapport indisponible', friendlyError(e));
+              } finally {
+                setSharing(false);
+              }
+            }}
+          />
+        </View>
+      </View>
+
       <AnalysisCard caseId={c.id} canWrite={d.canWrite} />
       <WatchPointsCard items={watch} engineKnown={!!c.engine} />
+      <DocumentsCard caseId={c.id} canWrite={d.canWrite} />
 
       <Text style={{ color: colors.text, fontWeight: '600' }}>Suivi</Text>
       {d.canWrite ? (

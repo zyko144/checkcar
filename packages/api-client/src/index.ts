@@ -3,9 +3,14 @@
  * de l'utilisateur : la RLS et les fonctions SQL restent l'autorité (ADR-0009).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { DOCUMENT_MIME, MAX_DOCUMENT_BYTES, VISIT_TEMPLATE_VERSION } from '@checkcar/domain';
 import type {
   AnalysisReport,
   CaseField,
+  DocumentStatus,
+  DocumentType,
+  VisitItemStatus,
+  VisitTemplateItem,
   CaseValues,
   KnowledgeScope,
   KnowledgeStatus,
@@ -463,4 +468,198 @@ export async function requestAnalysis(
       code: body.error ?? 'analysis_failed',
     });
   return body as { run_id: string; report: AnalysisReport; ai: boolean };
+}
+
+// ─── Documents (phase 7) ────────────────────────────────────────────
+export const DOCUMENT_BUCKET = 'case-documents';
+export type VehicleDocument = {
+  id: string;
+  case_id: string;
+  storage_path: string;
+  document_type: DocumentType;
+  file_name: string;
+  mime: string;
+  size_bytes: number;
+  document_date: string | null;
+  comment: string | null;
+  status: DocumentStatus;
+  warning: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+};
+
+export async function listDocuments(sb: SupabaseClient, caseId: string) {
+  return (check(
+    await sb
+      .from('vehicle_documents')
+      .select(
+        'id, case_id, storage_path, document_type, file_name, mime, size_bytes, document_date, comment, status, warning, uploaded_by, created_at',
+      )
+      .eq('case_id', caseId)
+      .order('created_at', { ascending: false }),
+  ) ?? []) as VehicleDocument[];
+}
+
+export async function uploadDocument(
+  sb: SupabaseClient,
+  caseId: string,
+  file: Blob | ArrayBuffer,
+  meta: {
+    mime: string;
+    fileName: string;
+    type: DocumentType;
+    date?: string | null;
+    comment?: string | null;
+  },
+) {
+  if (!(DOCUMENT_MIME as readonly string[]).includes(meta.mime))
+    throw Object.assign(new Error('document_type'), { code: 'document_type' });
+  const size = file instanceof Blob ? file.size : file.byteLength;
+  if (!size || size > MAX_DOCUMENT_BYTES)
+    throw Object.assign(new Error('document_too_large'), { code: 'document_too_large' });
+  const ext = meta.mime === 'application/pdf' ? 'pdf' : meta.mime === 'image/png' ? 'png' : 'jpg';
+  const path = `cases/${caseId}/${crypto.randomUUID()}.${ext}`;
+  check(
+    await sb.storage
+      .from(DOCUMENT_BUCKET)
+      .upload(path, file, { contentType: meta.mime, upsert: false }),
+  );
+  const { error } = await sb.from('vehicle_documents').insert({
+    case_id: caseId,
+    storage_path: path,
+    document_type: meta.type,
+    file_name: meta.fileName.slice(0, 200) || `document.${ext}`,
+    mime: meta.mime,
+    size_bytes: size,
+    document_date: meta.date || null,
+    comment: meta.comment?.trim() || null,
+  });
+  if (error) {
+    await sb.storage.from(DOCUMENT_BUCKET).remove([path]);
+    throw error;
+  }
+  return path;
+}
+
+export async function updateDocument(
+  sb: SupabaseClient,
+  id: string,
+  patch: Partial<
+    Pick<VehicleDocument, 'document_type' | 'document_date' | 'comment' | 'file_name'>
+  >,
+) {
+  check(await sb.from('vehicle_documents').update(patch).eq('id', id));
+}
+
+export async function deleteDocument(
+  sb: SupabaseClient,
+  doc: Pick<VehicleDocument, 'id' | 'storage_path'>,
+) {
+  check(await sb.from('vehicle_documents').delete().eq('id', doc.id));
+  await sb.storage.from(DOCUMENT_BUCKET).remove([doc.storage_path]);
+}
+
+/** Lien de téléchargement temporaire (5 min par défaut). */
+export async function documentUrl(
+  sb: SupabaseClient,
+  path: string,
+  expiresIn = 300,
+  download?: string,
+) {
+  return check(
+    await sb.storage
+      .from(DOCUMENT_BUCKET)
+      .createSignedUrl(path, expiresIn, download ? { download } : undefined),
+  )!.signedUrl;
+}
+
+// ─── Visites (phase 7) ──────────────────────────────────────────────
+export type VisitItem = {
+  id: string;
+  item_key: string;
+  step: string;
+  label: string;
+  position: number;
+  source_ref: string | null;
+  status: VisitItemStatus;
+  note: string | null;
+  photo_path: string | null;
+  updated_by: string | null;
+  updated_at: string | null;
+};
+export type Visit = {
+  id: string;
+  case_id: string;
+  template_version: string;
+  started_by: string | null;
+  started_at: string;
+  completed_at: string | null;
+  visit_items: VisitItem[];
+};
+
+/** Dernière visite du dossier (en cours de préférence), points triés. */
+export async function latestVisit(sb: SupabaseClient, caseId: string) {
+  const v = check(
+    await sb
+      .from('visits')
+      .select('id, case_id, template_version, started_by, started_at, completed_at, visit_items(*)')
+      .eq('case_id', caseId)
+      .order('completed_at', { ascending: false, nullsFirst: true })
+      .order('started_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ) as Visit | null;
+  if (v) v.visit_items.sort((a, b) => a.position - b.position);
+  return v;
+}
+
+export async function startVisit(sb: SupabaseClient, caseId: string, items: VisitTemplateItem[]) {
+  return check(
+    await sb.rpc('start_visit', {
+      p_case: caseId,
+      p_template_version: VISIT_TEMPLATE_VERSION,
+      p_items: items.map(({ key, step, label, source_ref }) => ({
+        key,
+        step,
+        label,
+        source_ref: source_ref ?? null,
+      })),
+    }),
+  ) as string;
+}
+
+export async function setVisitItem(
+  sb: SupabaseClient,
+  itemId: string,
+  status: VisitItemStatus,
+  note: string | null,
+  photoPath: string | null,
+) {
+  check(
+    await sb.rpc('set_visit_item', {
+      p_item: itemId,
+      p_status: status,
+      p_note: note,
+      p_photo_path: photoPath,
+    }),
+  );
+}
+
+export async function setVisitCompleted(sb: SupabaseClient, visitId: string, completed: boolean) {
+  check(await sb.rpc('set_visit_completed', { p_visit: visitId, p_completed: completed }));
+}
+
+/** Photo d'un point de visite : stockée avec les photos privées du dossier (sans ligne de galerie). */
+export async function uploadVisitPhoto(
+  sb: SupabaseClient,
+  caseId: string,
+  file: Blob | ArrayBuffer,
+) {
+  const path = `cases/${caseId}/visit-${crypto.randomUUID()}.jpg`;
+  check(
+    await sb.storage
+      .from(PHOTO_BUCKET)
+      .upload(path, file, { contentType: 'image/jpeg', upsert: false }),
+  );
+  return path;
 }

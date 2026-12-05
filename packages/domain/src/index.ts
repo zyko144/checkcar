@@ -179,6 +179,10 @@ export const ERROR_MESSAGES: Record<string, string> = {
   knowledge_locked: 'Fiche publiée : dépubliez-la avant de la modifier.',
   invalid_transition: 'Action impossible dans l’état actuel de la fiche.',
   analysis_failed: 'L’analyse a échoué. Réessayez dans un instant.',
+  document_type: 'Format non accepté : PDF, JPG ou PNG uniquement.',
+  document_too_large: 'Document trop lourd (10 Mo maximum).',
+  visit_completed: 'Cette visite est terminée. Rouvrez-la pour la modifier.',
+  offline: 'Hors ligne : vérifiez votre connexion, la modification n’a pas été enregistrée.',
   quota_exceeded: 'Limite d’analyses atteinte pour aujourd’hui. Réessayez demain.',
   analysis_in_progress: 'Une analyse est déjà en cours pour ce dossier.',
   analysis_not_configured: 'L’analyse n’est pas encore activée sur ce serveur.',
@@ -204,3 +208,4 @@ export function errorMessage(err: unknown): string {
 export * from './vehicle';
 export * from './knowledge';
 export * from './analysis';
+export * from './inspection';
