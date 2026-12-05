@@ -75,7 +75,14 @@ type Spec = {
   model: string;
   maxImages: number;
   strictSchema: boolean;
+  /** Paramètres propres au fournisseur (ex. réflexion courte pour Gemini : lecture rapide). */
+  extra?: Record<string, unknown>;
 };
+
+/** Délai par tentative : au-delà, on passe à la clé ou au fournisseur suivant. */
+export const ATTEMPT_TIMEOUT_MS = 12_000;
+export const attemptSignal = (deadline: AbortSignal) =>
+  AbortSignal.any([deadline, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)]);
 
 /** Plusieurs clés possibles par fournisseur, séparées par virgule, espace ou retour à la ligne (rotation sur quota). */
 const keys = (v?: string) => (v ?? '').split(/[\s,;]+/).filter(Boolean);
@@ -90,6 +97,8 @@ function specs(env: NodeJS.ProcessEnv): Record<string, Spec[]> {
       model: env.GEMINI_MODEL || 'gemini-flash-latest',
       maxImages: 4,
       strictSchema: false,
+      // valeurs acceptées par l'API : none | low | medium | high ; « low » évite les longues réflexions sur des images
+      extra: { reasoning_effort: env.GEMINI_REASONING || 'low' },
     })),
     groq: keys(env.GROQ_API_KEY).map((apiKey) => ({
       provider: 'groq',
@@ -122,6 +131,7 @@ function extractor(s: Spec): VisionExtractor {
         headers: { Authorization: `Bearer ${s.apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: s.model,
+          ...s.extra,
           temperature: 0,
           response_format: s.strictSchema
             ? {
@@ -194,6 +204,7 @@ export function getTextProviders(env: NodeJS.ProcessEnv = process.env): TextProv
           headers: { Authorization: `Bearer ${s.apiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model: s.model,
+            ...s.extra,
             temperature: 0.2,
             response_format: { type: 'json_object' },
             messages: [
@@ -243,6 +254,7 @@ export function getVisionAskers(env: NodeJS.ProcessEnv = process.env): VisionAsk
           headers: { Authorization: `Bearer ${s.apiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model: s.model,
+            ...s.extra,
             temperature: 0,
             response_format: { type: 'json_object' },
             messages: [

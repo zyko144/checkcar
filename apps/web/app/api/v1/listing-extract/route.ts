@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { cleanExtraction } from '@checkcar/schemas';
 import { requestSupabase } from '@/server/auth';
-import { EXTRACT_PROMPT_VERSION, getVisionExtractors } from '@/server/vision';
+import { attemptSignal, EXTRACT_PROMPT_VERSION, getVisionExtractors } from '@/server/vision';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
   // Fournisseurs essayés dans l'ordre : un quota gratuit atteint bascule sur le suivant.
   for (const ex of extractors) {
     try {
-      const raw = await ex.extract(images, deadline);
+      const raw = await ex.extract(images, attemptSignal(deadline));
       // Les images ne sont ni stockées ni journalisées ici ; seule la sortie validée est renvoyée.
       return NextResponse.json({
         suggestions: cleanExtraction(raw),

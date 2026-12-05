@@ -8,7 +8,7 @@ import {
   PHOTO_INSPECTION_PROMPT_VERSION,
 } from '@checkcar/schemas';
 import { requestSupabase } from '@/server/auth';
-import { getVisionAskers } from '@/server/vision';
+import { attemptSignal, getVisionAskers } from '@/server/vision';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   for (const a of askers) {
     try {
       const n = Math.min(images.length, a.maxImages);
-      const raw = await a.ask(SYSTEM, text, images.slice(0, n), deadline);
+      const raw = await a.ask(SYSTEM, text, images.slice(0, n), attemptSignal(deadline));
       return NextResponse.json({
         inspection: cleanPhotoInspection(raw, n, !!declared),
         photo_ids: images.slice(0, n).map((i) => i.id),

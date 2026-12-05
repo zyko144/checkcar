@@ -9,7 +9,7 @@ import {
 } from '@checkcar/domain';
 import { fieldProvenance, getCase, knowledgeForCase } from '@checkcar/api-client';
 import { requestSupabase, serviceSupabase } from '@/server/auth';
-import { getTextProviders } from '@/server/vision';
+import { attemptSignal, getTextProviders } from '@/server/vision';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -113,7 +113,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
           report = mergeAiEnrichment(
             report,
             values,
-            (await p.complete(SYSTEM, prompt, deadline)) as never,
+            (await p.complete(SYSTEM, prompt, attemptSignal(deadline))) as never,
           );
           used = { provider: p.provider, model: p.model };
           break;
