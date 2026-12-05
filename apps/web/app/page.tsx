@@ -24,8 +24,8 @@ const tiles = [
   },
   {
     icon: BookOpen,
-    title: 'Nos conseils',
-    text: 'Points de vigilance documentés par génération, moteur et boîte, avec leurs sources.',
+    title: 'Guides sourcés',
+    text: 'Contrôle technique, gage, vices cachés, garanties : les règles à connaître, sources officielles à l’appui.',
   },
 ];
 
@@ -37,6 +37,33 @@ const steps = [
   'Documents',
   'Comparaison',
   'Décision',
+];
+
+const FAQ: [string, string][] = [
+  [
+    'Veyro est-il gratuit ?',
+    'Oui, entièrement pendant la bêta, sans carte bancaire. Des offres payantes ouvriront plus tard ; vous pouvez demander à être prévenu depuis la page Tarifs.',
+  ],
+  [
+    'Avec quelles annonces ça marche ?',
+    'Toutes : collez le lien, le texte de l’annonce ou des captures d’écran. Les informations visibles sont lues pour pré-remplir le dossier, et vous confirmez chaque champ.',
+  ],
+  [
+    'Que fait l’intelligence artificielle ?',
+    'Elle lit les captures, repère des incohérences possibles et rédige des questions à poser. Elle ne décide rien et ne certifie rien : chaque résultat est présenté comme un indice, avec sa provenance.',
+  ],
+  [
+    'Veyro remplace-t-il un mécanicien ?',
+    'Non. Veyro vous aide à préparer l’achat et la visite. En cas de doute sur un point important, faites examiner la voiture par un professionnel.',
+  ],
+  [
+    'Que deviennent mes données ?',
+    'Elles servent uniquement à vos dossiers. Vous pouvez les télécharger ou supprimer votre compte à tout moment depuis les Paramètres. Les détails sont dans la politique de confidentialité.',
+  ],
+  [
+    'Et pour les professionnels ?',
+    'L’espace Pro permet de gérer un parc, une équipe et de partager des rapports avec vos clients. Les comptes pro sont vérifiés (SIRET et Kbis).',
+  ],
 ];
 
 export default async function Landing() {
@@ -58,6 +85,15 @@ export default async function Landing() {
           )}
         </span>
         <nav className="flex items-center gap-2">
+          <Link href="/guides" className="hidden px-3 text-sm text-muted hover:text-text sm:inline">
+            Guides
+          </Link>
+          <Link
+            href="/pricing"
+            className="hidden px-3 text-sm text-muted hover:text-text sm:inline"
+          >
+            Tarifs
+          </Link>
           {user ? (
             <LinkButton href="/dashboard" size="sm">
               Mon espace
@@ -86,13 +122,17 @@ export default async function Landing() {
               gardez toutes les informations au même endroit.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <LinkButton href="/signup" size="lg">
-                Analyser une voiture
+              <LinkButton href={user ? '/analyze' : '/signup'} size="lg">
+                {user ? 'Analyser une voiture' : 'Commencer gratuitement'}
               </LinkButton>
-              <LinkButton href="/login" variant="secondary" size="lg">
-                Se connecter
+              <LinkButton href="/guides" variant="secondary" size="lg">
+                Lire les guides
               </LinkButton>
             </div>
+            <p className="mt-3 text-sm text-muted">
+              {paymentsEnabled() ? 'Offre gratuite disponible' : 'Gratuit pendant la bêta'} · sans
+              carte bancaire · web et mobile
+            </p>
           </div>
           <CarArt className="mx-auto w-full max-w-xl drop-shadow-[0_30px_60px_rgba(47,128,255,0.25)]" />
         </section>
@@ -133,10 +173,19 @@ export default async function Landing() {
           <Card className="flex items-start gap-4 bg-gradient-to-br from-surface to-bg-elevated">
             <Crown className="size-8 shrink-0 text-warning" aria-hidden />
             <div>
-              <h2 className="font-semibold text-warning">Passez Premium</h2>
+              <h2 className="font-semibold text-warning">
+                {paymentsEnabled() ? 'Passez Premium' : 'Premium arrive bientôt'}
+              </h2>
               <p className="mt-1 text-sm text-muted">
                 Plus d’analyses, rapports PDF, comparateur avancé et historique.
+                {!paymentsEnabled() && ' Pendant la bêta, tout est gratuit.'}
               </p>
+              <Link
+                href="/pricing"
+                className="mt-2 inline-block text-sm text-primary-light hover:underline"
+              >
+                Voir les offres →
+              </Link>
             </div>
           </Card>
           <Card className="flex items-start gap-4">
@@ -154,6 +203,66 @@ export default async function Landing() {
               </Link>
             </div>
           </Card>
+        </section>
+
+        <section aria-labelledby="honesty" className="pb-16">
+          <h2 id="honesty" className="text-2xl font-semibold">
+            Ce que Veyro ne fait pas, et le dit
+          </h2>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {[
+              'Il ne certifie pas l’état mécanique : seul un professionnel qui examine la voiture peut le faire.',
+              'Il n’invente rien : une information inconnue reste affichée comme inconnue, jamais comme rassurante.',
+              'Il ne consulte ni le fichier des immatriculations ni HistoVec : c’est au vendeur de vous partager son rapport.',
+              'Il n’aspire pas les sites d’annonces : vous collez le lien, le texte ou des captures, rien de plus.',
+            ].map((t) => (
+              <li
+                key={t}
+                className="flex gap-3 rounded-2xl border border-white/5 bg-surface/70 p-4 text-sm text-muted"
+              >
+                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary-light" aria-hidden />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="faq" className="pb-20">
+          <h2 id="faq" className="text-2xl font-semibold">
+            Questions fréquentes
+          </h2>
+          <div className="mt-6 divide-y divide-white/5 rounded-2xl border border-white/5 bg-surface/70">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group p-5">
+                <summary className="cursor-pointer list-none font-medium marker:hidden">
+                  <span className="flex items-center justify-between gap-4">
+                    {q}
+                    <span
+                      aria-hidden
+                      className="text-primary-light transition-transform group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{a}</p>
+              </details>
+            ))}
+          </div>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: FAQ.map(([q, a]) => ({
+                  '@type': 'Question',
+                  name: q,
+                  acceptedAnswer: { '@type': 'Answer', text: a },
+                })),
+              }),
+            }}
+          />
         </section>
       </main>
 

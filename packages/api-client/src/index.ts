@@ -1386,3 +1386,14 @@ export async function adminCall(sb: SupabaseClient, fn: string, args: Record<str
   if (!allowed.includes(fn)) throw new Error('forbidden');
   check(await sb.rpc(fn, args));
 }
+
+// ─── Liste d'attente des abonnements (bêta) ───
+export async function myWaitlist(sb: SupabaseClient) {
+  return (
+    (check(await sb.from('waitlist_signups').select('plan_id')) ?? []) as { plan_id: string }[]
+  ).map((r) => r.plan_id);
+}
+export async function setWaitlist(sb: SupabaseClient, planId: string, on: boolean) {
+  if (on) check(await sb.from('waitlist_signups').insert({ plan_id: planId }));
+  else check(await sb.from('waitlist_signups').delete().eq('plan_id', planId));
+}

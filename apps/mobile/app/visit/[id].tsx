@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState, Pressable, Text, TextInput, View } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
 import {
@@ -22,6 +22,8 @@ import {
 } from '@checkcar/domain';
 import { readFile, takeCleanPhoto } from '@/images';
 import { friendlyError } from '@/inspection';
+import { enqueue, flushQueue, keepPhoto, pendingCount, pendingPhotos } from '@/offline-visit';
+import { isNetworkError } from '@/visit-queue';
 import { supabase } from '@/supabase';
 import { Button, Card, H1, Muted, Screen } from '@/ui';
 
@@ -37,10 +39,12 @@ function ItemCard({
   onSave,
   busy,
   onPhoto,
+  photoPending,
 }: {
   item: VisitItem;
   editable: boolean;
   busy: boolean;
+  photoPending?: boolean;
   onSave: (p: Partial<VisitItem>) => void;
   onPhoto: () => void;
 }) {
@@ -117,7 +121,11 @@ function ItemCard({
           {item.note ? ` — ${item.note}` : ''}
         </Muted>
       )}
-      {item.photo_path && <Muted style={{ fontSize: fontSize.xs }}>📷 Photo enregistrée</Muted>}
+      {photoPending ? (
+        <Muted style={{ fontSize: fontSize.xs }}>📷 Photo en attente d’envoi (hors ligne)</Muted>
+      ) : (
+        item.photo_path && <Muted style={{ fontSize: fontSize.xs }}>📷 Photo enregistrée</Muted>
+      )}
       {item.updated_at && (
         <Muted style={{ fontSize: fontSize.xs }}>
           Observé le {new Date(item.updated_at).toLocaleString('fr-FR')}
@@ -155,6 +163,23 @@ export default function VisitScreen() {
   }, [id]);
   useFocusEffect(load);
 
+  const [pending, setPending] = useState(0);
+  const [localPhotos, setLocalPhotos] = useState<Set<string>>(new Set());
+  const refreshPending = useCallback(() => {
+    setPending(pendingCount(id));
+    setLocalPhotos(pendingPhotos());
+  }, [id]);
+  useEffect(() => {
+    const sync = () => flushQueue().then(refreshPending, refreshPending);
+    sync();
+    const t = setInterval(sync, 20_000);
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && sync());
+    return () => {
+      clearInterval(t);
+      sub.remove();
+    };
+  }, [refreshPending]);
+
   async function start() {
     if (!supabase || !id) return;
     setBusy('start');
@@ -173,14 +198,28 @@ export default function VisitScreen() {
     }
   }
 
-  async function save(item: VisitItem, patch: Partial<VisitItem>) {
-    if (!supabase) return;
+  async function save(item: VisitItem, patch: Partial<VisitItem>, localPhoto?: string) {
+    if (!supabase || !id) return;
     const next = { ...item, ...patch, updated_at: new Date().toISOString() };
     setItems((all) => all.map((i) => (i.id === item.id ? next : i)));
+    const queue = () => {
+      enqueue({
+        itemId: item.id,
+        caseId: id,
+        status: next.status,
+        note: next.note,
+        photoPath: next.photo_path,
+        localPhoto,
+        at: next.updated_at!,
+      });
+      refreshPending();
+    };
+    if (localPhoto) return queue();
     try {
       await setVisitItem(supabase, item.id, next.status, next.note, next.photo_path);
       setError(null);
     } catch (e) {
+      if (isNetworkError(e)) return queue(); // hors ligne : gardé sur le téléphone, envoyé au retour du réseau
       setItems((all) => all.map((i) => (i.id === item.id ? item : i)));
       setError(friendlyError(e));
     }
@@ -196,7 +235,8 @@ export default function VisitScreen() {
         photo_path: await uploadVisitPhoto(supabase, id, await readFile(img.uri)),
       });
     } catch (e) {
-      setError(friendlyError(e));
+      if (isNetworkError(e)) await save(item, {}, keepPhoto(img.uri));
+      else setError(friendlyError(e));
     } finally {
       setBusy(null);
     }
@@ -206,6 +246,11 @@ export default function VisitScreen() {
     if (!supabase || !visit) return;
     setBusy('finish');
     try {
+      if (done && (await flushQueue()) > 0) {
+        refreshPending();
+        setError('Des réponses attendent encore le réseau : terminez la visite une fois en ligne.');
+        return;
+      }
       await setVisitCompleted(supabase, visit.id, done);
       if (done) router.back();
       else load();
@@ -280,6 +325,14 @@ export default function VisitScreen() {
         </View>
       </View>
       {error && <Text style={{ color: colors.danger, fontSize: fontSize.md }}>{error}</Text>}
+      {pending > 0 && (
+        <Card style={{ borderColor: colors.warning }}>
+          <Text accessibilityRole="alert" style={{ color: colors.warning }}>
+            Hors ligne : {pending} réponse(s) gardée(s) sur le téléphone, envoyée(s) dès le retour
+            du réseau.
+          </Text>
+        </Card>
+      )}
       {needsProfessionalAdvice(items) && (
         <Card style={{ borderColor: colors.danger }}>
           <Text style={{ color: colors.danger }}>
@@ -298,6 +351,7 @@ export default function VisitScreen() {
             busy={busy === i.id}
             onSave={(patch) => save(i, patch)}
             onPhoto={() => photo(i)}
+            photoPending={localPhotos.has(i.id)}
           />
         ))}
       <View style={{ flexDirection: 'row', gap: spacing[2] }}>
