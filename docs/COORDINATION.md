@@ -9,7 +9,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 10 — Abonnements** (PR ouverte). Prochaine : comptes pro vérifiés, puis phase 11.
+**Comptes pro vérifiés** (PR ouverte). Prochaine : phase 11 (back-office, notifications, supervision).
 
 ## En cours
 
@@ -34,6 +34,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Date       | Agent  | Résumé                                                                                                                                                                                                                                                                                                                            |
 | ---------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-05 | Claude | Comptes pro vérifiés : SIRET + Kbis, examen par l'équipe CheckCar (/admin/organizations), fiche publique /garages/:slug avec photo, site et infos, offres Pro réservées aux vérifiés. ADR-0017                                                                                                                                    |
 | 2026-12-05 | Claude | Phase 10 : plans en base (Free, Premium, Pro, Pro Plus + org_free), droits calculés côté serveur, limites véhicules/membres/analyses appliquées, Stripe derrière un adaptateur (checkout, portail, webhook signé, événements idempotents), pages tarifs/abonnement/factures web, mobile renvoie au web. ADR-0016, docs/billing.md |
 | 2026-12-05 | Claude | Inspection visuelle IA des photos du dossier (indices de dommages, options annoncées non visibles / visibles non annoncées), web + mobile, sans scraping ni enregistrement. ADR-0015                                                                                                                                              |
 | 2026-12-05 | Claude | Ergonomie : zones d'import centrées avec reflet bleu, boutons noirs à reflet, tableau de bord guidé (4 étapes), fiche véhicule en sections + menu collant, espacements, relief des cartes ; équivalents mobile (ImportTile, ShimmerText, bouton dark). Voir docs/design.md                                                        |

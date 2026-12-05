@@ -46,3 +46,13 @@ describe('errorMessage', () => {
     );
   });
 });
+
+import { siretValid } from './index';
+describe('SIRET', () => {
+  it('clé de contrôle', () => {
+    expect(siretValid('73282932000074')).toBe(true);
+    expect(siretValid('12345678901234')).toBe(false);
+    expect(siretValid('35600000000001')).toBe(true);
+    expect(siretValid('7328293200007')).toBe(false);
+  });
+});

@@ -1058,3 +1058,128 @@ export async function openBillingPortal(endpoint: string, orgId?: string | null)
     });
   return b.url;
 }
+
+// ─── Comptes pro vérifiés ───────────────────────────────────────────
+export const ORG_DOC_BUCKET = 'org-documents';
+export const ORG_MEDIA_BUCKET = 'org-media';
+export type OrgProfile = {
+  id: string;
+  name: string;
+  verification_status: 'unverified' | 'pending' | 'verified' | 'rejected';
+  legal_name: string | null;
+  siret: string | null;
+  address: string | null;
+  postal_code: string | null;
+  city: string | null;
+  website: string | null;
+  phone_public: string | null;
+  description: string | null;
+  photo_path: string | null;
+  public_slug: string | null;
+  verification_submitted_at: string | null;
+  verified_at: string | null;
+  rejection_reason: string | null;
+};
+const ORG_PROFILE_COLUMNS =
+  'id, name, verification_status, legal_name, siret, address, postal_code, city, website, phone_public, description, photo_path, public_slug, verification_submitted_at, verified_at, rejection_reason';
+export type OrgDocument = {
+  id: string;
+  organization_id: string;
+  doc_type: 'kbis' | 'id_manager' | 'other';
+  storage_path: string;
+  file_name: string;
+  mime: string;
+  created_at: string;
+};
+
+export async function getOrgProfile(sb: SupabaseClient, orgId: string) {
+  return check(
+    await sb.from('organizations').select(ORG_PROFILE_COLUMNS).eq('id', orgId).maybeSingle(),
+  ) as OrgProfile | null;
+}
+export async function updateOrgProfile(
+  sb: SupabaseClient,
+  orgId: string,
+  profile: Record<string, unknown>,
+) {
+  check(await sb.rpc('update_org_profile', { p_org: orgId, p: profile }));
+}
+export async function listOrgDocuments(sb: SupabaseClient, orgId: string) {
+  return (check(
+    await sb
+      .from('organization_documents')
+      .select('id, organization_id, doc_type, storage_path, file_name, mime, created_at')
+      .eq('organization_id', orgId)
+      .order('created_at'),
+  ) ?? []) as OrgDocument[];
+}
+export async function uploadOrgDocument(
+  sb: SupabaseClient,
+  orgId: string,
+  file: Blob,
+  meta: { mime: string; fileName: string; type: OrgDocument['doc_type'] },
+) {
+  if (!(DOCUMENT_MIME as readonly string[]).includes(meta.mime))
+    throw Object.assign(new Error('document_type'), { code: 'document_type' });
+  if (file.size > MAX_DOCUMENT_BYTES)
+    throw Object.assign(new Error('document_too_large'), { code: 'document_too_large' });
+  const ext = meta.mime === 'application/pdf' ? 'pdf' : meta.mime === 'image/png' ? 'png' : 'jpg';
+  const path = `orgs/${orgId}/${crypto.randomUUID()}.${ext}`;
+  check(await sb.storage.from(ORG_DOC_BUCKET).upload(path, file, { contentType: meta.mime }));
+  const { error } = await sb.from('organization_documents').insert({
+    organization_id: orgId,
+    doc_type: meta.type,
+    storage_path: path,
+    file_name: meta.fileName.slice(0, 200),
+    mime: meta.mime,
+  });
+  if (error) {
+    await sb.storage.from(ORG_DOC_BUCKET).remove([path]);
+    throw error;
+  }
+}
+export async function deleteOrgDocument(
+  sb: SupabaseClient,
+  doc: Pick<OrgDocument, 'id' | 'storage_path'>,
+) {
+  check(await sb.from('organization_documents').delete().eq('id', doc.id));
+  await sb.storage.from(ORG_DOC_BUCKET).remove([doc.storage_path]);
+}
+export async function orgDocumentUrl(sb: SupabaseClient, path: string) {
+  return check(await sb.storage.from(ORG_DOC_BUCKET).createSignedUrl(path, 120))!.signedUrl;
+}
+/** Photo publique du garage (bucket public) : renvoie le chemin à enregistrer dans le profil. */
+export async function uploadOrgPhoto(sb: SupabaseClient, orgId: string, file: Blob) {
+  const path = `orgs/${orgId}/photo-${crypto.randomUUID()}.jpg`;
+  check(await sb.storage.from(ORG_MEDIA_BUCKET).upload(path, file, { contentType: 'image/jpeg' }));
+  return path;
+}
+export const orgPhotoUrl = (sb: SupabaseClient, path: string) =>
+  sb.storage.from(ORG_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+export async function submitOrgVerification(sb: SupabaseClient, orgId: string) {
+  check(await sb.rpc('submit_org_verification', { p_org: orgId }));
+}
+export async function pendingOrgVerifications(sb: SupabaseClient) {
+  return (check(await sb.rpc('pending_org_verifications')) ?? []) as OrgProfile[];
+}
+export async function reviewOrgVerification(
+  sb: SupabaseClient,
+  orgId: string,
+  decision: 'verified' | 'rejected',
+  reason?: string,
+) {
+  check(
+    await sb.rpc('review_org_verification', {
+      p_org: orgId,
+      p_decision: decision,
+      p_reason: reason ?? null,
+    }),
+  );
+}
+export type PublicGarage = Omit<
+  OrgProfile,
+  'id' | 'verification_status' | 'public_slug' | 'verification_submitted_at' | 'rejection_reason'
+>;
+export async function getPublicGarage(sb: SupabaseClient, slug: string) {
+  return (check(await sb.rpc('public_garage', { p_slug: slug })) ?? null) as PublicGarage | null;
+}

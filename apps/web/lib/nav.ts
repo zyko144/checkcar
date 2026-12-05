@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   BarChart3,
   BookOpen,
   Car,
@@ -119,6 +120,13 @@ export const PRO_SECTIONS: Section[] = [
     label: 'Facturation',
     icon: CreditCard,
     description: 'Abonnement, factures et moyens de paiement.',
+    phase: 10,
+  },
+  {
+    slug: 'verification',
+    label: 'Vérification',
+    icon: BadgeCheck,
+    description: 'Justificatifs de l’entreprise et fiche publique.',
     phase: 10,
   },
   {
