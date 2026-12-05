@@ -9,7 +9,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 7 — Documents, visite, rapport PDF** (PR ouverte). Prochaine : phase 8.
+**Phase 8 — Favoris, comparateur, partage** (PR ouverte). Prochaine : phase 9 (Pro).
 
 ## En cours
 
@@ -32,6 +32,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Date       | Agent  | Résumé                                                                                                                                                                                                                                                                   |
 | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-05 | Claude | Phase 8 : note privée de favori, filtres/tri, comparateur 2–4 (meilleur par ligne, classement pondéré refusé si donnée inconnue), liens de partage hachés/expirants/révocables/journalisés, page `/s/:token` + PDF partagé, web et mobile. ADR-0013                      |
 | 2026-12-05 | Claude | Phase 7 : documents privés (bucket + table, sans statut « vérifié »), visites par étapes (RPC datées/signées, reprise, photos, avis pro), rapport PDF à la volée web + partage mobile. Lecture auto des documents reportée. ADR-0012                                     |
 | 2026-12-05 | Claude | Phase 6 : moteur d'analyse déterministe (`domain/analysis`, 8 cas du cahier testés), `analysis_runs` écrites seulement par le serveur (quota, timeout, tests RLS), route `POST /api/v1/cases/:id/analyze` + résumé IA facultatif contrôlé, panneaux web/mobile. ADR-0011 |
 | 2026-12-05 | Claude | Phase 1 : docs de cadrage, ADR 0001–0008                                                                                                                                                                                                                                 |
