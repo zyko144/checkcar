@@ -118,7 +118,7 @@ export function CarArt({ className }: { className?: string }) {
           </svg>
         </div>
       </button>
-      <p id={hintId} className="mt-1 text-center text-xs text-muted">
+      <p id={hintId} className="sr-only">
         Glissez pour incliner · double-tap pour recentrer
         <span className="sr-only">
           . Au clavier : flèches pour incliner, touche Début pour recentrer.

@@ -37,3 +37,5 @@ Le composant web utilise `checkcar-car-cutout.webp` : détourage IA à fond rée
 ## Perspective interactive
 
 Choix du porteur : conserver la photo et proposer une perspective limitée, sans prétendre montrer des angles absents de l’image. `car-art.tsx` est un composant client isolé : Pointer Events et capture du pointeur, valeurs transitoires en refs, transformation du groupe image + optiques. Le glissement horizontal laisse disponibles le défilement vertical et le zoom tactile. Contrôle accessible au clavier (flèches, Home/Escape/Entrée pour recentrer), double-tap testé sur Chrome tactile ; transitions supprimées en reduced-motion. Vérification souris/tactile réelle par Playwright/CDP, rendu inspecté à 1280 et 390 px, CI complète réussie.
+
+Ajustement final du porteur : cycle des appels de phare réduit de 7 à 3,5 secondes ; texte sous le véhicule masqué visuellement, instructions accessibles conservées.

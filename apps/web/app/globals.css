@@ -77,7 +77,7 @@
 }
 .car-headlights {
   opacity: 0;
-  animation: cc-headlight-flash 7s linear infinite;
+  animation: cc-headlight-flash 3.5s linear infinite;
 }
 .car-headlight-halo {
   filter: blur(9px);
