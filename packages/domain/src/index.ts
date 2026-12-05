@@ -185,6 +185,16 @@ export const ERROR_MESSAGES: Record<string, string> = {
   offline: 'Hors ligne : vérifiez votre connexion, la modification n’a pas été enregistrée.',
   no_photos:
     'Ajoutez d’abord des photos du véhicule (photos de l’annonce enregistrées, captures ou vos propres photos).',
+  plan_limit_vehicles:
+    'Limite de véhicules de votre offre atteinte. Archivez un dossier ou passez à l’offre supérieure.',
+  plan_limit_members:
+    'Limite de membres de votre offre atteinte. Passez à l’offre supérieure pour inviter plus de personnes.',
+  plan_limit_analyses: 'Limite d’analyses du mois atteinte pour votre offre.',
+  billing_not_configured: 'Le paiement en ligne n’est pas encore disponible.',
+  billing_failed: 'Le service de paiement ne répond pas. Réessayez dans un instant.',
+  plan_not_purchasable: 'Cette offre n’est pas encore disponible à l’achat.',
+  invalid_plan: 'Offre invalide.',
+  no_subscription: 'Aucun abonnement payant à gérer.',
   quota_exceeded: 'Limite d’analyses atteinte pour aujourd’hui. Réessayez demain.',
   analysis_in_progress: 'Une analyse est déjà en cours pour ce dossier.',
   analysis_not_configured: 'L’analyse n’est pas encore activée sur ce serveur.',
@@ -214,3 +224,18 @@ export * from './inspection';
 export * from './compare';
 export * from './similar';
 export * from './negotiation';
+
+export const formatPlanPrice = (cents: number | null | undefined) =>
+  cents == null
+    ? 'Sur devis'
+    : cents === 0
+      ? 'Gratuit'
+      : `${(cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: cents % 100 ? 2 : 0 })} €`;
+export const SUBSCRIPTION_STATUS_LABEL: Record<string, string> = {
+  trialing: 'Essai',
+  active: 'Actif',
+  past_due: 'Paiement en échec',
+  canceled: 'Résilié',
+  incomplete: 'En attente de paiement',
+  unpaid: 'Impayé',
+};

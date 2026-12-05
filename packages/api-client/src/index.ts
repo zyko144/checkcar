@@ -953,3 +953,108 @@ export async function caseCovers(
     [...first].flatMap(([id, path]) => (urls[path] ? [[id, urls[path]]] : [])),
   );
 }
+
+// ─── Abonnements (phase 10) ─────────────────────────────────────────
+export type Plan = {
+  id: string;
+  name: string;
+  audience: 'individual' | 'organization';
+  price_cents_month: number | null;
+  currency: string;
+  sort: number;
+  limits: Partial<
+    Record<
+      | 'analyses_per_month'
+      | 'vehicles'
+      | 'members'
+      | 'exports_per_month'
+      | 'storage_mb'
+      | 'photo_inspections_per_month',
+      number | null
+    >
+  >;
+  features: string[];
+};
+export type Entitlements = {
+  plan_id: string;
+  plan_name: string;
+  limits: Plan['limits'];
+  usage: { vehicles: number; analyses_per_month: number; members: number };
+};
+export type Subscription = {
+  id: string;
+  plan_id: string;
+  provider: string;
+  status: string;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+};
+export type Invoice = {
+  id: string;
+  amount_cents: number;
+  currency: string;
+  status: string;
+  hosted_url: string | null;
+  created_at: string;
+};
+
+export async function listPlans(sb: SupabaseClient) {
+  return (check(
+    await sb
+      .from('plans')
+      .select('id, name, audience, price_cents_month, currency, sort, limits, features')
+      .order('sort'),
+  ) ?? []) as Plan[];
+}
+export async function myEntitlements(sb: SupabaseClient, orgId?: string | null) {
+  return check(await sb.rpc('my_entitlements', { p_org: orgId ?? null })) as Entitlements;
+}
+export async function currentSubscription(
+  sb: SupabaseClient,
+  ownerId: string,
+  orgId?: string | null,
+) {
+  let q = sb
+    .from('subscriptions')
+    .select('id, plan_id, provider, status, current_period_end, cancel_at_period_end')
+    .order('updated_at', { ascending: false })
+    .limit(1);
+  q = orgId ? q.eq('organization_id', orgId) : q.eq('user_id', ownerId);
+  return (check(await q.maybeSingle()) ?? null) as Subscription | null;
+}
+export async function listInvoices(sb: SupabaseClient, ownerId: string, orgId?: string | null) {
+  let q = sb
+    .from('invoices')
+    .select('id, amount_cents, currency, status, hosted_url, created_at')
+    .order('created_at', { ascending: false })
+    .limit(24);
+  q = orgId ? q.eq('organization_id', orgId) : q.eq('user_id', ownerId);
+  return (check(await q) ?? []) as Invoice[];
+}
+/** Démarre le paiement côté serveur ; renvoie l'URL de paiement (aucun droit accordé à ce stade). */
+export async function startCheckout(endpoint: string, planId: string, orgId?: string | null) {
+  const r = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plan_id: planId, organization_id: orgId ?? null }),
+  });
+  const b = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!r.ok || !b.url)
+    throw Object.assign(new Error(b.error ?? 'billing_failed'), {
+      code: b.error ?? 'billing_failed',
+    });
+  return b.url;
+}
+export async function openBillingPortal(endpoint: string, orgId?: string | null) {
+  const r = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ organization_id: orgId ?? null }),
+  });
+  const b = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!r.ok || !b.url)
+    throw Object.assign(new Error(b.error ?? 'billing_failed'), {
+      code: b.error ?? 'billing_failed',
+    });
+  return b.url;
+}
