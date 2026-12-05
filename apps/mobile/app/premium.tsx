@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
 import { listPlans, myEntitlements, type Entitlements, type Plan } from '@checkcar/api-client';
@@ -78,15 +78,19 @@ export default function PremiumScreen() {
         }}
       >
         <Muted style={{ fontSize: fontSize.sm }}>
-          L’abonnement se gère sur le site CheckCar (paiement sécurisé par Stripe). Il s’applique
-          aussitôt dans l’application.
+          {Platform.OS === 'ios'
+            ? 'Les abonnements ne sont pas vendus dans l’application. Un abonnement actif sur votre compte s’applique aussitôt ici.'
+            : 'L’abonnement se gère sur le site CheckCar (paiement sécurisé par Stripe). Il s’applique aussitôt dans l’application.'}
         </Muted>
       </View>
-      <Button
-        label="Gérer mon abonnement sur le site"
-        variant="dark"
-        onPress={() => webBilling.manage()}
-      />
+      {/* iOS : pas de lien vers un achat externe (App Store Review Guideline 3.1.1) */}
+      {Platform.OS !== 'ios' && (
+        <Button
+          label="Gérer mon abonnement sur le site"
+          variant="dark"
+          onPress={() => webBilling.manage()}
+        />
+      )}
     </Screen>
   );
 }

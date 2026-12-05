@@ -15,7 +15,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "fr.checkcar.app"
+      "bundleIdentifier": "fr.checkcar.app",
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "fr.checkcar.app",
@@ -24,7 +31,9 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "versionCode": 1,
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -42,6 +51,7 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "description": "Préparez l'achat d'une voiture d'occasion : dossier, documents, analyse prudente, visite guidée et rapport."
   }
 }
