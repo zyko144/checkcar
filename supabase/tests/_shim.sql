@@ -15,6 +15,7 @@ create table auth.users (
   id uuid primary key default gen_random_uuid(),
   email text unique,
   raw_user_meta_data jsonb not null default '{}'::jsonb,
+  last_sign_in_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -30,6 +31,8 @@ grant execute on all functions in schema auth to anon, authenticated, service_ro
 -- Comme Supabase : privilèges par défaut larges, restreints ensuite par les migrations
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- comme Supabase : les nouvelles fonctions sont exécutables par anon et authenticated tant qu'on ne le retire pas
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 
 -- Stockage minimal (buckets, objects, foldername) comme Supabase Storage
 create schema storage;

@@ -5,6 +5,7 @@ import { BadgeCheck, ExternalLink, MapPin, Phone } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
 import { getPublicGarage, orgPhotoUrl } from '@checkcar/api-client';
 import { Logo } from '@/components/logo';
+import { ReportButton } from '@/components/ops/client';
 import { supabaseConfig } from '@/lib/supabase/config';
 
 async function load(slug: string) {
@@ -25,7 +26,8 @@ export async function generateMetadata({
 }
 
 export default async function GaragePage({ params }: { params: Promise<{ slug: string }> }) {
-  const r = await load((await params).slug);
+  const { slug } = await params;
+  const r = await load(slug);
   if (!r) notFound();
   const { g, photo } = r;
   return (
@@ -84,6 +86,7 @@ export default async function GaragePage({ params }: { params: Promise<{ slug: s
             {g.verified_at ? new Date(g.verified_at).toLocaleDateString('fr-FR') : '—'}. La
             vérification porte sur l’existence de l’entreprise, pas sur l’état des véhicules vendus.
           </p>
+          <ReportButton targetType="organization" targetId={slug} />
         </div>
       </article>
     </main>

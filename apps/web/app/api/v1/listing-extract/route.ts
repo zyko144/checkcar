@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { cleanExtraction } from '@checkcar/schemas';
 import { requestSupabase } from '@/server/auth';
+import { recordAiUsage } from '@/server/ai-usage';
+import { reason } from '@/server/log';
 import { attemptSignal, EXTRACT_PROMPT_VERSION, getVisionExtractors } from '@/server/vision';
 
 export const runtime = 'nodejs';
@@ -53,8 +55,17 @@ export async function POST(req: NextRequest) {
   const deadline = AbortSignal.timeout(27_000);
   // Fournisseurs essayés dans l'ordre : un quota gratuit atteint bascule sur le suivant.
   for (const ex of extractors) {
+    const started = Date.now();
     try {
       const raw = await ex.extract(images, attemptSignal(deadline));
+      void recordAiUsage({
+        feature: 'listing_extract',
+        provider: ex.provider,
+        model: ex.model,
+        ok: true,
+        started,
+        userId,
+      });
       // Les images ne sont ni stockées ni journalisées ici ; seule la sortie validée est renvoyée.
       return NextResponse.json({
         suggestions: cleanExtraction(raw),
@@ -63,10 +74,14 @@ export async function POST(req: NextRequest) {
         prompt_version: EXTRACT_PROMPT_VERSION,
       });
     } catch (e) {
-      console.error('listing-extract provider failed', {
-        userId,
+      void recordAiUsage({
+        feature: 'listing_extract',
         provider: ex.provider,
-        reason: e instanceof Error ? e.message : 'unknown',
+        model: ex.model,
+        ok: false,
+        started,
+        error: reason(e),
+        userId,
       });
       if (deadline.aborted) break;
     }

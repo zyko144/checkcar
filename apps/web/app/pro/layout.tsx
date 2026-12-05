@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BadgeCheck } from 'lucide-react';
 import { VERIFICATION_STATUS_LABEL, type OrgVerificationStatus } from '@checkcar/domain';
+import { unreadNotifications } from '@checkcar/api-client';
 import { AppShell } from '@/components/app-shell';
 import { getOrgContext, getServerSupabase, getSessionUser } from '@/lib/supabase/server';
 
@@ -10,8 +11,9 @@ export default async function ProLayout({ children }: { children: React.ReactNod
   if (!user) redirect('/login?next=/pro');
   const { orgs, active } = await getOrgContext(user.id);
   let status: OrgVerificationStatus | null = null;
+  const sb = await getServerSupabase();
+  const unread = sb ? await unreadNotifications(sb).catch(() => 0) : 0;
   if (active) {
-    const sb = await getServerSupabase();
     const { data } = (await sb
       ?.from('organizations')
       .select('verification_status')
@@ -20,7 +22,7 @@ export default async function ProLayout({ children }: { children: React.ReactNod
     status = (data?.verification_status as OrgVerificationStatus) ?? null;
   }
   return (
-    <AppShell variant="pro" user={user} orgs={orgs} activeOrgId={active?.id}>
+    <AppShell variant="pro" user={user} orgs={orgs} activeOrgId={active?.id} unread={unread}>
       {status && status !== 'verified' && (
         <Link
           href="/pro/verification"
