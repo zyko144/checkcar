@@ -9,7 +9,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 6 — Analyse** (PR ouverte, à fusionner). Prochaine : phase 7.
+**Phase 7 — Documents, visite, rapport PDF** (PR ouverte). Prochaine : phase 8.
 
 ## En cours
 
@@ -26,10 +26,13 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 - [ ] Profil + type de compte + suppression/export (UI + demande)
 - [ ] Organisations, invitations, rôles, sélecteur d'organisation
 
+- [ ] Lecture automatique des documents (CT, factures) avec confirmation champ par champ (ADR-0012 §2)
+
 ## Terminé
 
 | Date       | Agent  | Résumé                                                                                                                                                                                                                                                                   |
 | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-05 | Claude | Phase 7 : documents privés (bucket + table, sans statut « vérifié »), visites par étapes (RPC datées/signées, reprise, photos, avis pro), rapport PDF à la volée web + partage mobile. Lecture auto des documents reportée. ADR-0012                                     |
 | 2026-12-05 | Claude | Phase 6 : moteur d'analyse déterministe (`domain/analysis`, 8 cas du cahier testés), `analysis_runs` écrites seulement par le serveur (quota, timeout, tests RLS), route `POST /api/v1/cases/:id/analyze` + résumé IA facultatif contrôlé, panneaux web/mobile. ADR-0011 |
 | 2026-12-05 | Claude | Phase 1 : docs de cadrage, ADR 0001–0008                                                                                                                                                                                                                                 |
 | 2026-12-05 | Claude | Phase 5 : base de connaissances (fiches, portées, sources, révisions, workflow relecture/publication, tests RLS local + distant), consultation web/mobile, back-office `/admin/knowledge`, points de vigilance sur la fiche véhicule                                     |
