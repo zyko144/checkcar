@@ -4,8 +4,8 @@
  */
 export const logoArt = {
   viewBox: '0 0 100 40',
-  roof: 'M4 30 C14 22 22 14 40 12 C54 10 64 13 72 20 L86 23 C93 25 96 28 96 32',
-  window: 'M30 21 C40 16 52 15 64 19',
+  roof: 'M5 31 V25 Q5 22 10 21 L22 18 L32 7 Q35 4 41 4 H61 Q67 4 71 9 L80 20 L92 23 Q95 24 95 28 V31 H82 M18 31 H52 M22 18 H65',
+  window: 'M61 27 L70 35 L91 12',
 } as const;
 
 /** Voiture vue de face, phares LED bleus. viewBox 400×220. */
