@@ -10,7 +10,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Tâche | Agent | Branche | Fichiers / zones réservés | Depuis |
 | ----- | ----- | ------- | ------------------------- | ------ |
-| Visuels accueil et logo | ChatGPT | chatgpt/p2-visuels | apps/web/components/logo.tsx, apps/web/public/brand, packages/design-tokens/src/art.ts, docs/design.md | 2026-12-05 |
+| —     | —     | —       | —                         | —      |
 
 ## À faire (phase courante)
 
@@ -36,3 +36,4 @@ _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, 
 
 - (ChatGPT, 2026-12-05) Réservation visuels : voiture photoréaliste et logo, sans changement fonctionnel. Modification art.ts partagée pour le logo.
 
+- (ChatGPT, 2026-12-05) Livré sur chatgpt/p2-visuels : hero photoréaliste WebP intégré au web, logo voiture+coche partagé web/mobile et export SVG. art.ts modifié dans un commit dédié. Installation/CI bloquées par minimumReleaseAge des dépendances existantes ; à valider avant fusion. Voiture mobile SVG conservée.
