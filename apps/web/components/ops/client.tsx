@@ -509,3 +509,87 @@ export function EmailPreferences({
     </div>
   );
 }
+
+export function DataRequestActions({ id, type }: { id: string; type: string }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [open, setOpen] = useState<'delete' | 'reject' | null>(null);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const send = async (action: 'delete' | 'reject') => {
+    setBusy(true);
+    const res = await fetch(`/api/v1/admin/data-requests/${id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, note: text }),
+    });
+    const j = (await res.json().catch(() => ({}))) as { error?: string };
+    setBusy(false);
+    if (!res.ok)
+      return toast(
+        j.error === 'last_owner'
+          ? 'Seul propriétaire d’une organisation avec des membres : la propriété doit être transférée d’abord.'
+          : errorMessage(j.error ?? 'error'),
+        'danger',
+      );
+    toast(action === 'delete' ? 'Compte supprimé définitivement' : 'Demande refusée', 'success');
+    setOpen(null);
+    router.refresh();
+  };
+  return (
+    <div className="flex gap-2">
+      {type === 'deletion' && (
+        <Button size="sm" variant="danger" onClick={() => setOpen('delete')}>
+          Supprimer le compte
+        </Button>
+      )}
+      <Button size="sm" variant="secondary" onClick={() => setOpen('reject')}>
+        Refuser
+      </Button>
+      <Modal
+        open={open !== null}
+        onClose={() => setOpen(null)}
+        title={open === 'delete' ? 'Suppression définitive' : 'Refuser la demande'}
+      >
+        <div className="space-y-4">
+          {open === 'delete' ? (
+            <>
+              <p className="text-sm text-muted">
+                Compte, dossiers personnels, photos, documents et organisations dont il est l’unique
+                membre seront effacés. Irréversible.
+              </p>
+              <Input
+                label="Tapez SUPPRIMER pour confirmer"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <Button
+                variant="danger"
+                loading={busy}
+                disabled={text !== 'SUPPRIMER'}
+                onClick={() => send('delete')}
+              >
+                Supprimer définitivement
+              </Button>
+            </>
+          ) : (
+            <>
+              <Input
+                label="Motif (communiqué à l’utilisateur, journalisé)"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <Button
+                loading={busy}
+                disabled={text.trim().length < 5}
+                onClick={() => send('reject')}
+              >
+                Refuser
+              </Button>
+            </>
+          )}
+        </div>
+      </Modal>
+    </div>
+  );
+}

@@ -1,10 +1,11 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
 import { Card, Screen } from '@/ui';
 import type { IconName } from '@/ui';
 import { useAuth } from '@/auth';
+import { supabase, WEB_URL } from '@/supabase';
 
 const MENU: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Mes favoris', icon: 'heart-outline', href: '/favorites' },
@@ -18,11 +19,54 @@ export default function Profile() {
   const { session, profile, signOut } = useAuth();
   const name = profile?.display_name || session?.user.email?.split('@')[0];
   const initials = (name ?? '').slice(0, 2).toUpperCase();
+  const askDeletion = () =>
+    Alert.alert(
+      'Supprimer mon compte ?',
+      'Votre compte, vos dossiers et vos documents seront supprimés définitivement (sous 30 jours au plus).',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Demander la suppression',
+          style: 'destructive',
+          onPress: async () => {
+            const { error } = (await supabase?.rpc('request_data', { p_type: 'deletion' })) ?? {
+              error: true,
+            };
+            Alert.alert(
+              error ? 'Échec, réessayez.' : 'Demande enregistrée. Vous recevrez une confirmation.',
+            );
+          },
+        },
+      ],
+    );
   const items = [
     ...MENU,
-    session
-      ? { label: 'Se déconnecter', icon: 'logout' as IconName, onPress: signOut }
-      : { label: 'Se connecter', icon: 'login' as IconName, onPress: () => router.push('/login') },
+    {
+      label: 'Confidentialité et CGU',
+      icon: 'shield-lock-outline' as IconName,
+      onPress: () => Linking.openURL(`${WEB_URL}/legal/confidentialite`),
+    },
+    ...(session
+      ? [
+          {
+            label: 'Exporter mes données',
+            icon: 'download' as IconName,
+            onPress: () => Linking.openURL(`${WEB_URL}/settings`),
+          },
+          {
+            label: 'Supprimer mon compte',
+            icon: 'delete-outline' as IconName,
+            onPress: askDeletion,
+          },
+          { label: 'Se déconnecter', icon: 'logout' as IconName, onPress: signOut },
+        ]
+      : [
+          {
+            label: 'Se connecter',
+            icon: 'login' as IconName,
+            onPress: () => router.push('/login'),
+          },
+        ]),
   ];
   return (
     <Screen>
@@ -35,9 +79,9 @@ export default function Profile() {
           )}
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={st.name}>Invité</Text>
+          <Text style={st.name}>{session ? name : 'Invité'}</Text>
           <Text style={{ color: colors.textMuted }}>
-            Connectez-vous pour sauvegarder vos dossiers
+            {session ? session.user.email : 'Connectez-vous pour sauvegarder vos dossiers'}
           </Text>
         </View>
       </View>

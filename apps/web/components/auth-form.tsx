@@ -170,6 +170,21 @@ export function AuthForm({ mode }: { mode: Mode }) {
             label="J’accepte les conditions d’utilisation et la politique de confidentialité"
             error={errors.acceptTerms}
           />
+          <p className="-mt-2 text-xs text-muted">
+            Lire les{' '}
+            <Link href="/legal/cgu" target="_blank" className="text-primary-light hover:underline">
+              conditions d’utilisation
+            </Link>{' '}
+            et la{' '}
+            <Link
+              href="/legal/confidentialite"
+              target="_blank"
+              className="text-primary-light hover:underline"
+            >
+              politique de confidentialité
+            </Link>
+            .
+          </p>
         </>
       )}
       {mode === 'login' && (
