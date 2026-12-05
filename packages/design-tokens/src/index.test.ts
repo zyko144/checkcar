@@ -19,7 +19,7 @@ describe('design tokens', () => {
 
   it('génère les variables CSS', () => {
     const css = toCssVars();
-    expect(css).toContain('--cc-bg:#080B11;');
+    expect(css).toContain(`--cc-bg:${colors.bg};`);
     expect(css).toContain('--cc-primary:#2F80FF;');
     expect(css).toContain('--cc-text-muted:#9AA8BA;');
   });
