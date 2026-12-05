@@ -46,6 +46,9 @@ insert into public.reports (target_type, target_id, reason, message) values ('or
 select tests.throws($q$update public.reports set status = 'resolved'$q$, 'permission denied', 'l''auteur ne traite pas son signalement');
 
 -- ── Admin : suspension, rôles, organisations ──
+select tests.login('00000000-0000-0000-0000-0000000000ad', 'aal1');
+select tests.throws($q$select public.admin_search('t.fr')$q$, 'forbidden', 'admin sans MFA (aal1) : aucun droit');
+select tests.ok((select not public.is_staff()), 'admin sans MFA : pas staff');
 select tests.login('00000000-0000-0000-0000-0000000000ad');
 select tests.ok((select jsonb_array_length(public.admin_search('t.fr') -> 'users') = 2), 'recherche d''utilisateurs');
 select tests.throws($q$select public.admin_set_user_suspension('a0000000-0000-0000-0000-00000000000a', true, '')$q$, 'reason_required', 'motif obligatoire');
