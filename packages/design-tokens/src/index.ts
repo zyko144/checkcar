@@ -8,7 +8,7 @@ export const colors = {
   /** Fond de l'app : noir pur (essai demandé). */
   bg: '#000000',
   /** Barre latérale : noir un peu moins foncé que le fond. */
-  sidebar: '#141519',
+  sidebar: '#0B0C10',
   bgElevated: '#0E141E',
   surface: '#121B28',
   surfaceHover: '#182333',

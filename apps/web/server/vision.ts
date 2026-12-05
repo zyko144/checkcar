@@ -80,26 +80,39 @@ type Spec = {
 };
 
 /** Délai par tentative : au-delà, on passe à la clé ou au fournisseur suivant. */
-export const ATTEMPT_TIMEOUT_MS = 12_000;
+export const ATTEMPT_TIMEOUT_MS = 10_000;
 export const attemptSignal = (deadline: AbortSignal) =>
   AbortSignal.any([deadline, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)]);
 
 /** Plusieurs clés possibles par fournisseur, séparées par virgule, espace ou retour à la ligne (rotation sur quota). */
 const keys = (v?: string) => (v ?? '').split(/[\s,;]+/).filter(Boolean);
 
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemini-flash-latest',
+];
+/** GEMINI_MODEL peut lister plusieurs modèles séparés par des virgules ; ils passent avant les modèles par défaut. */
+const geminiModels = (env: NodeJS.ProcessEnv) => [
+  ...new Set([...keys(env.GEMINI_MODEL), ...DEFAULT_GEMINI_MODELS]),
+];
+
 /** Fournisseurs connus. Les modèles par défaut sont modifiables par variable d'environnement. */
 function specs(env: NodeJS.ProcessEnv): Record<string, Spec[]> {
   return {
-    gemini: keys(env.GEMINI_API_KEY).map((apiKey) => ({
-      provider: 'gemini',
-      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-      apiKey,
-      model: env.GEMINI_MODEL || 'gemini-flash-latest',
-      maxImages: 4,
-      strictSchema: false,
-      // valeurs acceptées par l'API : none | low | medium | high ; « low » évite les longues réflexions sur des images
-      extra: { reasoning_effort: env.GEMINI_REASONING || 'low' },
-    })),
+    // Modèles rapides d'abord ; un modèle saturé (503) ou trop lent passe la main au suivant, pour chaque clé.
+    gemini: geminiModels(env).flatMap((model) =>
+      keys(env.GEMINI_API_KEY).map((apiKey) => ({
+        provider: 'gemini',
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+        apiKey,
+        model,
+        maxImages: 4,
+        strictSchema: false,
+        // valeurs acceptées par l'API : none | low | medium | high
+        extra: { reasoning_effort: env.GEMINI_REASONING || 'low' },
+      })),
+    ),
     groq: keys(env.GROQ_API_KEY).map((apiKey) => ({
       provider: 'groq',
       baseUrl: 'https://api.groq.com/openai/v1',

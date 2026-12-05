@@ -67,3 +67,57 @@ export function negotiationPlan(
     verdict,
   };
 }
+
+export type NegotiationStrategy = {
+  asking: number;
+  discountPct: number;
+  firstOffer: number;
+  zone: [number, number];
+  max: number;
+  basis: 'arguments' | 'comparables';
+  count: number;
+};
+
+const roundPrice = (n: number) =>
+  n >= 10_000 ? Math.round(n / 100) * 100 : Math.round(n / 50) * 50;
+
+/**
+ * Proposition de stratégie à partir du prix affiché et des arguments du dossier (pas une cote) :
+ * argument fort = 4 %, argument = 2 %, marge totale bornée entre 3 % et 15 %.
+ * Avec au moins 3 annonces comparables, le plan fondé sur ces annonces prime.
+ */
+export function negotiationStrategy(
+  asking: number | null | undefined,
+  points: { strength: 'strong' | 'medium' }[],
+  comparables: number[] = [],
+): NegotiationStrategy | null {
+  if (!asking || asking < 100) return null;
+  const plan = negotiationPlan(asking, comparables);
+  if (plan) {
+    return {
+      asking,
+      discountPct: Math.round((1 - plan.max / asking) * 100),
+      firstOffer: plan.firstOffer,
+      zone: plan.zone,
+      max: plan.max,
+      basis: 'comparables',
+      count: plan.count,
+    };
+  }
+  const d = Math.min(
+    0.15,
+    Math.max(
+      0.03,
+      points.reduce((s, p) => s + (p.strength === 'strong' ? 0.04 : 0.02), 0),
+    ),
+  );
+  return {
+    asking,
+    discountPct: Math.round(d * 100),
+    firstOffer: roundPrice(asking * (1 - d - 0.04)),
+    zone: [roundPrice(asking * (1 - d)), roundPrice(asking * (1 - d / 2))],
+    max: roundPrice(asking * (1 - d / 3)),
+    basis: 'arguments',
+    count: points.length,
+  };
+}

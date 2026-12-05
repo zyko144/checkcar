@@ -34,10 +34,6 @@ export function SimilarListings({ values }: { values: CaseValues }) {
                 </a>
               ))}
             </div>
-            <p className="text-xs text-muted">
-              Les filtres peuvent devoir être ajustés sur le site (motorisation exacte, finition).
-              Une annonce vous plaît ? Collez-la dans CheckCar puis comparez.
-            </p>
           </>
         )}
       </Card>

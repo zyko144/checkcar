@@ -268,3 +268,50 @@
     display: none;
   }
 }
+
+/* Ambiance : halos bleus flous qui dérivent lentement derrière le contenu. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient::before,
+.ambient::after {
+  content: '';
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.22;
+  background: radial-gradient(circle, var(--cc-action) 0%, transparent 65%);
+  animation: cc-drift 26s ease-in-out infinite alternate;
+}
+.ambient::before {
+  top: -20vmax;
+  right: -15vmax;
+}
+.ambient::after {
+  bottom: -25vmax;
+  left: -10vmax;
+  opacity: 0.14;
+  background: radial-gradient(circle, var(--cc-primary-light) 0%, transparent 65%);
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+@keyframes cc-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-8vmax, 6vmax) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient::before,
+  .ambient::after {
+    animation: none;
+  }
+}

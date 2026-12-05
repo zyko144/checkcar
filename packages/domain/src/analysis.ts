@@ -62,7 +62,7 @@ export type AnalysisReport = {
   questions_for_seller: string[];
   visit_checklist: string[];
   /** Pistes de négociation fondées sur les constats ; jamais de montant inventé. Absent des anciens rapports. */
-  negotiation?: { points: NegotiationPoint[]; tips: string[] };
+  negotiation?: { points: NegotiationPoint[]; tips: string[]; script?: string };
   price_assessment: { status: 'unavailable'; reason: string };
   provenance: Partial<Record<CaseField, Provenance>>;
   limitations: string[];
@@ -387,7 +387,11 @@ export function negotiationPoints(
   };
 }
 
-export type AiEnrichment = { summary?: unknown; extra_checks?: unknown };
+export type AiEnrichment = {
+  summary?: unknown;
+  extra_checks?: unknown;
+  negotiation_script?: unknown;
+};
 
 /**
  * Fusionne la sortie IA sous contrôle : résumé borné, au plus 3 points « à vérifier » dont chaque référence
@@ -407,6 +411,12 @@ export function mergeAiEnrichment(
   ) {
     out.summary = ai.summary.trim();
     out.summary_origin = 'ai_inference';
+  }
+  // Script de négociation rédigé par l'IA : borné, sans montant chiffré (les montants restent calculés par CheckCar)
+  if (out.negotiation && typeof ai.negotiation_script === 'string') {
+    const t = ai.negotiation_script.trim();
+    if (t.length >= 40 && t.length <= 900 && !/\d[\d\s.]*\s?(€|euros?)/i.test(t))
+      out.negotiation = { ...out.negotiation, script: t };
   }
   if (Array.isArray(ai.extra_checks)) {
     const extra = ai.extra_checks
