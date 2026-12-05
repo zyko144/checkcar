@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { Dropdown } from '../ui/dropdown';
 import { useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { deleteCasePhoto, uploadCasePhoto, type CasePhoto } from '@checkcar/api-client';
@@ -64,18 +65,14 @@ export function PhotoManager({
         <h2 className="font-semibold">Photos ({photos.length})</h2>
         {canWrite && (
           <div className="flex items-center gap-2">
-            <select
+            <Dropdown
               aria-label="Type de photo"
+              size="sm"
+              className="min-w-40"
               value={kind}
               onChange={(e) => setKind(e.target.value as PhotoKind)}
-              className="h-9 rounded-md border border-border bg-bg-elevated px-2 text-sm"
-            >
-              {PHOTO_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {PHOTO_KIND_LABEL[k]}
-                </option>
-              ))}
-            </select>
+              options={PHOTO_KINDS.map((k) => ({ value: k, label: PHOTO_KIND_LABEL[k] }))}
+            />
           </div>
         )}
       </div>

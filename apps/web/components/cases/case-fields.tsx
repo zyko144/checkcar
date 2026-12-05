@@ -101,8 +101,7 @@ export function CaseFields({
                 label: f.label,
                 value: values[f.name] ?? '',
                 error: errors[f.name],
-                onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-                  onChange(f.name, e.target.value),
+                onChange: (e: { target: { value: string } }) => onChange(f.name, e.target.value),
               };
               return (
                 <div

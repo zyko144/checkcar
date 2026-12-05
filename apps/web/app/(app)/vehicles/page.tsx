@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Dropdown } from '@/components/ui/dropdown';
 import Link from 'next/link';
 import { Car, Search } from 'lucide-react';
 import { listCases, type CaseScope, type ListCasesOptions } from '@checkcar/api-client';
@@ -92,31 +93,25 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
           {sp.fav && <input type="hidden" name="fav" value={sp.fav} />}
           {sp.archived && <input type="hidden" name="archived" value={sp.archived} />}
         </label>
-        <select
+        <Dropdown
           name="track"
           defaultValue={sp.track ?? ''}
           aria-label="Statut de suivi"
-          className="h-10 rounded-full border border-border bg-surface px-3 text-sm"
-        >
-          <option value="">Tous les statuts</option>
-          {TRACKING_STATUS.map((t) => (
-            <option key={t} value={t}>
-              {TRACKING_STATUS_LABEL[t]}
-            </option>
-          ))}
-        </select>
-        <select
+          submitOnChange
+          className="min-w-40"
+          options={[
+            { value: '', label: 'Tous les statuts' },
+            ...TRACKING_STATUS.map((t) => ({ value: t, label: TRACKING_STATUS_LABEL[t] })),
+          ]}
+        />
+        <Dropdown
           name="sort"
           defaultValue={sp.sort ?? 'updated'}
           aria-label="Trier"
-          className="h-10 rounded-full border border-border bg-surface px-3 text-sm"
-        >
-          {SORTS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+          submitOnChange
+          className="min-w-44"
+          options={SORTS}
+        />
         <button
           type="submit"
           className="h-10 rounded-full border border-border px-4 text-sm hover:text-text"

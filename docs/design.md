@@ -46,4 +46,5 @@ Ajustement final du porteur : cycle des appels de phare réduit de 7 à 3,5 seco
 - **Bouton « dark »** : fond noir, reflet bleu foncé qui le traverse (`variant="dark"`, `.btn-sheen` web, `Sheen` mobile). À réserver aux actions secondaires importantes (rapport PDF, comparer, visite, créer un lien, importer).
 - Cartes cliquables : léger relief au survol (`.lift`). Pages : apparition douce, espacements plus généreux.
 - Fiche véhicule découpée en sections (Analyse, Informations, Visite, Documents, Partage) avec un menu collant.
+- Menus déroulants : composant `Dropdown` aux couleurs de l'app (plus de liste système), clavier et lecteurs d'écran pris en charge ; `Select` l'utilise.
 - Toutes les animations sont coupées si « réduire les animations » est activé.

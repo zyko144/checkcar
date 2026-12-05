@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Dropdown } from '../ui/dropdown';
 import { assignCase } from '@checkcar/api-client';
 import { errorMessage } from '@checkcar/domain';
 import { getBrowserSupabase } from '@/lib/supabase/client';
@@ -18,10 +19,15 @@ export function AssignSelect({
   const toast = useToast();
   const [v, setV] = useState(value ?? '');
   return (
-    <select
+    <Dropdown
       value={v}
       aria-label="Affecter à"
-      className="h-9 max-w-44 rounded-md border border-border bg-bg px-2 text-sm"
+      size="sm"
+      className="min-w-40 max-w-48"
+      options={[
+        { value: '', label: 'Non affecté' },
+        ...members.map((m) => ({ value: m.user_id, label: m.name })),
+      ]}
       onChange={async (e) => {
         const prev = v;
         const next = e.target.value;
@@ -34,13 +40,6 @@ export function AssignSelect({
           toast(errorMessage(err), 'danger');
         }
       }}
-    >
-      <option value="">Non affecté</option>
-      {members.map((m) => (
-        <option key={m.user_id} value={m.user_id}>
-          {m.name}
-        </option>
-      ))}
-    </select>
+    />
   );
 }

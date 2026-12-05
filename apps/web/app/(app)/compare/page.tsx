@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Dropdown } from '@/components/ui/dropdown';
 import Link from 'next/link';
 import { Scale } from 'lucide-react';
 import { compareData, listCases } from '@checkcar/api-client';
@@ -259,17 +260,15 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
               {COMPARE_CRITERIA.map((k) => (
                 <label key={k.key} className="space-y-1 text-sm">
                   <span className="block">{k.label}</span>
-                  <select
+                  <Dropdown
                     name={`w_${k.key}`}
                     defaultValue={String(weights[k.key] ?? 0)}
-                    className="h-10 rounded-md border border-border bg-bg px-2"
-                  >
-                    {[0, 1, 2, 3].map((w) => (
-                      <option key={w} value={w}>
-                        {w === 0 ? 'Ignoré' : `Poids ${w}`}
-                      </option>
-                    ))}
-                  </select>
+                    className="min-w-32"
+                    options={[0, 1, 2, 3].map((w) => ({
+                      value: String(w),
+                      label: w === 0 ? 'Ignoré' : `Poids ${w}`,
+                    }))}
+                  />
                 </label>
               ))}
               <button

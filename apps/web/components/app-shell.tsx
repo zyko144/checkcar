@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Dropdown } from './ui/dropdown';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Bell, Building2, CircleHelp, LogOut, Menu, Settings, X } from 'lucide-react';
@@ -58,22 +59,21 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
   const nav = (
     <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1">
       {variant === 'pro' && orgs.length > 0 && (
-        <label className="mb-3 block">
+        <div className="mb-3">
           <span className="mb-1 flex items-center gap-1.5 px-1 text-xs text-muted">
             <Building2 className="size-3.5" aria-hidden /> Organisation
           </span>
-          <select
+          <Dropdown
+            aria-label="Organisation active"
+            size="sm"
             value={activeOrgId}
             onChange={(e) => switchOrg(e.target.value)}
-            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm focus:border-primary focus:outline-none"
-          >
-            {orgs.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name} · {ORG_ROLE_LABEL[o.role]}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={orgs.map((o) => ({
+              value: o.id,
+              label: `${o.name} · ${ORG_ROLE_LABEL[o.role]}`,
+            }))}
+          />
+        </div>
       )}
       {sections.map((s) => {
         const h = href(s);
