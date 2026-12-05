@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import {
   ArrowRight,
+  Check,
   ClipboardCheck,
   FileQuestion,
   Scale,
@@ -27,6 +28,19 @@ export const metadata: Metadata = { title: 'Vue d’ensemble' };
 export default async function DashboardPage() {
   const [user, sb] = await Promise.all([getSessionUser(), getServerSupabase()]);
   const cases = sb ? await listCases(sb, { status: 'open' }).catch(() => []) : [];
+  // Progression réelle du premier parcours (comptages sous RLS : uniquement les données de l'utilisateur)
+  const head = { count: 'exact' as const, head: true };
+  const [analyses = 0, visits = 0, shares = 0] = sb
+    ? await Promise.all([
+        sb.from('analysis_runs').select('id', head).eq('status', 'done'),
+        sb.from('visits').select('id', head),
+        sb.from('share_links').select('id', head),
+      ]).then(
+        (r) => r.map((x) => x.count ?? 0),
+        () => [0, 0, 0],
+      )
+    : [0, 0, 0];
+  const first = cases[0] ? `/vehicles/${cases[0].id}` : '/analyze';
   const stats = [
     { label: 'Dossiers en cours', icon: ScanSearch, value: cases.length, href: '/vehicles' },
     {
@@ -49,29 +63,35 @@ export default async function DashboardPage() {
       title: 'Ajoutez l’annonce',
       text: 'Collez le lien ou des captures : les infos visibles sont lues pour vous.',
       href: '/analyze',
+      done: cases.length > 0,
     },
     {
       n: 2,
       icon: FileQuestion,
       title: 'Analysez',
       text: 'Cohérence, points de vigilance sourcés, questions à poser au vendeur.',
-      href: '/vehicles',
+      href: first,
+      done: analyses > 0,
     },
     {
       n: 3,
       icon: ClipboardCheck,
       title: 'Visitez',
       text: 'Checklist pas à pas sur mobile, photos et notes sauvegardées.',
-      href: '/vehicles',
+      href: first,
+      done: visits > 0,
     },
     {
       n: 4,
       icon: Scale,
       title: 'Comparez et partagez',
       text: 'Comparez vos options, envoyez un rapport à un proche.',
-      href: '/compare',
+      href: cases.length > 1 ? '/compare' : first,
+      done: shares > 0,
     },
   ];
+  const doneCount = steps.filter((x) => x.done).length;
+  const next = steps.find((x) => !x.done);
   return (
     <>
       <PageHeader
@@ -125,15 +145,40 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <h2 className="mb-4 mt-12 text-lg font-semibold">Comment ça marche</h2>
+      <div className="mb-4 mt-12 flex flex-wrap items-end justify-between gap-2">
+        <h2 className="text-lg font-semibold">
+          {doneCount === steps.length ? 'Parcours terminé' : 'Vos premiers pas'}
+        </h2>
+        <p className="text-sm text-muted">
+          {doneCount}/{steps.length} étapes
+          {next ? ` · prochaine : ${next.title.toLowerCase()}` : ' · bravo, vous maîtrisez Veyro'}
+        </p>
+      </div>
+      <div
+        className="mb-4 h-1.5 overflow-hidden rounded-full bg-surface"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={steps.length}
+        aria-valuenow={doneCount}
+        aria-label="Progression du premier parcours"
+      >
+        <div
+          className="h-full rounded-full bg-action transition-all"
+          style={{ width: `${(doneCount / steps.length) * 100}%` }}
+        />
+      </div>
       <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {steps.map((st) => (
           <li key={st.n}>
             <Link href={st.href} className="block h-full rounded-lg focus-visible:outline-2">
-              <Card className="lift h-full space-y-2">
+              <Card
+                className={`lift h-full space-y-2 ${st === next ? 'border-primary/60 ring-1 ring-primary/40' : st.done ? 'opacity-70' : ''}`}
+              >
                 <span className="flex items-center gap-2">
-                  <span className="grid size-7 place-items-center rounded-full bg-action text-xs font-bold text-on-action">
-                    {st.n}
+                  <span
+                    className={`grid size-7 place-items-center rounded-full text-xs font-bold ${st.done ? 'bg-success text-black' : 'bg-action text-on-action'}`}
+                  >
+                    {st.done ? <Check className="size-4" aria-label="Fait" /> : st.n}
                   </span>
                   <st.icon className="size-5 text-primary-light" aria-hidden />
                 </span>
