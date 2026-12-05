@@ -1,0 +1,25 @@
+{
+  "name": "@checkcar/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@checkcar/domain": "workspace:*"
+  },
+  "peerDependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@checkcar/config": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0",
+    "vitest": "^5.1.2"
+  }
+}

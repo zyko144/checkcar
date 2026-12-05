@@ -3,7 +3,12 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ['@checkcar/design-tokens', '@checkcar/domain', '@checkcar/schemas'],
+  transpilePackages: [
+    '@checkcar/api-client',
+    '@checkcar/design-tokens',
+    '@checkcar/domain',
+    '@checkcar/schemas',
+  ],
   async headers() {
     return [
       {

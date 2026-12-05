@@ -9,7 +9,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Phase courante
 
-**Phase 3 — Comptes** terminée côté Claude, en revue (PR `claude/p3-auth`). Prochaine : phase 4 — Dossiers véhicules. Voir `docs/roadmap.md`.
+**Phase 4 — Dossiers véhicules** fusionnée. Prochaine : phase 5 — Base de connaissances.
 
 ## En cours
 
@@ -28,11 +28,13 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Terminé
 
-| Date       | Agent  | Résumé                                                                                                                                                               |
-| ---------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-05 | Claude | Phase 1 : docs de cadrage, ADR 0001–0008                                                                                                                             |
-| 2026-12-05 | Claude | Phase 3 : migrations comptes/orgs + RLS (40 tests SQL), auth web (SSR, proxy, reset), auth mobile (SecureStore), paramètres/RGPD, équipe/invitations/rôles. ADR-0009 |
-| 2026-12-05 | Claude | Phase 2 : monorepo, design system, web Next.js, mobile Expo (maquette accueil/profil), CI, tests                                                                     |
+| Date       | Agent  | Résumé                                                                                                                                                                                                                                                        |
+| ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-05 | Claude | Phase 1 : docs de cadrage, ADR 0001–0008                                                                                                                                                                                                                      |
+| 2026-12-05 | Claude | Import assisté (ADR-0010) : lien/texte/partage dans un seul champ, captures lues par IA côté serveur (désactivée sans clé), photos mobile, PWA installable                                                                                                    |
+| 2026-12-05 | Claude | Phase 4 : dossiers véhicules (migration + 34 tests RLS, local et distant), provenance par champ, photos privées sans EXIF, favoris, `packages/api-client`, web (analyse, liste, fiche auto-enregistrée) et mobile (assistant 3 étapes, liste, fiche, favoris) |
+| 2026-12-05 | Claude | Phase 3 : migrations comptes/orgs + RLS (40 tests SQL), auth web (SSR, proxy, reset), auth mobile (SecureStore), paramètres/RGPD, équipe/invitations/rôles. ADR-0009                                                                                          |
+| 2026-12-05 | Claude | Phase 2 : monorepo, design system, web Next.js, mobile Expo (maquette accueil/profil), CI, tests                                                                                                                                                              |
 
 | 2026-12-05 | ChatGPT | Visuels : voiture photoréaliste web, logo partagé et export SVG sur chatgpt/p2-visuels. Validation locale : format, lint, types, tests et build réussis avant fusion. |
 

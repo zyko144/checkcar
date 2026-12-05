@@ -4,13 +4,12 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, fontSize, radius, spacing } from '@checkcar/design-tokens';
 import { CarArt, Logo } from '@/art';
 import { Card, Screen } from '@/ui';
-import { SECTIONS } from '@/sections';
 
 const TILES = [
-  { key: 'analyze', label: 'Analyser\nune annonce' },
-  { key: 'visits', label: 'Checklist\nde visite' },
-  { key: 'compare', label: 'Comparer\ndes véhicules' },
-  { key: 'knowledge', label: 'Nos conseils' },
+  { key: 'analyze', label: 'Analyser\nune annonce', icon: 'pulse' },
+  { key: 'visits', label: 'Checklist\nde visite', icon: 'shield-check' },
+  { key: 'compare', label: 'Comparer\ndes véhicules', icon: 'scale-balance' },
+  { key: 'knowledge', label: 'Nos conseils', icon: 'book-open-variant' },
 ] as const;
 
 export default function Home() {
@@ -54,11 +53,11 @@ export default function Home() {
         {TILES.map((t) => (
           <Card
             key={t.key}
-            label={SECTIONS[t.key]?.title}
+            label={t.label.replace('\n', ' ')}
             onPress={() => router.push(`/${t.key}`)}
             style={st.tile}
           >
-            <MaterialCommunityIcons name={SECTIONS[t.key]!.icon} size={34} color={colors.primary} />
+            <MaterialCommunityIcons name={t.icon} size={34} color={colors.primary} />
             <Text style={st.tileText}>{t.label}</Text>
           </Card>
         ))}

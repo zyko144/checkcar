@@ -5,7 +5,9 @@ import { APP_SECTIONS } from '@/lib/nav';
 
 export const dynamicParams = false;
 export const generateStaticParams = () =>
-  APP_SECTIONS.filter((s) => !['dashboard', 'settings'].includes(s.slug)).map((s) => ({
+  APP_SECTIONS.filter(
+    (s) => !['dashboard', 'settings', 'analyze', 'vehicles'].includes(s.slug),
+  ).map((s) => ({
     section: s.slug,
   }));
 
