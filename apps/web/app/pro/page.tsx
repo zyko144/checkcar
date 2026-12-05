@@ -1,28 +1,19 @@
 import type { Metadata } from 'next';
-import { Building2, Upload, Warehouse } from 'lucide-react';
-import {
-  canOrg,
-  caseCompleteness,
-  caseTitle,
-  formatKm,
-  formatPrice,
-  ORG_ROLE_LABEL,
-  TRACKING_STATUS_LABEL,
-} from '@checkcar/domain';
-import { listCases } from '@checkcar/api-client';
 import Link from 'next/link';
+import { Building2, Upload } from 'lucide-react';
+import { listCases, orgStats } from '@checkcar/api-client';
+import { canOrg, caseTitle, ORG_ROLE_LABEL } from '@checkcar/domain';
 import { CreateOrgForm } from '@/components/account/forms';
-import { Button, LinkButton } from '@/components/ui/button';
-import { Card, EmptyState, PageHeader, Table } from '@/components/ui/display';
-import { getOrgContext, getServerSupabase, getSessionUser } from '@/lib/supabase/server';
+import { StatTile } from '@/components/pro/stat-tile';
+import { LinkButton } from '@/components/ui/button';
+import { Card, PageHeader } from '@/components/ui/display';
+import { proContext } from '@/lib/pro';
 
 export const metadata: Metadata = { title: 'CheckCar Pro' };
 
 export default async function ProHome() {
-  const user = await getSessionUser();
-  const { active } = user ? await getOrgContext(user.id) : { active: null };
-
-  if (!active)
+  const ctx = await proContext();
+  if (!ctx?.active)
     return (
       <>
         <PageHeader
@@ -38,53 +29,102 @@ export default async function ProHome() {
         </Card>
       </>
     );
+  const { sb, active } = ctx;
+  const [stats, recent] = await Promise.all([
+    orgStats(sb, active.id).catch(() => null),
+    listCases(sb, {
+      scope: { kind: 'organization', id: active.id },
+      status: 'open',
+      limit: 6,
+    }).catch(() => []),
+  ]);
 
-  const sb = await getServerSupabase();
-  const cases = sb
-    ? await listCases(sb, { scope: { kind: 'organization', id: active.id }, status: 'open' }).catch(
-        () => [],
-      )
-    : [];
   return (
     <>
       <PageHeader
-        title="Parc automobile"
+        title="Vue générale"
         description={`${active.name} · ${ORG_ROLE_LABEL[active.role]}`}
         actions={
-          <>
-            {canOrg(active.role, 'case.create') && (
+          canOrg(active.role, 'case.create') && (
+            <>
+              <LinkButton href="/pro/import" variant="secondary">
+                <Upload className="size-4" aria-hidden /> Importer un CSV
+              </LinkButton>
               <LinkButton href={`/analyze?org=${active.id}`}>+ Ajouter un véhicule</LinkButton>
-            )}
-            <Button variant="secondary" disabled title="Disponible en phase 9">
-              <Upload className="size-4" aria-hidden /> Importer un fichier
-            </Button>
-          </>
+            </>
+          )
         }
       />
-      <Table
-        caption="Parc automobile"
-        head={['Véhicule', 'Prix', 'Suivi', 'Dossier', 'Dernière activité']}
-        rows={cases.map((c) => [
-          <Link
-            key="t"
-            href={`/vehicles/${c.id}`}
-            className="font-medium text-primary-light hover:underline"
-          >
-            {caseTitle(c)}
-          </Link>,
-          `${formatPrice(c.price_eur)} · ${formatKm(c.mileage_km)}`,
-          TRACKING_STATUS_LABEL[c.tracking_status],
-          `${caseCompleteness(c, c.photoCount).percent} %`,
-          new Date(c.updated_at).toLocaleDateString('fr-FR'),
-        ])}
-        empty={
-          <EmptyState
-            icon={Warehouse}
-            title="Aucun véhicule dans le parc"
-            description="Ajoutez un premier véhicule à l’organisation. Import CSV et statistiques : phase 9."
-          />
-        }
-      />
+      {!stats ? (
+        <Card>Statistiques indisponibles pour le moment. Rechargez la page.</Card>
+      ) : (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatTile
+              label="Véhicules actifs"
+              value={stats.cases.active}
+              hint={`${stats.cases.draft} brouillon(s)`}
+              href="/pro/fleet?status=active"
+            />
+            <StatTile
+              label="Dossiers incomplets"
+              value={stats.cases.incomplete}
+              hint="Marque, modèle, année, km ou prix manquant"
+              href="/pro/fleet?incomplete=1"
+            />
+            <StatTile
+              label="Rapports produits (30 j)"
+              value={stats.analyses_period}
+              hint={`${stats.visits_completed_period} visite(s) terminée(s)`}
+              href="/pro/stats"
+            />
+            <StatTile label="Partages actifs" value={stats.shares_active} href="/pro/shared" />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card className="space-y-3">
+              <h2 className="font-semibold">Derniers dossiers</h2>
+              {recent.length === 0 ? (
+                <p className="text-sm text-muted">Aucun véhicule dans le parc pour l’instant.</p>
+              ) : (
+                <ul className="divide-y divide-border text-sm">
+                  {recent.map((c) => (
+                    <li key={c.id} className="flex justify-between gap-3 py-2">
+                      <Link href={`/vehicles/${c.id}`} className="font-medium hover:underline">
+                        {caseTitle(c)}
+                      </Link>
+                      <span className="text-muted">
+                        {new Date(c.updated_at).toLocaleDateString('fr-FR')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link href="/pro/fleet" className="text-sm text-primary-light hover:underline">
+                Voir tout le parc →
+              </Link>
+            </Card>
+            <Card className="space-y-3">
+              <h2 className="font-semibold">Activité de l’équipe (30 j)</h2>
+              <ul className="divide-y divide-border text-sm">
+                {stats.members.map((m) => (
+                  <li key={m.user_id} className="flex flex-wrap justify-between gap-2 py-2">
+                    <span>
+                      {m.name}{' '}
+                      <span className="text-xs text-muted">· {ORG_ROLE_LABEL[m.role]}</span>
+                    </span>
+                    <span className="text-muted">
+                      {m.created} créé(s) · {m.analyses} analyse(s) · {m.visits} visite(s)
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted">
+                Comptes d’actions dans CheckCar, pas une mesure de performance commerciale.
+              </p>
+            </Card>
+          </div>
+        </div>
+      )}
     </>
   );
 }
