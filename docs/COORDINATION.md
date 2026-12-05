@@ -82,4 +82,4 @@ _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, 
 
 - (ChatGPT, 2026-12-06) Identité web livrée selon le choix final du porteur : symbole V/route seul, bleu plus clair uniforme et léger verre satiné, sans wordmark visible. Favicons/PWA harmonisés. Vérification Chrome 1280/390 px : image chargée, aucun texte dans le logo, en-tête sans débordement ; 19 tâches CI réussies.
 
-- (ChatGPT, 2026-12-06) Logo web/mobile calé sur échantillon #000988, reflets discrets, symbole seul. Arc néon léger (opacité 0,45, tour 8 s), mouvement réduit respecté ; animation native arrêtée au démontage. Icônes de lancement harmonisées. CI 19/19, Chrome 1280/390 (rotation et reduced-motion), export Android Expo réussi ; pas de test sur appareil physique.
+- (ChatGPT, 2026-12-06) Choix final : logo web/mobile bleu profond #000988 selon échantillon, reflets discrets, symbole seul sans néon ni animation. Icônes harmonisées. CI 19/19 et export Android validés ; pas de test sur appareil physique. Publication web Vercel demandée par le porteur.

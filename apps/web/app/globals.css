@@ -372,21 +372,3 @@
     overflow-wrap: break-word;
   }
 }
-
-/* Arc fin : un tour doux, sans pulsation ni clignotement. */
-.brand-orbit {
-  color: var(--cc-primary-light);
-  opacity: 0.45;
-  filter: drop-shadow(0 0 2px var(--cc-primary));
-  animation: cc-brand-orbit 8s linear infinite;
-}
-@keyframes cc-brand-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-orbit {
-    animation: none;
-  }
-}

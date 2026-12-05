@@ -1,5 +1,4 @@
 import Svg, {
-  Circle,
   Defs,
   Ellipse,
   G,
@@ -9,97 +8,19 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { carFrontArt as a, colors } from '@checkcar/design-tokens';
-import { AccessibilityInfo, Animated, Easing, Image, View } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
+import { Image, View } from 'react-native';
 import brandSymbol from '../assets/veyro-logo.png';
 
-/** Symbole identique au web avec arc lumineux discret et mouvement réduit respecté. */
+/** Symbole seul, identique au site, sans halo ni animation. */
 export function Logo({ size = 28 }: { size?: number }) {
   const dimension = size * 1.8;
-  const spin = useRef(new Animated.Value(0)).current;
-  const [reduceMotion, setReduceMotion] = useState(true);
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
-      if (mounted) setReduceMotion(value);
-    });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => {
-      mounted = false;
-      subscription.remove();
-    };
-  }, []);
-  useEffect(() => {
-    if (reduceMotion) {
-      spin.setValue(0);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.timing(spin, {
-        toValue: 1,
-        duration: 8000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-        isInteraction: false,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduceMotion, spin]);
   return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel="Veyro"
-      style={{
-        width: dimension,
-        height: dimension,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
+    <View accessible accessibilityRole="image" accessibilityLabel="Veyro">
       <Image
         source={brandSymbol}
-        style={{ width: dimension * 0.8, height: dimension * 0.8 }}
+        style={{ width: dimension, height: dimension }}
         resizeMode="contain"
       />
-      <Animated.View
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          opacity: 0.45,
-          transform: [
-            { rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
-          ],
-        }}
-      >
-        <Svg width={dimension} height={dimension} viewBox="0 0 64 64">
-          <Circle
-            cx={32}
-            cy={32}
-            r={29}
-            fill="none"
-            stroke={colors.primary}
-            strokeWidth={4}
-            strokeDasharray={[33, 149]}
-            strokeLinecap="round"
-            opacity={0.12}
-          />
-          <Circle
-            cx={32}
-            cy={32}
-            r={29}
-            fill="none"
-            stroke={colors.primaryLight}
-            strokeWidth={1.2}
-            strokeDasharray={[33, 149]}
-            strokeLinecap="round"
-          />
-        </Svg>
-      </Animated.View>
     </View>
   );
 }
