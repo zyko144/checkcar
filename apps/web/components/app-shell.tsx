@@ -31,7 +31,8 @@ type Props = {
   user: { displayName: string; email: string };
   orgs?: { id: string; name: string; role: OrgRole }[];
   activeOrgId?: string;
-  showAdmin?: boolean;
+  adminHref?: string | null;
+  unread?: number;
   children: React.ReactNode;
 };
 
@@ -44,7 +45,15 @@ const initials = (name: string) =>
     .join('') || '?';
 
 /** Les icônes (composants) restent côté client : le layout serveur ne passe que des données simples. */
-export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, children }: Props) {
+export function AppShell({
+  variant,
+  user,
+  orgs = [],
+  activeOrgId,
+  adminHref,
+  unread = 0,
+  children,
+}: Props) {
   const { sections, base, badge, switchLink } = VARIANTS[variant];
   const pathname = usePathname();
   const router = useRouter();
@@ -103,20 +112,12 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
           </Link>
         );
       })}
-      {showAdmin && (
+      {adminHref && (
         <Link
-          href="/admin/knowledge"
+          href={adminHref}
           className="mt-4 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface hover:text-text"
         >
-          Back-office éditorial
-        </Link>
-      )}
-      {showAdmin && (
-        <Link
-          href="/admin/organizations"
-          className="rounded-md px-3 py-2 text-sm text-muted hover:bg-surface hover:text-text"
-        >
-          Vérification des pros
+          Administration
         </Link>
       )}
       <Link
@@ -177,15 +178,25 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, chi
             className="h-9 w-full max-w-sm rounded-full border border-border bg-surface px-4 text-sm placeholder:text-muted focus:border-primary focus:outline-none"
           />
           <div className="ml-auto flex items-center gap-1">
-            <button aria-label="Aide" className="rounded-md p-2 text-muted hover:text-text">
-              <CircleHelp className="size-5" />
-            </button>
-            <button
-              aria-label="Notifications"
+            <Link
+              href="/support"
+              aria-label="Aide et support"
               className="rounded-md p-2 text-muted hover:text-text"
             >
+              <CircleHelp className="size-5" />
+            </Link>
+            <Link
+              href="/notifications"
+              aria-label={unread ? `Notifications (${unread} non lues)` : 'Notifications'}
+              className="relative rounded-md p-2 text-muted hover:text-text"
+            >
               <Bell className="size-5" />
-            </button>
+              {unread > 0 && (
+                <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-action px-1 text-[10px] font-semibold leading-4 text-on-action">
+                  {unread > 9 ? '9+' : unread}
+                </span>
+              )}
+            </Link>
             <details className="relative ml-1">
               <summary
                 aria-label="Mon compte"

@@ -137,3 +137,12 @@ export const PRO_SECTIONS: Section[] = [
     phase: 9,
   },
 ];
+
+/** Lien d'administration selon le rôle plateforme (lu en base). */
+export function adminHref(roles: string[]) {
+  if (roles.includes('admin')) return '/admin';
+  if (roles.includes('support')) return '/admin/support';
+  if (roles.includes('reviewer')) return '/admin/organizations';
+  if (roles.includes('editor')) return '/admin/knowledge';
+  return null;
+}

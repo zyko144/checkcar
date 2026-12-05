@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { getKnowledge } from '@checkcar/api-client';
 import { KnowledgeBody, SeverityBadge } from '@/components/knowledge/bits';
+import { ReportButton } from '@/components/ops/client';
 import { Card } from '@/components/ui/display';
 import { getServerSupabase } from '@/lib/supabase/server';
 
@@ -31,6 +32,9 @@ export default async function KnowledgeItemPage({ params }: { params: Promise<{ 
       <Card className="max-w-3xl">
         <KnowledgeBody k={k} />
       </Card>
+      <div className="mt-4 max-w-3xl text-right">
+        <ReportButton targetType="knowledge_item" targetId={k.id} />
+      </div>
     </>
   );
 }

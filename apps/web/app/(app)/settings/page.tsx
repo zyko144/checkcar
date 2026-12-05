@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { DataRights, ProfileForm } from '@/components/account/forms';
+import { EmailPreferences } from '@/components/ops/client';
 import { Card, PageHeader } from '@/components/ui/display';
 import { getServerSupabase, getSessionUser } from '@/lib/supabase/server';
 
@@ -13,7 +14,11 @@ export default async function SettingsPage() {
   if (!user || !sb) redirect('/login?next=/settings');
 
   const [{ data: profile }, { data: requests }] = await Promise.all([
-    sb.from('profiles').select('display_name, locale, account_type').eq('id', user.id).single(),
+    sb
+      .from('profiles')
+      .select('display_name, locale, account_type, preferences')
+      .eq('id', user.id)
+      .single(),
     sb
       .from('data_requests')
       .select('type, status, created_at')
@@ -33,7 +38,9 @@ export default async function SettingsPage() {
           </p>
           <ProfileForm
             userId={user.id}
-            profile={profile ?? { display_name: '', locale: 'fr', account_type: 'individual' }}
+            profile={
+              (profile as never) ?? { display_name: '', locale: 'fr', account_type: 'individual' }
+            }
           />
         </Card>
       </section>
@@ -50,6 +57,18 @@ export default async function SettingsPage() {
           <Link href="/reset-password" className="text-sm text-primary-light hover:underline">
             Changer
           </Link>
+        </Card>
+      </section>
+
+      <section aria-labelledby="emails" className="mt-10 space-y-3">
+        <h2 id="emails" className="text-lg font-semibold">
+          E-mails
+        </h2>
+        <Card>
+          <EmailPreferences
+            userId={user.id}
+            prefs={(profile?.preferences as Record<string, unknown>) ?? {}}
+          />
         </Card>
       </section>
 
