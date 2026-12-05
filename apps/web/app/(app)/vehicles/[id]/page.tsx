@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { getCase, knowledgeForCase, signedPhotoUrls } from '@checkcar/api-client';
+import { getCase, knowledgeForCase, latestAnalysis, signedPhotoUrls } from '@checkcar/api-client';
+import { AnalysisPanel } from '@/components/analysis/analysis-panel';
 import { canOrg, caseTitle, formatKm, formatPrice } from '@checkcar/domain';
 import { CaseEditor } from '@/components/cases/case-editor';
 import { PhotoManager } from '@/components/cases/photo-manager';
@@ -22,13 +23,14 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const detail = await getCase(sb, id);
   if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
   const c = detail.case;
-  const [urls, ctx, watch] = await Promise.all([
+  const [urls, ctx, watch, last] = await Promise.all([
     signedPhotoUrls(
       sb,
       detail.photos.map((p) => p.storage_path),
     ),
     getOrgContext(user.id),
     knowledgeForCase(sb, c.id).catch(() => []),
+    latestAnalysis(sb, c.id).catch(() => null),
   ]);
   const role = c.organization_id
     ? ctx.orgs.find((o) => o.id === c.organization_id)?.role
@@ -78,6 +80,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       </div>
 
       <div className="space-y-6">
+        <AnalysisPanel caseId={c.id} last={last} canWrite={detail.canWrite} />
         <WatchPoints items={watch} engineKnown={!!c.engine} />
         <CaseEditor detail={detail} canDelete={canDelete} />
         <PhotoManager caseId={c.id} photos={detail.photos} urls={urls} canWrite={detail.canWrite} />

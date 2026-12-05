@@ -178,6 +178,10 @@ export const ERROR_MESSAGES: Record<string, string> = {
   knowledge_self_review: 'La relecture doit être faite par une autre personne que l’auteur.',
   knowledge_locked: 'Fiche publiée : dépubliez-la avant de la modifier.',
   invalid_transition: 'Action impossible dans l’état actuel de la fiche.',
+  analysis_failed: 'L’analyse a échoué. Réessayez dans un instant.',
+  quota_exceeded: 'Limite d’analyses atteinte pour aujourd’hui. Réessayez demain.',
+  analysis_in_progress: 'Une analyse est déjà en cours pour ce dossier.',
+  analysis_not_configured: 'L’analyse n’est pas encore activée sur ce serveur.',
   ai_not_configured:
     'La lecture automatique des captures n’est pas encore activée. Remplissez les champs à la main.',
   ai_failed: 'La lecture des captures a échoué. Réessayez ou remplissez les champs à la main.',
@@ -199,3 +203,4 @@ export function errorMessage(err: unknown): string {
 }
 export * from './vehicle';
 export * from './knowledge';
+export * from './analysis';

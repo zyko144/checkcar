@@ -39,6 +39,7 @@ import {
 import { Chips, CompletenessBar, ProvenancePill } from '@/cases';
 import { pickCleanImages, readFile } from '@/images';
 import { WatchPointsCard } from '@/knowledge';
+import { AnalysisCard } from '@/analysis';
 import { supabase } from '@/supabase';
 import { Button, Card, EmptyState, H1, Muted, Screen } from '@/ui';
 
@@ -189,6 +190,7 @@ export default function VehicleScreen() {
         )}
       </View>
 
+      <AnalysisCard caseId={c.id} canWrite={d.canWrite} />
       <WatchPointsCard items={watch} engineKnown={!!c.engine} />
 
       <Text style={{ color: colors.text, fontWeight: '600' }}>Suivi</Text>

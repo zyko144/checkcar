@@ -4,6 +4,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
+  AnalysisReport,
   CaseField,
   CaseValues,
   KnowledgeScope,
@@ -405,4 +406,61 @@ export async function knowledgeHistory(sb: SupabaseClient, id: string) {
     changed_by: string | null;
     created_at: string;
   }[];
+}
+
+// ─── Analyse (phase 6) ──────────────────────────────────────────────
+
+export type AnalysisRun = {
+  id: string;
+  status: 'running' | 'succeeded' | 'failed';
+  model_provider: string | null;
+  model: string | null;
+  prompt_version: string | null;
+  engine_version: string | null;
+  result: AnalysisReport | null;
+  error_code: string | null;
+  started_at: string;
+  finished_at: string | null;
+};
+
+export async function latestAnalysis(sb: SupabaseClient, caseId: string) {
+  return (check(
+    await sb
+      .from('analysis_runs')
+      .select(
+        'id, status, model_provider, model, prompt_version, engine_version, result, error_code, started_at, finished_at',
+      )
+      .eq('case_id', caseId)
+      .order('started_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ) ?? null) as AnalysisRun | null;
+}
+
+/** Demande une analyse au serveur CheckCar (rapport calculé et enregistré côté serveur). */
+export async function requestAnalysis(
+  endpoint: string,
+  accessToken?: string,
+): Promise<{ run_id: string; report: AnalysisReport; ai: boolean }> {
+  let res: Response;
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+      credentials: 'include',
+    });
+  } catch {
+    throw Object.assign(new Error('network'), { code: 'network' });
+  }
+  const body = (await res.json().catch(() => ({}))) as {
+    error?: string;
+    run_id?: string;
+    report?: AnalysisReport;
+    ai?: boolean;
+  };
+  if (!res.ok)
+    throw Object.assign(new Error(body.error ?? 'analysis_failed'), {
+      code: body.error ?? 'analysis_failed',
+    });
+  return body as { run_id: string; report: AnalysisReport; ai: boolean };
 }

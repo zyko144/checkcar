@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { cleanExtraction } from '@checkcar/schemas';
-import { getServerSupabase } from '@/lib/supabase/server';
-import { supabaseConfig } from '@/lib/supabase/config';
+import { requestSupabase } from '@/server/auth';
 import { EXTRACT_PROMPT_VERSION, getVisionExtractors } from '@/server/vision';
 
 export const runtime = 'nodejs';
@@ -25,23 +23,8 @@ function rateLimited(userId: string) {
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
-/** Web : session en cookies. Mobile : `Authorization: Bearer <jwt Supabase>`. */
-async function currentUserId(req: NextRequest): Promise<string | null> {
-  const token = req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
-  const c = supabaseConfig();
-  if (token && c) {
-    const { data } = await createClient(c.url, c.anonKey, {
-      auth: { persistSession: false },
-    }).auth.getUser(token);
-    return data.user?.id ?? null;
-  }
-  const sb = await getServerSupabase();
-  const { data } = (await sb?.auth.getUser()) ?? { data: { user: null } };
-  return data.user?.id ?? null;
-}
-
 export async function POST(req: NextRequest) {
-  const userId = await currentUserId(req);
+  const userId = (await requestSupabase(req))?.userId;
   if (!userId) return fail('not_authenticated', 401);
   if (rateLimited(userId)) return fail('over_request_rate_limit', 429);
 
