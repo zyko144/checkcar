@@ -3,7 +3,7 @@ import { log } from './log';
 
 /** Trace volume, latence et erreurs des appels IA (sans contenu). Silencieux si le service n'est pas configuré. */
 export async function recordAiUsage(u: {
-  feature: 'listing_extract' | 'photo_inspection' | 'analysis';
+  feature: 'listing_extract' | 'photo_inspection' | 'analysis' | 'histovec_extract';
   provider: string;
   model: string;
   ok: boolean;
@@ -40,7 +40,7 @@ export async function recordAiUsage(u: {
 /** Quota persistant (toutes instances) : appels IA réussis d’N utilisateur sur la dernière heure (les replis en échec ne comptent pas). */
 export async function aiQuotaExceeded(
   userId: string,
-  feature: 'listing_extract' | 'photo_inspection',
+  feature: 'listing_extract' | 'photo_inspection' | 'histovec_extract',
   perHour: number,
 ) {
   const admin = serviceSupabase();

@@ -16,12 +16,15 @@ import {
   Sparkles,
   Zap,
   type LucideIcon,
+  ShieldCheck,
 } from 'lucide-react';
 import { SectionNav } from '@/components/cases/section-nav';
+import { HistovecPanel } from '@/components/cases/histovec-panel';
 import {
   getCase,
   knowledgeForCase,
   latestAnalysis,
+  getHistovec,
   latestVisit,
   listDocuments,
   listShareLinks,
@@ -130,7 +133,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const [sb, user] = await Promise.all([getServerSupabase(), getSessionUser()]);
   if (!sb || !user) notFound();
   // Tout en parallèle (la RLS protège chaque requête) : une seule attente réseau au lieu de trois.
-  const [detail, documents, visit, links, ctx, watch, last] = await Promise.all([
+  const [detail, documents, visit, links, ctx, watch, last, histovec] = await Promise.all([
     getCase(sb, id),
     listDocuments(sb, id).catch(() => []),
     latestVisit(sb, id).catch(() => null),
@@ -138,6 +141,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
     getOrgContext(user.id),
     knowledgeForCase(sb, id).catch(() => []),
     latestAnalysis(sb, id).catch(() => null),
+    getHistovec(sb, id).catch(() => null),
   ]);
   if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
   const c = detail.case;
@@ -269,6 +273,25 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           hint="Avec la provenance de chaque valeur."
         >
           <CaseEditor detail={detail} canDelete={canDelete} />
+        </Group>
+        <Group
+          id="histovec"
+          icon={ShieldCheck}
+          tone="info"
+          title="Rapport HistoVec"
+          hint="Comparé avec l’annonce."
+        >
+          <HistovecPanel
+            caseId={c.id}
+            values={{
+              first_registration_date: c.first_registration_date,
+              year: c.year,
+              mileage_km: c.mileage_km,
+              fuel: c.fuel,
+            }}
+            initial={histovec}
+            canWrite={detail.canWrite}
+          />
         </Group>
         <Group
           id="visite"

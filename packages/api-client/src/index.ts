@@ -1397,3 +1397,39 @@ export async function setWaitlist(sb: SupabaseClient, planId: string, on: boolea
   if (on) check(await sb.from('waitlist_signups').insert({ plan_id: planId }));
   else check(await sb.from('waitlist_signups').delete().eq('plan_id', planId));
 }
+
+// ─── Relevé HistoVec (saisi ou lu sur captures du rapport partagé par le vendeur) ───
+export type CaseHistovec = {
+  case_id: string;
+  data: Record<string, unknown>;
+  source: 'user_input' | 'document_ai';
+  updated_at: string;
+};
+export async function getHistovec(sb: SupabaseClient, caseId: string) {
+  return (check(
+    await sb
+      .from('case_histovec')
+      .select('case_id, data, source, updated_at')
+      .eq('case_id', caseId)
+      .maybeSingle(),
+  ) ?? null) as CaseHistovec | null;
+}
+export async function saveHistovec(
+  sb: SupabaseClient,
+  caseId: string,
+  data: Record<string, unknown>,
+  source: 'user_input' | 'document_ai',
+) {
+  const existing = await getHistovec(sb, caseId);
+  if (existing)
+    check(
+      await sb
+        .from('case_histovec')
+        .update({ data, source, updated_at: new Date().toISOString() })
+        .eq('case_id', caseId),
+    );
+  else check(await sb.from('case_histovec').insert({ case_id: caseId, data, source }));
+}
+export async function deleteHistovec(sb: SupabaseClient, caseId: string) {
+  check(await sb.from('case_histovec').delete().eq('case_id', caseId));
+}

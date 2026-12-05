@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ClipboardCheck, FileText, Info, Share2, Sparkles } from 'lucide-react';
+import { ClipboardCheck, FileText, Info, Share2, ShieldCheck, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 export const CASE_SECTIONS = [
   { id: 'analyse', label: 'Analyse', icon: Sparkles },
   { id: 'infos', label: 'Informations', icon: Info },
+  { id: 'histovec', label: 'HistoVec', icon: ShieldCheck },
   { id: 'visite', label: 'Visite', icon: ClipboardCheck },
   { id: 'documents', label: 'Documents', icon: FileText },
   { id: 'partage', label: 'Partage', icon: Share2 },
