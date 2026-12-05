@@ -40,6 +40,7 @@ import { Chips, CompletenessBar, ProvenancePill } from '@/cases';
 import { pickCleanImages, readFile } from '@/images';
 import { WatchPointsCard } from '@/knowledge';
 import { AnalysisCard } from '@/analysis';
+import { PhotoInspectionCard } from '@/photo-inspection';
 import {
   DocumentsCard,
   FavoriteNoteCard,
@@ -233,6 +234,7 @@ export default function VehicleScreen() {
       </View>
 
       <AnalysisCard caseId={c.id} canWrite={d.canWrite} />
+      {d.canWrite && <PhotoInspectionCard caseId={c.id} photoCount={d.photos.length} />}
       <WatchPointsCard items={watch} engineKnown={!!c.engine} />
       <SimilarListingsCard values={c} />
       <DocumentsCard caseId={c.id} canWrite={d.canWrite} />

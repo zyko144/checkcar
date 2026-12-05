@@ -14,6 +14,7 @@ import {
 import { ShareManager } from '@/components/share/share-manager';
 import { FavoriteNote } from '@/components/cases/favorite-note';
 import { SimilarListings } from '@/components/cases/similar-listings';
+import { PhotoInspectionPanel } from '@/components/analysis/photo-inspection';
 import { DocumentManager } from '@/components/documents/document-manager';
 import { VisitRunner } from '@/components/visit/visit-runner';
 import { AnalysisPanel } from '@/components/analysis/analysis-panel';
@@ -164,6 +165,9 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           hint="Ce que disent les informations fournies et les fiches sourcées."
         >
           <AnalysisPanel caseId={c.id} last={last} canWrite={detail.canWrite} />
+          {detail.canWrite && (
+            <PhotoInspectionPanel caseId={c.id} photos={detail.photos} urls={urls} />
+          )}
           <WatchPoints items={watch} engineKnown={!!c.engine} />
           <SimilarListings values={c} />
         </Group>

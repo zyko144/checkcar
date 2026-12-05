@@ -210,3 +210,61 @@ export function getTextProviders(env: NodeJS.ProcessEnv = process.env): TextProv
       },
     }));
 }
+
+export type VisionAsker = {
+  provider: string;
+  model: string;
+  maxImages: number;
+  ask: (
+    system: string,
+    text: string,
+    images: VisionImage[],
+    signal: AbortSignal,
+  ) => Promise<unknown>;
+};
+
+/** Mêmes fournisseurs (ordre, rotation de clés), avec une consigne libre : réponse JSON attendue. */
+export function getVisionAskers(env: NodeJS.ProcessEnv = process.env): VisionAsker[] {
+  const all = specs(env);
+  const wanted = (env.AI_PROVIDER || 'gemini,groq,openai')
+    .split(',')
+    .map((p) => p.trim().toLowerCase());
+  if (wanted.includes('none')) return [];
+  return wanted
+    .flatMap((p) => all[p] ?? [])
+    .map((s) => ({
+      provider: s.provider,
+      model: s.model,
+      maxImages: s.maxImages,
+      async ask(system, text, images, signal) {
+        const res = await fetch(`${s.baseUrl}/chat/completions`, {
+          method: 'POST',
+          signal,
+          headers: { Authorization: `Bearer ${s.apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: s.model,
+            temperature: 0,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: system },
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text },
+                  ...images.slice(0, s.maxImages).map((i) => ({
+                    type: 'image_url',
+                    image_url: { url: `data:${i.mime};base64,${i.base64}` },
+                  })),
+                ],
+              },
+            ],
+          }),
+        });
+        if (!res.ok) throw new Error(`${s.provider}_${res.status}`);
+        const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+        return JSON.parse(
+          (json.choices?.[0]?.message?.content ?? '{}').replace(/^```(?:json)?\s*|\s*```$/g, ''),
+        );
+      },
+    }));
+}
