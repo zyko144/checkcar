@@ -15,7 +15,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Tâche | Agent | Branche | Fichiers / zones réservés | Depuis |
 | ----- | ----- | ------- | ------------------------- | ------ |
-| Appels plus rapides et retrait légende | ChatGPT | chatgpt/p2-faster-flashes | apps/web/components/car-art.tsx, apps/web/app/globals.css | 2026-12-05 |
+| —     | —     | —       | —                         | —      |
 
 ## À faire (phase courante)
 
@@ -52,3 +52,4 @@ _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, 
 
 - (ChatGPT, 2026-12-05) Perspective tactile livrée : glissement souris/tactile, inclinaison limitée (20° horizontal, 6° vertical), phares solidaires de la voiture, double-tap et clavier pour recentrer. Scroll vertical et pinch-zoom conservés. Chrome desktop/mobile, double-tap, clavier et reduced-motion vérifiés ; 16 tâches CI réussies.
 
+- (ChatGPT, 2026-12-05) Ajustement demandé : appels de phare deux fois plus rapides (cycle 3,5 s), légende sous la voiture masquée visuellement, instructions lecteur d’écran conservées. CI : 16 tâches réussies après build séquentiel (course des types Next générés lors du premier passage).
