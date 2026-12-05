@@ -168,3 +168,45 @@ export function getVisionExtractors(env: NodeJS.ProcessEnv = process.env): Visio
   if (wanted.includes('none')) return [];
   return wanted.flatMap((p) => all[p] ?? []).map(extractor);
 }
+
+export type TextProvider = {
+  provider: string;
+  model: string;
+  complete: (system: string, user: string, signal: AbortSignal) => Promise<unknown>;
+};
+
+/** Mêmes fournisseurs et même ordre que la lecture de captures, pour des réponses JSON texte (analyse). */
+export function getTextProviders(env: NodeJS.ProcessEnv = process.env): TextProvider[] {
+  const all = specs(env);
+  const wanted = (env.AI_PROVIDER || 'gemini,groq,openai')
+    .split(',')
+    .map((p) => p.trim().toLowerCase());
+  if (wanted.includes('none')) return [];
+  return wanted
+    .flatMap((p) => all[p] ?? [])
+    .map((s) => ({
+      provider: s.provider,
+      model: s.model,
+      async complete(system, user, signal) {
+        const res = await fetch(`${s.baseUrl}/chat/completions`, {
+          method: 'POST',
+          signal,
+          headers: { Authorization: `Bearer ${s.apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: s.model,
+            temperature: 0.2,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: user },
+            ],
+          }),
+        });
+        if (!res.ok) throw new Error(`${s.provider}_${res.status}`);
+        const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+        return JSON.parse(
+          (json.choices?.[0]?.message?.content ?? '{}').replace(/^```(?:json)?\s*|\s*```$/g, ''),
+        );
+      },
+    }));
+}
