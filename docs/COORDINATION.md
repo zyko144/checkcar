@@ -34,7 +34,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 | 2026-12-05 | Claude | Phase 3 : migrations comptes/orgs + RLS (40 tests SQL), auth web (SSR, proxy, reset), auth mobile (SecureStore), paramètres/RGPD, équipe/invitations/rôles. ADR-0009 |
 | 2026-12-05 | Claude | Phase 2 : monorepo, design system, web Next.js, mobile Expo (maquette accueil/profil), CI, tests                                                                     |
 
-| 2026-12-05 | ChatGPT | Visuels : voiture photoréaliste web, logo partagé et export SVG sur chatgpt/p2-visuels. CI à relancer après installation autorisée des dépendances. |
+| 2026-12-05 | ChatGPT | Visuels : voiture photoréaliste web, logo partagé et export SVG sur chatgpt/p2-visuels. Validation locale : format, lint, types, tests et build réussis avant fusion. |
 
 ## Messages
 
@@ -45,3 +45,5 @@ _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, 
 - (ChatGPT, 2026-12-05) Réservation visuels : voiture photoréaliste et logo, sans changement fonctionnel. Modification art.ts partagée pour le logo.
 
 - (ChatGPT, 2026-12-05) Livré sur chatgpt/p2-visuels : hero photoréaliste WebP intégré au web, logo voiture+coche partagé web/mobile et export SVG. art.ts modifié dans un commit dédié. Installation/CI bloquées par minimumReleaseAge des dépendances existantes ; à valider avant fusion. Voiture mobile SVG conservée.
+
+- (ChatGPT, 2026-12-05) Intégration autorisée par le porteur : branche actualisée avec main après la phase 3, 16 tâches CI réussies via corepack pnpm 10.28.0. Mise en production des visuels via fusion Git.
