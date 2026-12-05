@@ -23,16 +23,16 @@
 
 ## 2. Composants
 
-| Composant | Rôle | Techno |
-|---|---|---|
-| `apps/web` | Site public, espace connecté particulier/pro, back-office (`/admin`, protégé), **API v1** | Next.js App Router, TS strict, React Hook Form + Zod |
-| `apps/mobile` | App iOS/Android ; consomme l'API v1 ; checklist offline | Expo, Expo Router, SecureStore (session), SQLite/MMKV (file locale) |
-| `packages/domain` | Types métier, enums (provenance, statuts, rôles), règles pures (complétude, cohérences simples, permissions) | TS pur, testable |
-| `packages/schemas` | Schémas Zod partagés (entrées API, sortie IA) | Zod |
-| `packages/api-client` | Client typé de l'API v1 pour web et mobile | fetch + types depuis schemas |
-| `packages/design-tokens` | Couleurs, typo, espacements, radius | TS → CSS vars (web) / objets (RN) |
-| `packages/config` | tsconfig, eslint, prettier partagés | — |
-| `supabase/` | Migrations SQL, seed démo, tests RLS (pgTAP) | Supabase CLI |
+| Composant                | Rôle                                                                                                         | Techno                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `apps/web`               | Site public, espace connecté particulier/pro, back-office (`/admin`, protégé), **API v1**                    | Next.js App Router, TS strict, React Hook Form + Zod                |
+| `apps/mobile`            | App iOS/Android ; consomme l'API v1 ; checklist offline                                                      | Expo, Expo Router, SecureStore (session), SQLite/MMKV (file locale) |
+| `packages/domain`        | Types métier, enums (provenance, statuts, rôles), règles pures (complétude, cohérences simples, permissions) | TS pur, testable                                                    |
+| `packages/schemas`       | Schémas Zod partagés (entrées API, sortie IA)                                                                | Zod                                                                 |
+| `packages/api-client`    | Client typé de l'API v1 pour web et mobile                                                                   | fetch + types depuis schemas                                        |
+| `packages/design-tokens` | Couleurs, typo, espacements, radius                                                                          | TS → CSS vars (web) / objets (RN)                                   |
+| `packages/config`        | tsconfig, eslint, prettier partagés                                                                          | —                                                                   |
+| `supabase/`              | Migrations SQL, seed démo, tests RLS (pgTAP)                                                                 | Supabase CLI                                                        |
 
 ## 3. Décisions clés (détail dans `decisions/`)
 
@@ -48,9 +48,11 @@
 ## 4. Flux de données
 
 ### 4.1 Lecture / écriture standard
+
 Client → `Authorization: Bearer <jwt Supabase>` → route handler → validation Zod → service → repository utilisant un **client Supabase porteur du JWT de l'utilisateur** (RLS appliquée). Le client `service_role` n'est utilisé que dans des services explicitement privilégiés (webhooks, jobs, admin) et jamais importable côté client (lint rule + `server-only`).
 
 ### 4.2 Analyse IA
+
 ```text
 POST /cases/:id/analyze
   → droits + entitlements + rate limit
@@ -66,12 +68,15 @@ client → GET /analyses/:id (polling ; Realtime optionnel)
 ```
 
 ### 4.3 Upload document
+
 `POST /cases/:id/documents` (déclaration : type, taille, MIME) → URL d'upload signée Storage → upload direct client → `POST /documents/:id/complete` → job `document-process` (EXIF strip, extraction si configurée).
 
 ### 4.4 Paiement web
+
 `POST /billing/checkout` → `BillingProvider.createCheckout` → redirection → webhook signé `/webhooks/stripe` → `billing_events` (idempotent) → recalcul `entitlements`. La redirection navigateur ne donne aucun droit.
 
 ### 4.5 Visite hors ligne (mobile)
+
 Chaque modification de point → file locale (op, item, horodatage client, uuid) → synchro `PATCH` idempotente par uuid ; conflit = dernier horodatage gagne par point, les photos sont uploadées séparément puis rattachées.
 
 ## 5. Adaptateurs (interfaces)
@@ -83,15 +88,16 @@ interface EmailProvider   { send(template, to, vars) }
 interface ListingSource   { id; status; domains; canHandle(url); fetch(url): Promise<PartialCase> }
 interface PriceSource     { estimate(vehicle): Promise<PriceAssessment | null> } // null par défaut
 ```
+
 Chaque adaptateur a une implémentation **mock** sélectionnée par variable d'environnement, clairement signalée dans l'UI (« Mode démo — résultat simulé »).
 
 ## 6. Environnements
 
-| Env | Base | Fournisseurs | Données |
-|---|---|---|---|
-| local | Supabase CLI (Docker) | mocks par défaut | seed démo |
-| staging | projet Supabase dédié | clés test (Stripe test, OpenAI avec quota) | seed démo |
-| production | projet Supabase dédié | clés live | aucune donnée démo |
+| Env        | Base                  | Fournisseurs                               | Données            |
+| ---------- | --------------------- | ------------------------------------------ | ------------------ |
+| local      | Supabase CLI (Docker) | mocks par défaut                           | seed démo          |
+| staging    | projet Supabase dédié | clés test (Stripe test, OpenAI avec quota) | seed démo          |
+| production | projet Supabase dédié | clés live                                  | aucune donnée démo |
 
 ## 7. Qualité et CI
 

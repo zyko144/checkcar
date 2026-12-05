@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "CheckCar",
+    "slug": "checkcar",
+    "scheme": "checkcar",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#080B11",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#080B11"
+    },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "fr.checkcar.app" },
+    "android": {
+      "package": "fr.checkcar.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#080B11",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro" },
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": false }
+  }
+}

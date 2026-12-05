@@ -1,0 +1,24 @@
+# CheckCar — Direction artistique
+
+Référence visuelle : maquette mobile fournie par le porteur (accueil, résultats, fiche véhicule, checklist, comparateur, rapports, profil).
+
+## Appliqué en phase 2
+
+- Fond noir bleuté, cartes `#121B28`, bordures `#263244`, bleu électrique `#2F80FF` pour accents, focus et onglet actif.
+- Accueil mobile : logo (silhouette + wordmark), cloche, titre XXL avec segment bleu, visuel de voiture phares LED, barre de recherche arrondie, 4 tuiles (Analyser une annonce, Checklist de visite, Comparer des véhicules, Nos conseils), bannière Premium dorée, onglets Accueil / Mes voitures / Favoris / Profil.
+- Profil mobile : avatar, bannière abonnement, liste de menus avec chevrons.
+- Logo et voiture : **SVG générés** (`packages/design-tokens/src/art.ts`), partagés web/mobile. Aucune marque automobile réelle n'est représentée.
+- Icônes : Material Community Icons / Ionicons (mobile), Lucide (web).
+- Boutons primaires sur `#1F6FEB` (texte blanc, contraste 4,6:1) : le `#2F80FF` avec texte blanc n'atteint que 3,7:1.
+
+## Écarts assumés avec la maquette (règles du cahier)
+
+| Élément de la maquette                                     | Choix CheckCar                                                                                | Raison                                                                   |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| « Achetez votre voiture en toute confiance »               | « …en connaissance de cause »                                                                 | Éviter une promesse de garantie (cahier §1.3)                            |
+| Note « 8.7/10 » et « Excellent état général »              | Indicateurs séparés : complétude, cohérence, entretien documenté, points à vérifier (phase 6) | Pas de note globale d'état mécanique (cahier §2.5, §3.5)                 |
+| Badges « Très bon rapport » / « Bon rapport qualité/prix » | Fourchette indicative seulement avec source de prix licenciée                                 | Pas de prix/jugement sans données (cahier §7.2)                          |
+| Écran « Résultats (248) » de recherche d'annonces          | Liste des dossiers de l'utilisateur ; pas de moteur de recherche d'annonces                   | Pas de scraping (ADR-0005) ; possible plus tard via fournisseur autorisé |
+| Photos de vraies voitures (marques visibles)               | Photos ajoutées par l'utilisateur dans ses dossiers ; illustration générique sinon            | Droits sur les images et marques                                         |
+
+Les écrans fiche véhicule, checklist, comparateur et rapports reprendront la mise en page de la maquette lors de leurs phases (4, 6, 7, 8).

@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+
+/* Les valeurs viennent de @checkcar/design-tokens (variables --cc-* injectées dans le layout). */
+@theme inline {
+  --color-bg: var(--cc-bg);
+  --color-bg-elevated: var(--cc-bg-elevated);
+  --color-surface: var(--cc-surface);
+  --color-surface-hover: var(--cc-surface-hover);
+  --color-border: var(--cc-border);
+  --color-text: var(--cc-text);
+  --color-muted: var(--cc-text-muted);
+  --color-primary: var(--cc-primary);
+  --color-primary-light: var(--cc-primary-light);
+  --color-action: var(--cc-action);
+  --color-action-hover: var(--cc-action-hover);
+  --color-on-action: var(--cc-on-action);
+  --color-success: var(--cc-success);
+  --color-warning: var(--cc-warning);
+  --color-danger: var(--cc-danger);
+  --font-sans: var(--cc-font-sans);
+  --font-mono: var(--cc-font-mono);
+  --radius-sm: var(--cc-radius-sm);
+  --radius-md: var(--cc-radius-md);
+  --radius-lg: var(--cc-radius-lg);
+  --radius-xl: var(--cc-radius-xl);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    line-height: 1.6;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--cc-primary) 40%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes cc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-in {
+  animation: cc-in 0.25s ease-out both;
+}

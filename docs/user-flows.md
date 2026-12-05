@@ -56,6 +56,7 @@ Notation : `[écran]`, **action**, → résultat. Chaque écran prévoit les ét
 ## 6. Éditeur / administrateur
 
 ### Éditorial (fiches de fiabilité)
+
 1. `[Back-office > Connaissances]` **Nouvelle fiche** → portée (marque/modèle/génération/moteur/boîte/années), contenu, sources (URL, éditeur, date de publication, date de consultation).
 2. **Demander une relecture** → statut `in_review`.
 3. Relecteur (≠ auteur) → **Publier** (bloqué si aucune source qualifiée ou pas de date de vérification) ou **Renvoyer en brouillon**.
@@ -63,6 +64,7 @@ Notation : `[écran]`, **action**, → résultat. Chaque écran prévoit les ét
 5. Brouillons générés par IA : badge « Généré par IA — non vérifié », jamais publiables sans relecture humaine.
 
 ### Administration
+
 - Recherche utilisateurs/orgs, suspension/réactivation avec motif (audit).
 - Changement de rôle plateforme par procédure contrôlée (jamais via payload client).
 - Configuration des adaptateurs d'annonces (statut, domaines, règles, date de vérif, test).

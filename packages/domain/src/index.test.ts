@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { canOrg, ORG_ACTIONS, ORG_ROLES, PROVENANCE, PROVENANCE_LABEL } from './index';
+
+describe('canOrg', () => {
+  it('viewer ne peut rien modifier', () => {
+    for (const a of ORG_ACTIONS.filter((x) => x !== 'case.read'))
+      expect(canOrg('viewer', a)).toBe(false);
+  });
+  it('seller modifie seulement les dossiers affectés', () => {
+    expect(canOrg('seller', 'case.update')).toBe(false);
+    expect(canOrg('seller', 'case.update', { isAssigned: true })).toBe(true);
+    expect(canOrg('seller', 'members.manage', { isAssigned: true })).toBe(false);
+  });
+  it('seul owner supprime l’organisation', () => {
+    expect(ORG_ROLES.filter((r) => canOrg(r, 'org.delete'))).toEqual(['owner']);
+  });
+  it('tous les rôles lisent les dossiers', () => {
+    for (const r of ORG_ROLES) expect(canOrg(r, 'case.read')).toBe(true);
+  });
+});
+
+describe('provenance', () => {
+  it('chaque provenance a un libellé', () => {
+    for (const p of PROVENANCE) expect(PROVENANCE_LABEL[p]).toBeTruthy();
+  });
+});

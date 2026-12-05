@@ -1,0 +1,11 @@
+node_modules
+.next
+.expo
+.turbo
+dist
+pnpm-lock.yaml
+docs/source
+next-env.d.ts
+expo-env.d.ts
+playwright-report
+test-results

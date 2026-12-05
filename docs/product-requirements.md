@@ -13,12 +13,12 @@ Promesses interdites dans l'UI, le marketing et les sorties IA : « garanti sans
 
 ## 2. Utilisateurs
 
-| Persona | Besoins clés |
-|---|---|
-| **Particulier acheteur** | Comparer des annonces, comprendre une motorisation, savoir quoi vérifier, collecter des preuves, partager un rapport |
-| **Professionnel** (vendeur VO, petite concession, préparateur/inspecteur partenaire) | Documenter son stock, centraliser les pièces, partager un dossier client clair, travailler en équipe |
-| **Éditeur de contenu** (interne) | Rédiger, sourcer, faire relire et publier les fiches de fiabilité |
-| **Admin plateforme / support** (interne) | Gérer comptes, plans, signalements, RGPD, supervision — sans accès libre aux documents privés |
+| Persona                                                                              | Besoins clés                                                                                                         |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **Particulier acheteur**                                                             | Comparer des annonces, comprendre une motorisation, savoir quoi vérifier, collecter des preuves, partager un rapport |
+| **Professionnel** (vendeur VO, petite concession, préparateur/inspecteur partenaire) | Documenter son stock, centraliser les pièces, partager un dossier client clair, travailler en équipe                 |
+| **Éditeur de contenu** (interne)                                                     | Rédiger, sourcer, faire relire et publier les fiches de fiabilité                                                    |
+| **Admin plateforme / support** (interne)                                             | Gérer comptes, plans, signalements, RGPD, supervision — sans accès libre aux documents privés                        |
 
 ## 3. Problèmes adressés
 
@@ -32,9 +32,11 @@ Promesses interdites dans l'UI, le marketing et les sorties IA : « garanti sans
 ## 4. Périmètre
 
 ### Inclus (cible complète, livrée par phases — voir `roadmap.md`)
+
 Comptes & organisations · Dossiers véhicules · Import d'annonce par adaptateurs · Documents · Base de connaissances éditoriale · Analyse IA cadrée · Checklist de visite mobile · Rapports PDF · Favoris & comparateur · Partage sécurisé · Espace Pro · Plans & paiements · Back-office admin/support · Notifications · Observabilité.
 
 ### Exclu (explicitement)
+
 - Scraping universel de sites d'annonces.
 - Interrogation du SIV / génération de rapports HistoVec.
 - Diagnostic mécanique à distance, notation globale « état mécanique ».
@@ -43,23 +45,23 @@ Comptes & organisations · Dossiers véhicules · Import d'annonce par adaptateu
 
 ## 5. Modules et fonctionnalités
 
-| # | Module | Particulier | Pro | Admin |
-|---|---|---|---|---|
-| M1 | Auth, profil, choix type de compte | ✔ | ✔ | Gestion comptes |
-| M2 | Organisations, invitations, rôles (owner/admin/seller/viewer) | — | ✔ | Admin orgs |
-| M3 | Dossier véhicule + provenance par champ | ✔ | ✔ | Modération sur signalement |
-| M4 | Import d'annonce (adaptateurs) | ✔ | ✔ | Config adaptateurs |
-| M5 | Documents privés (dont HistoVec partagé) | ✔ | ✔ | Contrôles sécurité |
-| M6 | Base de connaissances | Lecture (publié) | Lecture (publié) | Création / revue / publication |
-| M7 | Analyse IA structurée | ✔ (quota) | ✔ (quota) | Supervision / audit |
-| M8 | Checklist de visite (mobile first, offline tolérant) | ✔ | ✔ | Modèles |
-| M9 | Rapport PDF | Selon offre | ✔ | Modèles / logs |
-| M10 | Favoris, statut de suivi, comparateur 2–4 | ✔ | ✔ | — |
-| M11 | Partage par lien révocable/expirant | ✔ | ✔ | — |
-| M12 | Parc pro, import CSV, statistiques | Optionnel | ✔ | — |
-| M13 | Plans, entitlements, paiement Stripe (web) | ✔ | ✔ | Gestion plans |
-| M14 | Back-office, support, signalements, RGPD, audit | — | — | ✔ |
-| M15 | Notifications in-app + e-mails transactionnels | ✔ | ✔ | Templates |
+| #   | Module                                                        | Particulier      | Pro              | Admin                          |
+| --- | ------------------------------------------------------------- | ---------------- | ---------------- | ------------------------------ |
+| M1  | Auth, profil, choix type de compte                            | ✔                | ✔                | Gestion comptes                |
+| M2  | Organisations, invitations, rôles (owner/admin/seller/viewer) | —                | ✔                | Admin orgs                     |
+| M3  | Dossier véhicule + provenance par champ                       | ✔                | ✔                | Modération sur signalement     |
+| M4  | Import d'annonce (adaptateurs)                                | ✔                | ✔                | Config adaptateurs             |
+| M5  | Documents privés (dont HistoVec partagé)                      | ✔                | ✔                | Contrôles sécurité             |
+| M6  | Base de connaissances                                         | Lecture (publié) | Lecture (publié) | Création / revue / publication |
+| M7  | Analyse IA structurée                                         | ✔ (quota)        | ✔ (quota)        | Supervision / audit            |
+| M8  | Checklist de visite (mobile first, offline tolérant)          | ✔                | ✔                | Modèles                        |
+| M9  | Rapport PDF                                                   | Selon offre      | ✔                | Modèles / logs                 |
+| M10 | Favoris, statut de suivi, comparateur 2–4                     | ✔                | ✔                | —                              |
+| M11 | Partage par lien révocable/expirant                           | ✔                | ✔                | —                              |
+| M12 | Parc pro, import CSV, statistiques                            | Optionnel        | ✔                | —                              |
+| M13 | Plans, entitlements, paiement Stripe (web)                    | ✔                | ✔                | Gestion plans                  |
+| M14 | Back-office, support, signalements, RGPD, audit               | —                | —                | ✔                              |
+| M15 | Notifications in-app + e-mails transactionnels                | ✔                | ✔                | Templates                      |
 
 ## 6. Exigences transverses
 
@@ -74,24 +76,24 @@ Comptes & organisations · Dossiers véhicules · Import d'annonce par adaptateu
 
 ## 7. Disponibilité selon dépendances externes
 
-| Fonction | Sans fournisseur externe | Nécessite compte / API / licence |
-|---|---|---|
-| Comptes, profils, organisations | — | Projet Supabase (gratuit en dev, local via CLI) |
-| Saisie manuelle, URL de référence, données collées | ✔ | — |
-| Adaptateur `authorized-provider` | — | Contrat / API d'un site d'annonces |
-| Upload documents/photos | — | Supabase Storage |
-| Extraction structurée de documents | Mode mock | Fournisseur IA (OpenAI) |
-| Analyse IA | Mode mock (marqué) | Clé OpenAI serveur |
-| Base de connaissances | ✔ (contenu éditorial interne) | Sources documentaires vérifiées par humain |
-| Données officielles véhicules | — | ADEME Car Labelling (open data, licence à vérifier) |
-| Fourchette de prix | Indisponible par défaut | Fournisseur de cotes sous licence |
-| Checklist, comparateur, favoris | ✔ | — |
-| PDF | ✔ (génération serveur) | — |
-| Paiement web | Mode mock | Compte Stripe |
-| Paiement mobile | Non activé | Validation règles App Store / Google Play |
-| E-mails | Mode console en dev | Fournisseur e-mail transactionnel |
-| Suivi d'erreurs | Logs console | Sentry ou équivalent |
-| Données d'immatriculation (API ANTS) | — | Habilitation administrative — **hors périmètre** |
+| Fonction                                           | Sans fournisseur externe      | Nécessite compte / API / licence                    |
+| -------------------------------------------------- | ----------------------------- | --------------------------------------------------- |
+| Comptes, profils, organisations                    | —                             | Projet Supabase (gratuit en dev, local via CLI)     |
+| Saisie manuelle, URL de référence, données collées | ✔                             | —                                                   |
+| Adaptateur `authorized-provider`                   | —                             | Contrat / API d'un site d'annonces                  |
+| Upload documents/photos                            | —                             | Supabase Storage                                    |
+| Extraction structurée de documents                 | Mode mock                     | Fournisseur IA (OpenAI)                             |
+| Analyse IA                                         | Mode mock (marqué)            | Clé OpenAI serveur                                  |
+| Base de connaissances                              | ✔ (contenu éditorial interne) | Sources documentaires vérifiées par humain          |
+| Données officielles véhicules                      | —                             | ADEME Car Labelling (open data, licence à vérifier) |
+| Fourchette de prix                                 | Indisponible par défaut       | Fournisseur de cotes sous licence                   |
+| Checklist, comparateur, favoris                    | ✔                             | —                                                   |
+| PDF                                                | ✔ (génération serveur)        | —                                                   |
+| Paiement web                                       | Mode mock                     | Compte Stripe                                       |
+| Paiement mobile                                    | Non activé                    | Validation règles App Store / Google Play           |
+| E-mails                                            | Mode console en dev           | Fournisseur e-mail transactionnel                   |
+| Suivi d'erreurs                                    | Logs console                  | Sentry ou équivalent                                |
+| Données d'immatriculation (API ANTS)               | —                             | Habilitation administrative — **hors périmètre**    |
 
 ## 8. Critères d'acceptation par module
 
