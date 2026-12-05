@@ -13,6 +13,7 @@ import {
 } from '@checkcar/api-client';
 import { ShareManager } from '@/components/share/share-manager';
 import { FavoriteNote } from '@/components/cases/favorite-note';
+import { SimilarListings } from '@/components/cases/similar-listings';
 import { DocumentManager } from '@/components/documents/document-manager';
 import { VisitRunner } from '@/components/visit/visit-runner';
 import { AnalysisPanel } from '@/components/analysis/analysis-panel';
@@ -33,22 +34,21 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   if (!UUID.test(id)) notFound();
   const [sb, user] = await Promise.all([getServerSupabase(), getSessionUser()]);
   if (!sb || !user) notFound();
-  const detail = await getCase(sb, id);
-  if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
-  const c = detail.case;
-  const [documents, visit, links] = await Promise.all([
+  // Tout en parallèle (la RLS protège chaque requête) : une seule attente réseau au lieu de trois.
+  const [detail, documents, visit, links, ctx, watch, last] = await Promise.all([
+    getCase(sb, id),
     listDocuments(sb, id).catch(() => []),
     latestVisit(sb, id).catch(() => null),
-    detail.canWrite ? listShareLinks(sb, id).catch(() => []) : Promise.resolve([]),
-  ]);
-  const [urls, ctx, watch, last] = await Promise.all([
-    signedPhotoUrls(sb, [
-      ...detail.photos.map((p) => p.storage_path),
-      ...(visit?.visit_items.flatMap((i) => (i.photo_path ? [i.photo_path] : [])) ?? []),
-    ]),
+    listShareLinks(sb, id).catch(() => []), // vide si l'utilisateur ne peut pas modifier (RLS)
     getOrgContext(user.id),
-    knowledgeForCase(sb, c.id).catch(() => []),
-    latestAnalysis(sb, c.id).catch(() => null),
+    knowledgeForCase(sb, id).catch(() => []),
+    latestAnalysis(sb, id).catch(() => null),
+  ]);
+  if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
+  const c = detail.case;
+  const urls = await signedPhotoUrls(sb, [
+    ...detail.photos.map((p) => p.storage_path),
+    ...(visit?.visit_items.flatMap((i) => (i.photo_path ? [i.photo_path] : [])) ?? []),
   ]);
   const role = c.organization_id
     ? ctx.orgs.find((o) => o.id === c.organization_id)?.role
@@ -105,6 +105,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       <div className="space-y-6">
         <AnalysisPanel caseId={c.id} last={last} canWrite={detail.canWrite} />
         <WatchPoints items={watch} engineKnown={!!c.engine} />
+        <SimilarListings values={c} />
         <CaseEditor detail={detail} canDelete={canDelete} />
         <VisitRunner
           key={visit ? `${visit.id}-${visit.completed_at ?? ''}` : 'none'}

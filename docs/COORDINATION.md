@@ -28,6 +28,8 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 - [ ] Lecture automatique des documents (CT, factures) avec confirmation champ par champ (ADR-0012 §2)
 
+- [ ] Recherche automatique d'annonces similaires : uniquement via API/partenariat officiel (aperçu verrouillé en place)
+
 ## Terminé
 
 | Date       | Agent  | Résumé                                                                                                                                                                                                                                                                   |
