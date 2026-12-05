@@ -29,4 +29,3 @@ Les écrans fiche véhicule, checklist, comparateur et rapports reprendront la m
 - Logo : silhouette automobile et coche en vectoriel, chemins partagés dans `logoArt` pour web/mobile. Export autonome `apps/web/public/brand/checkcar-logo.svg` ; le wordmark reste du texte accessible dans le composant web.
 - La voiture SVG générique reste disponible pour le mobile. Le visuel généré ne doit pas servir de photo d'annonce ou de preuve d'état mécanique.
 - Validation locale : formatage des fichiers modifiés effectué. Installation et suite CI bloquées par la politique de fraîcheur des dépendances du lockfile existant (minimumReleaseAge) ; aucune règle assouplie. À relancer avant fusion.
-

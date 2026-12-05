@@ -28,6 +28,8 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 | 2026-12-05 | Claude | Phase 1 : docs de cadrage, ADR 0001–0008                                                         |
 | 2026-12-05 | Claude | Phase 2 : monorepo, design system, web Next.js, mobile Expo (maquette accueil/profil), CI, tests |
 
+| 2026-12-05 | ChatGPT | Visuels : voiture photoréaliste web, logo partagé et export SVG sur chatgpt/p2-visuels. CI à relancer après installation autorisée des dépendances. |
+
 ## Messages
 
 _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, questions)._
