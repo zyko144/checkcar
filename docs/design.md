@@ -48,3 +48,11 @@ Ajustement final du porteur : cycle des appels de phare réduit de 7 à 3,5 seco
 - Fiche véhicule découpée en sections (Analyse, Informations, Visite, Documents, Partage) avec un menu collant.
 - Menus déroulants : composant `Dropdown` aux couleurs de l'app (plus de liste système), clavier et lecteurs d'écran pris en charge ; `Select` l'utilise.
 - Toutes les animations sont coupées si « réduire les animations » est activé.
+
+## Identité web Veyro — 2026-12-06
+
+- Symbole sélectionné par le porteur : V avec route centrale, bleu moyen plus clair uniforme, léger volume en verre satiné et reflets discrets, sans facettes. Source générée dans `apps/web/public/brand/veyro-blue-glass.png`, transparence réelle. Le composant `Logo` l'utilise dans tous les en-têtes et menus web, y compris le mode compact.
+- Affichage du symbole seul : aucun nom à côté, conformément à la demande. Le libellé accessible « Veyro » est conservé pour les lecteurs d'écran.
+- Icônes navigateur, Apple et PWA régénérées depuis le même symbole. Badge bêta affiché à partir de `sm` dans l'en-tête public pour conserver les actions à 390 px.
+- Identité mobile native historique conservée ; ce changement concerne le site web.
+- Validation : Chrome à 1280 et 390 px, symbole seul et image décodée, en-tête sans débordement ; format, lint, types, tests et build validés (19 tâches CI).

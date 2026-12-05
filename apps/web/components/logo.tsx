@@ -1,37 +1,19 @@
-import { logoArt } from '@checkcar/design-tokens';
+import Image from 'next/image';
 import { cn } from '@/lib/cn';
 
-/** Signature vectorielle partagée avec le mobile : voiture et coche. */
+/** Symbole Veyro seul ; le nom reste disponible pour les lecteurs d'écran. */
 export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
+  const size = compact ? 36 : 48;
   return (
-    <span
-      className={cn('inline-flex items-center gap-2 font-semibold tracking-tight', className)}
-      aria-label={compact ? 'Veyro' : undefined}
-    >
-      <svg viewBox={logoArt.viewBox} className="h-7 w-auto text-primary-light" aria-hidden>
-        <path
-          d={logoArt.roof}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d={logoArt.window}
-          fill="none"
-          className="text-primary"
-          stroke="currentColor"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      {!compact && (
-        <span className="text-lg">
-          Vey<span className="text-primary-light">ro</span>
-        </span>
-      )}
+    <span className={cn('inline-flex shrink-0 items-center', className)} aria-label="Veyro">
+      <Image
+        src="/brand/veyro-blue-glass.png"
+        alt=""
+        width={size}
+        height={size}
+        className={cn('shrink-0 object-contain', compact ? 'size-9' : 'size-12')}
+        sizes={`${size}px`}
+      />
     </span>
   );
 }
