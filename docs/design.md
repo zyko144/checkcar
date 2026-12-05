@@ -39,3 +39,11 @@ Le composant web utilise `checkcar-car-cutout.webp` : détourage IA à fond rée
 Choix du porteur : conserver la photo et proposer une perspective limitée, sans prétendre montrer des angles absents de l’image. `car-art.tsx` est un composant client isolé : Pointer Events et capture du pointeur, valeurs transitoires en refs, transformation du groupe image + optiques. Le glissement horizontal laisse disponibles le défilement vertical et le zoom tactile. Contrôle accessible au clavier (flèches, Home/Escape/Entrée pour recentrer), double-tap testé sur Chrome tactile ; transitions supprimées en reduced-motion. Vérification souris/tactile réelle par Playwright/CDP, rendu inspecté à 1280 et 390 px, CI complète réussie.
 
 Ajustement final du porteur : cycle des appels de phare réduit de 7 à 3,5 secondes ; texte sous le véhicule masqué visuellement, instructions accessibles conservées.
+
+## Effets et ergonomie (2026-12-05)
+
+- **Texte d'import** (photos, documents, captures, CSV) : zone centrée, titre blanc traversé par un reflet bleu fluide toutes les 2 s (`.text-shimmer` web, `ShimmerText` mobile).
+- **Bouton « dark »** : fond noir, reflet bleu foncé qui le traverse (`variant="dark"`, `.btn-sheen` web, `Sheen` mobile). À réserver aux actions secondaires importantes (rapport PDF, comparer, visite, créer un lien, importer).
+- Cartes cliquables : léger relief au survol (`.lift`). Pages : apparition douce, espacements plus généreux.
+- Fiche véhicule découpée en sections (Analyse, Informations, Visite, Documents, Partage) avec un menu collant.
+- Toutes les animations sont coupées si « réduire les animations » est activé.
