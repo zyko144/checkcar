@@ -33,3 +33,7 @@ Les écrans fiche véhicule, checklist, comparateur et rapports reprendront la m
 ## Intégration du véhicule et appels de phare
 
 Le composant web utilise `checkcar-car-cutout.webp` : détourage IA à fond réellement transparent, sans le sol ni le fond studio. L'original est conservé. L'image et les optiques SVG utilisent le même repère 1536 × 1024, sans object-fit cover ni masque qui modifierait l'alignement. Les lentilles, traits LED et halos émettent deux appels synchronisés par cycle de 7 secondes ; la préférence `prefers-reduced-motion` désactive entièrement l'animation. L'image et l'effet sont décoratifs et ignorés des lecteurs d'écran. Vérification visuelle sur Chrome à 1280 et 390 px, préférence de mouvement réduit testée, format/lint/types/tests/build réussis.
+
+## Perspective interactive
+
+Choix du porteur : conserver la photo et proposer une perspective limitée, sans prétendre montrer des angles absents de l’image. `car-art.tsx` est un composant client isolé : Pointer Events et capture du pointeur, valeurs transitoires en refs, transformation du groupe image + optiques. Le glissement horizontal laisse disponibles le défilement vertical et le zoom tactile. Contrôle accessible au clavier (flèches, Home/Escape/Entrée pour recentrer), double-tap testé sur Chrome tactile ; transitions supprimées en reduced-motion. Vérification souris/tactile réelle par Playwright/CDP, rendu inspecté à 1280 et 390 px, CI complète réussie.
