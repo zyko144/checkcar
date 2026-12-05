@@ -18,6 +18,7 @@ import {
   getCase,
   saveCase,
   setFavorite,
+  knowledgeForCase,
   signedPhotoUrls,
   uploadCasePhoto,
   type CaseDetail,
@@ -37,6 +38,7 @@ import {
 } from '@checkcar/domain';
 import { Chips, CompletenessBar, ProvenancePill } from '@/cases';
 import { pickCleanImages, readFile } from '@/images';
+import { WatchPointsCard } from '@/knowledge';
 import { supabase } from '@/supabase';
 import { Button, Card, EmptyState, H1, Muted, Screen } from '@/ui';
 
@@ -46,6 +48,7 @@ export default function VehicleScreen() {
   const [error, setError] = useState<string | null>(null);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
+  const [watch, setWatch] = useState<Awaited<ReturnType<typeof knowledgeForCase>>>([]);
 
   const load = useCallback(() => {
     if (!supabase || !id) return;
@@ -57,6 +60,12 @@ export default function VehicleScreen() {
       .catch((e) => setError(errorMessage(e)));
   }, [id]);
   useFocusEffect(load);
+  useEffect(() => {
+    if (supabase && d)
+      knowledgeForCase(supabase, d.case.id)
+        .then(setWatch)
+        .catch(() => setWatch([]));
+  }, [d]);
   useEffect(() => {
     if (supabase && d?.photos.length)
       signedPhotoUrls(
@@ -179,6 +188,8 @@ export default function VehicleScreen() {
           </View>
         )}
       </View>
+
+      <WatchPointsCard items={watch} engineKnown={!!c.engine} />
 
       <Text style={{ color: colors.text, fontWeight: '600' }}>Suivi</Text>
       {d.canWrite ? (

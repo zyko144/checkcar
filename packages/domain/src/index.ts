@@ -173,6 +173,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   network: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
   not_configured: 'Le service d’authentification n’est pas encore configuré.',
   photo_type: 'Format de photo non accepté (JPEG, PNG ou WebP).',
+  knowledge_not_publishable:
+    'Publication impossible : ajoutez au moins une source qualifiée et une date de vérification.',
+  knowledge_self_review: 'La relecture doit être faite par une autre personne que l’auteur.',
+  knowledge_locked: 'Fiche publiée : dépubliez-la avant de la modifier.',
+  invalid_transition: 'Action impossible dans l’état actuel de la fiche.',
   ai_not_configured:
     'La lecture automatique des captures n’est pas encore activée. Remplissez les champs à la main.',
   ai_failed: 'La lecture des captures a échoué. Réessayez ou remplissez les champs à la main.',
@@ -193,3 +198,4 @@ export function errorMessage(err: unknown): string {
   return 'Une erreur est survenue. Réessayez.';
 }
 export * from './vehicle';
+export * from './knowledge';

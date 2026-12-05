@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { getCase, signedPhotoUrls } from '@checkcar/api-client';
+import { getCase, knowledgeForCase, signedPhotoUrls } from '@checkcar/api-client';
 import { canOrg, caseTitle, formatKm, formatPrice } from '@checkcar/domain';
 import { CaseEditor } from '@/components/cases/case-editor';
 import { PhotoManager } from '@/components/cases/photo-manager';
+import { WatchPoints } from '@/components/knowledge/bits';
 import { Badge } from '@/components/ui/display';
 import { getOrgContext, getServerSupabase, getSessionUser } from '@/lib/supabase/server';
 
@@ -21,12 +22,13 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const detail = await getCase(sb, id);
   if (!detail) notFound(); // inexistant ou non autorisé : même réponse, rien n'est révélé
   const c = detail.case;
-  const [urls, ctx] = await Promise.all([
+  const [urls, ctx, watch] = await Promise.all([
     signedPhotoUrls(
       sb,
       detail.photos.map((p) => p.storage_path),
     ),
     getOrgContext(user.id),
+    knowledgeForCase(sb, c.id).catch(() => []),
   ]);
   const role = c.organization_id
     ? ctx.orgs.find((o) => o.id === c.organization_id)?.role
@@ -76,6 +78,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       </div>
 
       <div className="space-y-6">
+        <WatchPoints items={watch} engineKnown={!!c.engine} />
         <CaseEditor detail={detail} canDelete={canDelete} />
         <PhotoManager caseId={c.id} photos={detail.photos} urls={urls} canWrite={detail.canWrite} />
       </div>

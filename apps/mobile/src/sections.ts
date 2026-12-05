@@ -17,12 +17,6 @@ export const SECTIONS: Record<
     description: 'Comparez 2 à 4 véhicules, inconnues comprises.',
     phase: 8,
   },
-  knowledge: {
-    title: 'Nos conseils',
-    icon: 'book-open-variant',
-    description: 'Points de vigilance documentés et sourcés par motorisation.',
-    phase: 5,
-  },
   premium: {
     title: 'CheckCar Premium',
     icon: 'crown',

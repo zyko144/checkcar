@@ -30,6 +30,7 @@ type Props = {
   user: { displayName: string; email: string };
   orgs?: { id: string; name: string; role: OrgRole }[];
   activeOrgId?: string;
+  showAdmin?: boolean;
   children: React.ReactNode;
 };
 
@@ -42,7 +43,7 @@ const initials = (name: string) =>
     .join('') || '?';
 
 /** Les icônes (composants) restent côté client : le layout serveur ne passe que des données simples. */
-export function AppShell({ variant, user, orgs = [], activeOrgId, children }: Props) {
+export function AppShell({ variant, user, orgs = [], activeOrgId, showAdmin, children }: Props) {
   const { sections, base, badge, switchLink } = VARIANTS[variant];
   const pathname = usePathname();
   const router = useRouter();
@@ -95,6 +96,14 @@ export function AppShell({ variant, user, orgs = [], activeOrgId, children }: Pr
           </Link>
         );
       })}
+      {showAdmin && (
+        <Link
+          href="/admin/knowledge"
+          className="mt-4 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface hover:text-text"
+        >
+          Back-office éditorial
+        </Link>
+      )}
       <Link
         href={switchLink.href}
         className="mt-auto rounded-md px-3 py-2 text-sm text-primary-light hover:bg-surface"
