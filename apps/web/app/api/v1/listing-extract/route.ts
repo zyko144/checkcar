@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { cleanExtraction } from '@checkcar/schemas';
 import { requestSupabase } from '@/server/auth';
-import { recordAiUsage } from '@/server/ai-usage';
+import { aiQuotaExceeded, recordAiUsage } from '@/server/ai-usage';
 import { reason } from '@/server/log';
 import { attemptSignal, EXTRACT_PROMPT_VERSION, getVisionExtractors } from '@/server/vision';
 
@@ -13,7 +13,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const LIMIT_PER_HOUR = 20;
 
-// Limite simple par utilisateur et par instance ; les quotas persistants arrivent avec la phase 6.
+// Limite par instance (rapide) + quota persistant via ai_usage (toutes instances).
 const hits = new Map<string, number[]>();
 function rateLimited(userId: string) {
   const now = Date.now();
@@ -28,7 +28,8 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 export async function POST(req: NextRequest) {
   const userId = (await requestSupabase(req))?.userId;
   if (!userId) return fail('not_authenticated', 401);
-  if (rateLimited(userId)) return fail('over_request_rate_limit', 429);
+  if (rateLimited(userId) || (await aiQuotaExceeded(userId, 'listing_extract', LIMIT_PER_HOUR)))
+    return fail('over_request_rate_limit', 429);
 
   const extractors = getVisionExtractors();
   if (!extractors.length) return fail('ai_not_configured', 503);

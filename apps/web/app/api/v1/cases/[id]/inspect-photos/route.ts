@@ -8,7 +8,7 @@ import {
   PHOTO_INSPECTION_PROMPT_VERSION,
 } from '@checkcar/schemas';
 import { requestSupabase } from '@/server/auth';
-import { recordAiUsage } from '@/server/ai-usage';
+import { aiQuotaExceeded, recordAiUsage } from '@/server/ai-usage';
 import { reason } from '@/server/log';
 import { attemptSignal, getVisionAskers } from '@/server/vision';
 
@@ -50,7 +50,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const detail = await getCase(caller.sb, id).catch(() => null);
   if (!detail) return fail('not_found', 404);
   if (!detail.photos.length) return fail('no_photos', 400);
-  if (limited(caller.userId)) return fail('over_request_rate_limit', 429);
+  if (
+    limited(caller.userId) ||
+    (await aiQuotaExceeded(caller.userId, 'photo_inspection', LIMIT_PER_HOUR))
+  )
+    return fail('over_request_rate_limit', 429);
 
   const body = (await req.json().catch(() => ({}))) as { declared?: unknown };
   const declared = typeof body.declared === 'string' ? body.declared.trim().slice(0, 2000) : '';
