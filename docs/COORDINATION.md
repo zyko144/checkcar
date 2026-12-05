@@ -13,9 +13,9 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## En cours
 
-| Tâche | Agent | Branche | Fichiers / zones réservés | Depuis |
-| ----- | ----- | ------- | ------------------------- | ------ |
-| Logo et signature Veyro | ChatGPT | chatgpt/veyro-brand | apps/web/components/logo.tsx, apps/web/app/globals.css, apps/web/public/brand, icônes web | 2026-12-06 |
+| Tâche                   | Agent   | Branche             | Fichiers / zones réservés                                                                 | Depuis     |
+| ----------------------- | ------- | ------------------- | ----------------------------------------------------------------------------------------- | ---------- |
+| Logo et signature Veyro | ChatGPT | chatgpt/veyro-brand | apps/web/components/logo.tsx, apps/web/app/page.tsx (en-tête), apps/web/public/brand, icônes web | 2026-12-06 |
 
 ## À faire (phase courante)
 
