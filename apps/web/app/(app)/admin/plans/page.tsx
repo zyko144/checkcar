@@ -8,6 +8,10 @@ export const metadata: Metadata = { title: 'Administration — offres' };
 
 export default async function AdminPlans() {
   const sb = await getServerSupabase();
+  const { data: waitlist } = sb
+    ? await sb.from('waitlist_signups').select('plan_id')
+    : { data: [] };
+  const waiting = (id: string) => (waitlist ?? []).filter((w) => w.plan_id === id).length;
   const [{ data: plans }, { data: adapters }] = sb
     ? await Promise.all([
         sb.from('plans').select('id, name, price_cents_month, is_public, limits').order('sort'),
@@ -24,7 +28,12 @@ export default async function AdminPlans() {
       <div className="space-y-10">
         <section className="grid gap-5 lg:grid-cols-2">
           {(plans ?? []).map((p) => (
-            <PlanEditor key={p.id} plan={p as never} />
+            <div key={p.id} className="space-y-2">
+              <PlanEditor plan={p as never} />
+              <p className="px-1 text-xs text-muted">
+                Liste d’attente : {waiting(p.id)} personne(s)
+              </p>
+            </div>
           ))}
         </section>
         <section className="space-y-3">

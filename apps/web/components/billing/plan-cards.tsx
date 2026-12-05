@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 import { buttonClass } from '../ui/button';
 import { PlanButton } from './plan-button';
 import { paymentsEnabled } from '@/lib/beta';
+import { WaitlistButton } from './waitlist-button';
 
 /** Cartes d'offres, alimentées par la table `plans` (aucun prix en dur). */
 export function PlanCards({
@@ -69,11 +70,21 @@ export function PlanCards({
                 {loggedIn ? 'Inclus' : 'Commencer gratuitement'}
               </Link>
             ) : !paymentsEnabled() ? (
-              <span
-                className={buttonClass('secondary', 'md', 'pointer-events-none w-full opacity-70')}
-              >
-                Bientôt — gratuit pendant la bêta
-              </span>
+              <div className="space-y-2">
+                {loggedIn ? (
+                  <WaitlistButton planId={p.id} planName={p.name} />
+                ) : (
+                  <Link
+                    href={`/signup?next=${encodeURIComponent('/pricing')}`}
+                    className={buttonClass('dark', 'md', 'w-full')}
+                  >
+                    Me prévenir à l’ouverture
+                  </Link>
+                )}
+                <p className="text-center text-xs text-muted">
+                  Bientôt — tout est gratuit pendant la bêta
+                </p>
+              </div>
             ) : loggedIn ? (
               <PlanButton
                 planId={p.id}
