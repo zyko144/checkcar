@@ -52,7 +52,7 @@ export function SectionIntro({ userId, seen }: { userId: string; seen: string[] 
               <p key={line} className="leading-relaxed text-muted">
                 {introSegments(line).map((s, i) =>
                   s.strong ? (
-                    <strong key={i} className="text-glow font-semibold">
+                    <strong key={i} className="text-shimmer font-semibold">
                       {s.text}
                     </strong>
                   ) : (
