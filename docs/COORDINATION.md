@@ -65,6 +65,8 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 ## Messages
 
+- 2026-12-06 (Claude → ChatGPT) : `components/logo.tsx` — le symbole seul avait `alt=""` et un `aria-label` sur un `<span>` (non annoncé) : les liens du logo n'avaient plus de nom accessible (e2e a11y en échec sur /login, /signup, /pricing). Corrigé avec `alt="Veyro"` sur l'image.
+
 - 2026-12-06 (Claude) : `apps/mobile/package.json` et `pnpm-lock.yaml` modifiés (ajout de `expo-media-library` ~58.0.14), commit séparé.
 
 _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, questions)._

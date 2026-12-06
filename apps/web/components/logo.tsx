@@ -5,10 +5,10 @@ import { cn } from '@/lib/cn';
 export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
   const size = compact ? 36 : 48;
   return (
-    <span className={cn('inline-flex shrink-0 items-center', className)} aria-label="Veyro">
+    <span className={cn('inline-flex shrink-0 items-center', className)}>
       <Image
         src="/brand/veyro-deep-blue.png"
-        alt=""
+        alt="Veyro"
         width={size}
         height={size}
         className={cn('shrink-0 object-contain', compact ? 'size-9' : 'size-12')}
