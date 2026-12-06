@@ -17,14 +17,22 @@ export async function pickCleanImages(limit: number, maxSide = 1600): Promise<Cl
     exif: false,
   });
   if (res.canceled) return [];
+  return cleanImages(res.assets.slice(0, limit), maxSide);
+}
+
+/** Ré-encode des images locales en JPEG redimensionné (EXIF supprimé). */
+export async function cleanImages(
+  list: { uri: string; width: number; height: number }[],
+  maxSide = 1600,
+) {
   const out: CleanImage[] = [];
-  for (const a of res.assets.slice(0, limit)) {
+  for (const a of list) {
     const ctx = ImageManipulator.manipulate(a.uri);
     if (Math.max(a.width, a.height) > maxSide)
       ctx.resize(a.width >= a.height ? { width: maxSide } : { height: maxSide });
     const img = await ctx.renderAsync();
     const saved = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.82 });
-    out.push({ uri: saved.uri, mime: 'image/jpeg' });
+    out.push({ uri: saved.uri, mime: 'image/jpeg' as const });
   }
   return out;
 }
