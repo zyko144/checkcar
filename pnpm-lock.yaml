@@ -62,6 +62,9 @@ importers:
       expo-linking:
         specifier: ~58.0.14
         version: 58.0.17(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-media-library:
+        specifier: ~58.0.14
+        version: 58.0.14(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))
       expo-router:
         specifier: ~58.0.26
         version: 58.0.34(38199597f4e62c73460d0f2484d4d66f)
@@ -2787,6 +2790,12 @@ packages:
     peerDependencies:
       expo: '*'
       react: '*'
+      react-native: '*'
+
+  expo-media-library@58.0.14:
+    resolution: {integrity: sha512-7j96Q2DUsslfiYSGtW2kZv9HKxkpaujM5yoR+1WDhfY2Z4Rbphhv+ZbrJHRDmTCvzAhqn2duve4aqAW0tWsEhw==}
+    peerDependencies:
+      expo: '*'
       react-native: '*'
 
   expo-modules-autolinking@58.1.0:
@@ -7630,6 +7639,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
       - typescript
+
+  expo-media-library@58.0.14(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)):
+    dependencies:
+      expo: 58.1.1(@babel/core@7.29.17)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.18)(expo-router@58.0.34)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.22.0-rc.0(@types/react@19.3.3)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.14.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      react-native: 0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)
 
   expo-modules-autolinking@58.1.0(typescript@6.0.3):
     dependencies:
