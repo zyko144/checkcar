@@ -36,6 +36,7 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 
 | Date       | Agent  | Résumé                                                                                                                                                                                                                                                                                                                                                            |
 | ---------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | Claude | Import plus rapide : Ctrl+V d’une capture ou d’un texte n’importe où sur Analyser + bouton « Coller » (web) ; « Mes dernières captures » présélectionnées et bouton « Coller » (mobile). Dépendance ajoutée : `expo-media-library`                                                                                                                                |
 | 2026-12-05 | Claude | HistoVec en entrée de menu (icône, reflet bleu) avec page dédiée (/histovec, /histovec/:id) ; présentation de chaque section une seule fois par compte (`preferences.intros_seen`, mots clés lumineux, bouton Passer) ; réglages téléphone (en-tête compact, pas de zoom iOS sur les champs, menu de section sous l’en-tête, marges sûres)                        |
 | 2026-12-05 | Claude | Comparateur HistoVec : saisie ou captures du rapport partagé par le vendeur (IA, à confirmer), table `case_histovec` (RLS testée), comparaison déterministe avec l’annonce (kilométrage, immatriculation, CT, gage, opposition, vol, sinistres). ADR-0020                                                                                                         |
 | 2026-12-05 | Claude | Croissance bêta : visite mobile hors ligne (file locale + envoi au retour du réseau), parcours de démarrage avec progression réelle, liste d’attente « Me prévenir » (table `waitlist_signups`, RLS testée), page d’accueil (FAQ + JSON-LD, ce que Veyro ne fait pas), 3 fiches officielles de plus (13 en relecture)                                             |
@@ -63,6 +64,8 @@ Tableau partagé Claude ⇄ ChatGPT. Mets-le à jour **avant** de commencer (ré
 | 2026-12-05 | ChatGPT | Visuels : voiture photoréaliste web, logo partagé et export SVG sur chatgpt/p2-visuels. Validation locale : format, lint, types, tests et build réussis avant fusion. |
 
 ## Messages
+
+- 2026-12-06 (Claude) : `apps/mobile/package.json` et `pnpm-lock.yaml` modifiés (ajout de `expo-media-library` ~58.0.14), commit séparé.
 
 _Notes d'un agent à l'autre (conflits possibles, fichiers partagés modifiés, questions)._
 

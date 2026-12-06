@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Check, ImagePlus, Info, Sparkles, X } from 'lucide-react';
+import { Check, ClipboardPaste, ImagePlus, Info, Sparkles, X } from 'lucide-react';
 import {
   extractListingFromScreenshots,
   saveCase,
@@ -127,6 +127,52 @@ export function AnalyzeWizard({
     }
   }
 
+  // Ctrl+V / Cmd+V n'importe où sur la page : une capture collée est lue, un texte collé est analysé.
+  useEffect(() => {
+    const handler = (e: ClipboardEvent) => {
+      const files = Array.from(e.clipboardData?.files ?? []).filter((f) =>
+        f.type.startsWith('image/'),
+      );
+      if (files.length) {
+        e.preventDefault();
+        if (!reading && shots.length < MAX_SHOTS) void onShots(files);
+        return;
+      }
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, [contenteditable="true"]')) return; // collage normal dans un champ
+      const text = e.clipboardData?.getData('text') ?? '';
+      if (text.trim()) {
+        e.preventDefault();
+        onPaste(text);
+      }
+    };
+    document.addEventListener('paste', handler);
+    return () => document.removeEventListener('paste', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shots, reading]);
+
+  /** Bouton « Coller » : utile sur téléphone où Ctrl+V n'existe pas. */
+  async function pasteFromClipboard() {
+    try {
+      if (navigator.clipboard?.read) {
+        const items = await navigator.clipboard.read();
+        const imgs: File[] = [];
+        for (const it of items) {
+          const type = it.types.find((t) => t.startsWith('image/'));
+          if (type) imgs.push(new File([await it.getType(type)], 'capture.png', { type }));
+        }
+        if (imgs.length) return void onShots(imgs);
+      }
+      const text = await navigator.clipboard.readText();
+      if (text.trim()) onPaste(text);
+      else setReadMsg('Le presse-papiers est vide : copiez le texte ou une capture de l’annonce.');
+    } catch {
+      setReadMsg(
+        'Accès au presse-papiers refusé : utilisez Ctrl+V (Cmd+V sur Mac) ou appui long → Coller.',
+      );
+    }
+  }
+
   const set = (name: string, v: string) => {
     setValues((s) => ({ ...s, [name]: v }));
     setOrigin((o) => {
@@ -193,14 +239,25 @@ export function AnalyzeWizard({
       <div className="space-y-6">
         <Card className="space-y-4">
           <label className="block space-y-2">
-            <span className="font-semibold">Collez le lien ou le texte de l’annonce</span>
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">
+                Collez le lien, le texte ou une capture de l’annonce
+              </span>
+              <button
+                type="button"
+                onClick={pasteFromClipboard}
+                className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-medium text-primary-light hover:bg-primary/20"
+              >
+                <ClipboardPaste className="size-4" aria-hidden /> Coller
+              </button>
+            </span>
             <textarea
               value={paste}
               onChange={(e) => onPaste(e.target.value)}
               rows={3}
               maxLength={20000}
               autoFocus
-              placeholder="https://www.leboncoin.fr/ad/voitures/… ou le texte de l’annonce"
+              placeholder="Lien ou texte de l’annonce… Astuce : Ctrl+V colle aussi une capture d’écran"
               className="w-full rounded-md border border-border bg-bg-elevated px-3 py-2 text-sm focus:border-primary focus:outline-none"
             />
           </label>
