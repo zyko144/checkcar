@@ -29,9 +29,10 @@ import {
 import { caseDraftSchema, fieldErrors } from '@checkcar/schemas';
 import { useAuth } from '@/auth';
 import { Chips, CompletenessBar } from '@/cases';
-import { pickCleanImages, readFile, type CleanImage } from '@/images';
+import { cleanImages, pickCleanImages, readFile, type CleanImage } from '@/images';
 import { supabase, WEB_URL } from '@/supabase';
 import { Button, EmptyState, Field, Muted, Screen, ImportTile } from '@/ui';
+import { RecentShotsSheet, type RecentShot } from '@/recent-shots';
 
 type V = Record<string, string>;
 const MAX_SHOTS = 4;
@@ -57,6 +58,7 @@ export default function Analyze() {
   const [msg, setMsg] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [recentOpen, setRecentOpen] = useState(false);
 
   function onPaste(text: string) {
     setPaste(text);
@@ -93,9 +95,11 @@ export default function Analyze() {
       .catch(() => {});
   }, [id]);
 
-  async function addShots() {
+  async function addShots(fromRecent?: RecentShot[]) {
     try {
-      const picked = await pickCleanImages(MAX_SHOTS - shots.length);
+      const picked = fromRecent
+        ? await cleanImages(fromRecent.slice(0, MAX_SHOTS - shots.length))
+        : await pickCleanImages(MAX_SHOTS - shots.length);
       if (!picked.length) return;
       const all = [...shots, ...picked];
       setShots(all);
@@ -245,6 +249,35 @@ export default function Analyze() {
                 Lien {site} enregistré. Ajoutez des captures pour remplir le reste automatiquement.
               </Muted>
             )}
+            <View style={{ flexDirection: 'row', gap: spacing[2] }}>
+              <View style={{ flex: 1 }}>
+                <Button
+                  label="Mes dernières captures"
+                  variant="dark"
+                  disabled={shots.length >= MAX_SHOTS || reading}
+                  onPress={() => setRecentOpen(true)}
+                />
+              </View>
+              <Button
+                label="Coller"
+                variant="secondary"
+                onPress={async () => {
+                  const t = await Clipboard.getStringAsync();
+                  if (t.trim()) onPaste(t);
+                  else
+                    setMsg('Le presse-papiers est vide : copiez le lien ou le texte de l’annonce.');
+                }}
+              />
+            </View>
+            <RecentShotsSheet
+              open={recentOpen}
+              max={MAX_SHOTS - shots.length}
+              onClose={() => setRecentOpen(false)}
+              onPick={(list) => {
+                setRecentOpen(false);
+                void addShots(list);
+              }}
+            />
             <ImportTile
               title={
                 shots.length >= MAX_SHOTS
@@ -253,7 +286,7 @@ export default function Analyze() {
               }
               hint="Photos, prix, caractéristiques : les infos visibles sont lues pour vous"
               icon="image-plus"
-              onPress={addShots}
+              onPress={() => addShots()}
               loading={reading}
               disabled={shots.length >= MAX_SHOTS}
             />

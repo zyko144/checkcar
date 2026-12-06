@@ -47,6 +47,15 @@
           "photosPermission": "Veyro accède à vos photos pour joindre des captures d’annonce et des photos du véhicule à vos dossiers.",
           "cameraPermission": "Veyro utilise l’appareil photo pour photographier le véhicule pendant une visite."
         }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Veyro propose vos dernières captures d’écran pour remplir un dossier en un geste. Rien n’est envoyé sans votre choix.",
+          "savePhotosPermission": false,
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": ["photo"]
+        }
       ]
     ],
     "experiments": {
